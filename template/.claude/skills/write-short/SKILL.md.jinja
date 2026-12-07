@@ -16,6 +16,8 @@ Short, plain, easy to scan. The reader can always ask for more. Issues, pull req
 6. **Titles** under 6 words, plain. Commits and PR titles follow `CONSTITUTION.md` (`type(scope): words`, 60 characters).
 7. **Replies to the owner.** Bare minimum first, offer more in one line.
 
+Enforced by code: `scripts/checks/check_writing.py` (lead paragraph of at most 3 sentences and 60 words, no sub-bullets, no em dashes, length caps, issue title under 7 words and a PRD line) runs on every PR description and release note, and the workflow `writing-style.yml` labels `needs-rewrite` on any issue or comment that breaks it. Check before posting: `scripts/dev.sh write issue --title T --body B`.
+
 ## Check before sending
 - Does it open with the point?
 - Is every relevant thing a working link, inside the text?

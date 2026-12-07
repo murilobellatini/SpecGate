@@ -71,6 +71,11 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           BASE: ${{ github.event.pull_request.base.ref }}
         run: python3 scripts/checks/check_semver.py --branch "$HEAD_REF" --title "$TITLE" --base "origin/$BASE"
+      - name: "Pull request text follows the writing style"
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/checks/check_writing.py pr --text "$BODY"
       - name: "Title reads at a glance"
         if: github.event_name == 'pull_request'
         env:

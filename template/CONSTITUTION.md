@@ -55,6 +55,8 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Decisions as ADRs | `docs/adr/` |
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
 | Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/ci/releases.py check` |
+| Writing style (owner) | `scripts/checks/check_writing.py`, CI, pre-push, release workflow, `writing-style.yml` |
+| No duplicate issues | `scripts/board/new_issue.py` (searches open and closed issues; reopen, extend or explain) |
 | Readable history | `scripts/checks/check_commit_msg.py` in the commit-msg hook and in CI |
 | Branching and SemVer | `scripts/hooks/pre-push`, `scripts/checks/check_semver.py`, `tests/sdd/test_semver.py`, CI (branch names, no direct push to main, bump matches type) |
 

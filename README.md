@@ -166,6 +166,8 @@ Set once at onboarding as `gate_mode`, change it any time in `.sdd/config.env`.
 | Version, changelog and tag agree | `releases.py` | pre-push, CI |
 | Every criterion names an existing test | `trace_report.py` | pre-push, CI |
 | No secrets committed | gitleaks | pre-commit, CI |
+| Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues and comments |
+| No duplicate issues: search open and closed, then reopen, extend or explain | `new_issue.py` (`board new`) | every new issue |
 
 ## Traceability you can read
 

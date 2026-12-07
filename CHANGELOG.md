@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+Your writing style is now enforced by code (`check_writing.py`) on PR text, release notes, issues and comments. New issues go through `board new`, which searches every issue first and asks you to reopen, extend or explain, so the backlog has no duplicates. Onboarding adds the `needs-rewrite` label.
+
 ## 0.5.0
 
 New modern mark (hexagon, check, circuit nodes) built into the hero banner; no separate icon on the README. Onboarding now copies a template board with two views, a Backlog table and a Kanban Board, and falls back to creating one from scratch. CI checks that banners and visuals are current.
@@ -10,11 +14,11 @@ One-line installer (`install.sh`): checks tools, signs in, installs Copier, copi
 
 ## 0.3.0
 
-New gate-arch logo, social card and three diagrams (lifecycle, install, traceability) plus a sequence diagram in the README. Onboarding now asks which git hooks to install and whether to enforce the traceability matrix (`scripts/checks/trace_report.py`). `scripts/dev.sh` is now one grouped command for setup, checks, board and gates. External links in the README carry an arrow. CI badge shows the short name "CI".
+New logo, social card and three diagrams, plus a sequence diagram in the README. Onboarding asks which git hooks to install and whether to enforce the traceability matrix. `scripts/dev.sh` is now one grouped command.
 
 ## 0.2.0
 
-Professional README with banners, a flow diagram, badges and collapsible sections. CI now checks the pull request title, that `VERSION` matches this file and that banners are current. Tags publish a GitHub release automatically. Settings can come from `SDD_*` environment variables when `.sdd/config.env` is missing.
+Professional README with banners, a flow diagram, badges and collapsible sections. CI checks the PR title, that `VERSION` matches this file, and that banners are current. Tags publish a GitHub release by themselves.
 
 ## 0.1.0
 

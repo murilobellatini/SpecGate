@@ -17,6 +17,7 @@ Every ask becomes an issue on the board. Rules: `CONSTITUTION.md` (Work flow). A
 | Dropped | closed as Not planned or Duplicate |
 
 ## Steps
+0. **Search first, never duplicate.** Create issues only with `scripts/dev.sh board new "Title" --body "..."`. It reads every issue, open and closed, and stops when something is similar. Then choose: `--reopen N` when it is the same ask, `--extends N --why "..."` when it grows an earlier one (the new issue refers to it and the old one gets a comment), or `--new "why it differs"`. It also checks the writing style and puts the card in Backlog with Priority and Package.
 1. **Title and body.** Use the `backlog-request` template and the shape of the example in `write-short`: title under 6 words, lead paragraph, `**Requirements**`, `**Check before closing**` (smallest list; `close` ticks what it can; an open item is a clickable link to what to check, then `(owner)` (see `write-short`), else `scripts/checks/gates.py open` fails), PRD line.
 2. **Priority** (required): 1 Critical, 2 High, 3 Medium, 4 Low. Infer it from the ask, any deadline and other cards. Unsure? Ask in one line.
 3. **Package** (optional): a free-text grouping such as a milestone or theme.

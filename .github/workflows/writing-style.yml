@@ -1,0 +1,39 @@
+name: Writing style
+# The owner's style (skill write-short), checked on every issue and issue comment. It never blocks: it labels and comments.
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  style:
+    name: style
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.comment.body, '<!--')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.issue.number }}
+      EVENT: ${{ github.event_name }}
+      TITLE: ${{ github.event.issue.title }}
+      BODY: ${{ github.event.comment.body || github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: template/scripts
+      - name: "Check the text against the style"
+        run: |
+          kind=comment; [ "$EVENT" = issues ] && kind=issue
+          set +e
+          out="$(python3 template/scripts/checks/check_writing.py "$kind" --title "$TITLE" --body "$BODY")"; rc=$?
+          set -e
+          echo "$out"
+          if [ "$rc" -ne 0 ]; then
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label needs-rewrite || true
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$(printf '<!-- style -->\nThis text breaks the writing style (skill `write-short`). Please shorten it:\n\n%s' "$(echo "$out" | sed 's/^/- /')")"
+          elif [ "$EVENT" = issues ]; then
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label needs-rewrite || true
+          fi

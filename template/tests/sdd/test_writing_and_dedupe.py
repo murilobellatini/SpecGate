@@ -1,0 +1,46 @@
+"""Tests of the writing-style check and the duplicate search, offline."""
+
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "scripts" / "checks"))
+sys.path.insert(0, str(root / "scripts" / "board"))
+sys.path.insert(0, str(root / "scripts" / "lib"))
+import check_writing as cw  # noqa: E402
+import new_issue as ni  # noqa: E402
+
+GOOD = "Writers lose text when the connection drops. Drafts now save on the device.\n\n**Requirements**\n- A draft survives a closed tab.\n\nPRD: specs/releases/PRD-v0.3.0.md"
+
+
+def test_good_issue_passes() -> None:
+    """A lead paragraph, one level of bullets and a PRD line pass."""
+    assert not cw.problems("issue", GOOD, "Save drafts offline")
+
+
+def test_heading_first_and_em_dash_fail() -> None:
+    """A heading above the lead and an em dash each break the style."""
+    assert any("lead paragraph" in p for p in cw.problems("comment", "# Title\nText"))
+    assert any("em dash" in p for p in cw.problems("comment", "Done — mostly."))
+
+
+def test_long_lead_and_sub_bullets_fail() -> None:
+    """A lead over 60 words and a nested bullet fail."""
+    assert any("too long" in p for p in cw.problems("comment", " ".join(["word"] * 70)))
+    assert any("sub-bullets" in p for p in cw.problems("comment", "Short lead.\n\n- a\n  - b"))
+
+
+def test_issue_needs_prd_line_and_short_title() -> None:
+    """An issue with no PRD line, or a title over 6 words, fails."""
+    assert any("PRD" in p for p in cw.problems("issue", "Lead sentence here."))
+    assert any("title" in p for p in cw.problems("issue", GOOD, "one two three four five six seven"))
+
+
+def test_similar_finds_a_duplicate_and_ignores_unrelated() -> None:
+    """The search flags a near-identical title, open or closed, and stays quiet for a different topic."""
+    issues = [
+        {"number": 4, "state": "open", "title": "Search backlog before new issue", "body": "avoid duplicates", "html_url": "u"},
+        {"number": 9, "state": "closed", "title": "Dark mode for the report", "body": "colours", "html_url": "u"},
+    ]
+    assert [i["number"] for _, i in ni.similar("Search the backlog before a new issue", "no duplicates", issues)] == [4]
+    assert not ni.similar("Estimate effort per card", "hours", issues)

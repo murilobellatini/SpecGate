@@ -18,7 +18,7 @@ fi
 go() { if [ "${DEV_DRY:-0}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
 # row <command> <text>: one aligned line of the help.
-row() { printf '  %s%-26s%s %s\n' "$C_G" "$1" "$C_0" "$2"; }
+row() { printf '  %s%-36s%s %s\n' "$C_G" "$1" "$C_0" "$2"; }
 # group <title>: a heading of the help.
 group() { printf '\n%s%s%s\n' "$C_B" "$1" "$C_0"; }
 
@@ -39,6 +39,9 @@ usage() {
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
   row "board queue [--enqueue N]" "merge the next green pull request, in order"
   row "board models" "fill the Spec model and Build model fields"
+  row "board new \"Title\" --body T" "new backlog issue: searches all issues first, then reopen, extend or create"
+  group "Writing"
+  row "write issue|comment|pr|release" "check a text against the owner's style (skill write-short)"
   group "Gates"
   row "gate go --issue N" "card is in In Development and approved (per gate mode)"
   row "gate approve N --gate 1|2 --quote T" "record the owner's yes and move the card (chat mode)"
@@ -94,6 +97,7 @@ board() {
     sync) go "$PY" scripts/board/sync_board.py "$@" ;;
     queue) go "$PY" scripts/board/merge_queue.py "$@" ;;
     models) go "$PY" scripts/board/set_models.py "$@" ;;
+    new) go "$PY" scripts/board/new_issue.py "$@" ;;
     *) usage >&2; exit 2 ;;
   esac
 }
@@ -119,6 +123,7 @@ case "$cmd" in
   banners) go "$PY" scripts/generators/make_banners.py "$@" ;;
   board) board "$@" ;;
   gate) gate "$@" ;;
+  write) go "$PY" scripts/checks/check_writing.py "$@" ;;
   python) exec "$PY" "$@" ;;
   -h|--help|help|"") usage ;;
   *) usage >&2; exit 2 ;;
