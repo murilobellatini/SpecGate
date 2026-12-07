@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Generate a sample project from the template and run its own checks, for each language.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+for lang in python typescript other; do
+  mode=chat; [ "$lang" = typescript ] && mode=manual; [ "$lang" = other ] && mode=off
+  dst="$work/$lang"; mkdir -p "$dst"; cd "$dst"
+  git init -q . && git config user.email t@t && git config user.name t
+  copier copy --trust --defaults --vcs-ref=HEAD -d project_name="Demo App" -d owner=demo -d owner_name=Demo -d language="$lang" -d gate_mode="$mode" "$here" . >/dev/null
+  git add -A && git commit -qm "feat: init"
+  grep -rIl '\[\[ \|\[% ' . --exclude-dir=.git && { echo "unrendered placeholder in $lang"; exit 1; } || true
+  grep -q "^SDD_GATE_MODE=$mode" .sdd/config.env
+  python3 scripts/generators/make_banners.py --check
+  python3 scripts/ci/releases.py check
+  python3 -m pytest -q tests/sdd
+  echo "ok: $lang"
+done
+# update path: change the answers file's template, run copier update, expect no failure
+cd "$work/python" && copier update --trust --defaults --skip-answered >/dev/null && echo "ok: update"

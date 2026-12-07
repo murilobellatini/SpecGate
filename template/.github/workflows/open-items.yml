@@ -1,0 +1,28 @@
+name: "Open items: every open check in an issue is ticked or the owner's with a link"
+# Fails an open item under "Check before closing" that is neither ticked nor ends with (owner) and a link.
+# Pull requests are checked inside ci.yml. This one runs only when an issue text is edited and holds that heading. REST only.
+on:
+  issues:
+    types: [edited]
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  open-items:
+    name: "Open items (ticked, or (owner) with a link)"
+    if: contains(github.event.issue.body, 'Check before closing')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: "2. Check this issue"
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+        run: python3 scripts/checks/gates.py open --issue "$ISSUE"

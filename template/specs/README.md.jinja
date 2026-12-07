@@ -1,0 +1,24 @@
+---
+type: Process
+title: Spec-driven development
+description: How features enter this repo - PRD, spec, tasks, tests, release.
+---
+![specs](../docs/assets/banners/specs.svg)
+
+# Specs: what and why, as spec-driven development (SDD)
+
+No feature enters without a PRD, a spec with acceptance criteria, tasks and a test that proves each criterion. The flow is PRD, then SPEC, then TASKS, then tests, then release. Every request, however small, becomes a GitHub issue on the project board `[[ project_title ]]` (https://github.com/[[ owner ]]/[[ repo ]]/issues) and gets its own PRD (one issue, one PRD, one release). Only cards in Specification or In Development are specified and built; the PR says `Closes #n`.
+
+1. **Source** material in `docs/reference/` (briefs, research). Never edited.
+2. **PRD** per issue: why and what, in a draft PR the owner reviews before any build: `specs/releases/PRD-vX.Y.Z.md`, with the issue number and a link to the issue.
+3. **SPEC**: one file per issue and version, `specs/releases/SPEC-vX.Y.Z.md`, same issue and version as the PRD. Every criterion names the test that proves it. No test, no "done". CI runs `scripts/checks/check_spec_pair.py`.
+4. **TASKS**: a checklist in the PRD and in the SPEC, ticked as they are built.
+5. **Release**: version bump in `VERSION`, entry in `CHANGELOG.md`, git tag `vX.Y.Z` (CI tags it).
+
+Roles: [[ owner_name ]] decides what ships next (gates 0, 1, 2, answered in chat). The AI drafts the spec, builds and tests.
+
+| Artifact | What | Where |
+|---|---|---|
+| PRD | Why and what, per release | `releases/PRD-vX.Y.Z.md`, template `TEMPLATE-PRD.md` |
+| SPEC | Acceptance criteria of one release, each naming its test | `releases/SPEC-vX.Y.Z.md`, template `TEMPLATE-SPEC.md` |
+| TASKS | Checklist of the work | `## Tasks` in each release PRD and SPEC |

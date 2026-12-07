@@ -1,0 +1,18 @@
+---
+type: Guide
+title: Protect main
+description: The ruleset for main, and the one command that applies it (owner confirms first).
+---
+# Protect main
+
+[`.github/main-ruleset.json`](https://github.com/[[ owner ]]/[[ repo ]]/blob/main/.github/main-ruleset.json) says what it enforces. The owner confirms in chat, then the agent runs `python scripts/setup/onboard.py --ruleset`, because a wrong setting could lock out the merge queue.
+
+**What it enforces on main**
+- A pull request is required, squash only: no direct push.
+- No history rewrite, no branch deletion.
+- The one required check is `ci`.
+- Only the repository admin (the owner token behind `BOARD_TOKEN`) may bypass, and only through a pull request.
+
+**Undo at once if the queue stops merging:** `python scripts/setup/onboard.py --disable-ruleset`.
+
+**Check (owner):** push a green PR, see the queue merge it, then try a direct push to main and see it refused.

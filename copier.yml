@@ -1,0 +1,101 @@
+# specgate: spec-driven development for any GitHub repo (board, agent rules, gates, banner, releases).
+# Use:     copier copy gh:murilobellatini/specgate .       (in your repo)
+# Update:  copier update                              (brings new template versions, keeps your edits)
+_subdirectory: template
+_templates_suffix: .jinja
+_answers_file: .copier-answers.yml
+_min_copier_version: "9.4.0"
+_envops:
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  block_start_string: "[%"
+  block_end_string: "%]"
+  comment_start_string: "[##"
+  comment_end_string: "##]"
+  keep_trailing_newline: true
+# Files you own after the first copy: an update never rewrites them.
+_skip_if_exists:
+  - VERSION
+  - CHANGELOG.md
+  - specs/PRD.md
+  - specs/SPEC.md
+  - docs/adr/0001-own-merge-queue-not-githubs.md
+_tasks:
+  - "python3 scripts/generators/make_banners.py"
+
+_message_after_copy: |
+  Done. Next, in [[ _copier_conf.dst_path ]]:
+    1. git init (if needed) and commit this as the first change on a branch
+    2. python3 scripts/setup/onboard.py          creates the board, columns, fields, labels, hooks
+    3. add the repo secret BOARD_TOKEN           so CI can read and move the board
+    4. open your AI tool and say: "read AGENTS.md and open my first issue"
+_message_after_update: |
+  Template updated. Review the diff, then commit it on a branch. Conflicts are marked in the files (*.rej).
+
+project_name:
+  type: str
+  help: Project name (shown in the banner)
+owner:
+  type: str
+  help: GitHub user or organization that owns the repo
+repo:
+  type: str
+  help: GitHub repo name
+  default: "[[ project_name | lower | replace(' ', '-') ]]"
+owner_name:
+  type: str
+  help: Your first name (who decides what ships)
+tagline:
+  type: str
+  help: One line under the banner
+  default: Spec-driven, built with AI
+project_title:
+  type: str
+  help: Name of the GitHub project board
+  default: "[[ project_name ]] Delivery Tracker"
+project_number:
+  type: int
+  help: Board number (the onboarding script prints the real one; fix it later if it differs)
+  default: 1
+language:
+  type: str
+  help: Main language (picks the default lint, type and test commands)
+  choices: [python, typescript, other]
+  default: python
+gate_mode:
+  type: str
+  help: "Who moves cards at the owner's gates? chat = the agent moves them after your yes in chat; manual = only you move them; off = no check"
+  choices:
+    "chat: agent moves, you say yes in chat (recommended)": chat
+    "manual: only you move the cards": manual
+    "off: no approval check": "off"
+  default: chat
+agent_logins:
+  type: str
+  help: "manual mode: GitHub logins of agents that must not move cards (comma separated, empty if the agent uses your login)"
+  default: ""
+  when: "[[ gate_mode == 'manual' ]]"
+default_branch:
+  type: str
+  default: main
+python_package_dir:
+  type: str
+  help: Folder mypy checks (Python only)
+  default: src
+  when: "[[ language == 'python' ]]"
+setup_cmd:
+  type: str
+  help: Command that installs the project packages
+  default: "[[ {'python': 'python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt', 'typescript': 'npm ci'}.get(language, 'true') ]]"
+lint_cmd:
+  type: str
+  help: Lint command (empty for none)
+  default: "[[ {'python': 'python3 -m ruff check . && python3 -m ruff format --check .', 'typescript': 'npx eslint .'}.get(language, '') ]]"
+types_cmd:
+  type: str
+  help: Type check command (empty for none)
+  default: "[[ {'python': 'python3 -m mypy', 'typescript': 'npx tsc --noEmit'}.get(language, '') ]]"
+test_cmd:
+  type: str
+  help: Test command (empty for none)
+  default: "[[ {'python': 'python3 -m pytest -q', 'typescript': 'npm test --silent'}.get(language, '') ]]"

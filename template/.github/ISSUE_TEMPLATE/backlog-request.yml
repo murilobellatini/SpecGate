@@ -1,0 +1,23 @@
+name: Backlog request
+description: Ask for something. It lands in Backlog on the board; nothing is built until the owner approves it in chat.
+title: "ask: "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when (acceptance criteria)
+      description: One line per criterion, ideally Given/When/Then. Checks you cannot verify are a clickable link to what to check, then (owner); open items without it fail CI.
+    validations:
+      required: true

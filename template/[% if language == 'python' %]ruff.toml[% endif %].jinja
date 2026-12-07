@@ -1,0 +1,12 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "S", "UP", "SIM", "C4"]
+
+[lint.per-file-ignores]
+"scripts/generators/make_*.py" = ["E501"]
+"scripts/ci/releases.py" = ["E501"]
+# Dev tooling and tests run git/gh/pytest with fixed argument lists, no user input.
+"scripts/**" = ["S603", "S607", "PLC0415", "E501"]
+"tests/**" = ["S101", "S603", "S607"]

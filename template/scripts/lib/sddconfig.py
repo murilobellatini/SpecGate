@@ -1,0 +1,31 @@
+"""Project settings every script shares: owner, repo, board number. Read from .sdd/config.env; an env var of the same name wins."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load() -> dict[str, str]:
+    """Return the KEY=value lines of .sdd/config.env, overridden by the environment."""
+    values: dict[str, str] = {}
+    path = ROOT / ".sdd" / "config.env"
+    for line in path.read_text().splitlines() if path.exists() else []:
+        key, sep, value = line.partition("=")
+        if sep and not line.lstrip().startswith("#"):
+            values[key.strip()] = value.strip().strip('"')
+    return {k: os.environ.get(k, v) for k, v in values.items()}
+
+
+_CFG = load()
+OWNER = _CFG.get("SDD_OWNER", "")
+REPO_NAME = _CFG.get("SDD_REPO", "")
+REPO = f"{OWNER}/{REPO_NAME}"
+PROJECT = int(_CFG.get("SDD_PROJECT_NUMBER", "1"))
+PROJECT_TITLE = _CFG.get("SDD_PROJECT_TITLE", "Delivery Tracker")
+# chat: the agent moves cards after the owner says yes in chat. manual: only the owner moves them. off: no approval check.
+GATE_MODE = _CFG.get("SDD_GATE_MODE", "chat")
+# manual mode: GitHub logins of agents or bots that must never be the one who moved a card (comma separated, optional).
+AGENT_LOGINS = [a.strip() for a in _CFG.get("SDD_AGENT_LOGINS", "").split(",") if a.strip()]

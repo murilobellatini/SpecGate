@@ -1,0 +1,67 @@
+---
+type: Policy
+title: Coding Constitution
+description: Principles for every human and AI contribution, with the check that enforces each one.
+---
+# Coding Constitution
+
+These rules apply to every human and AI contribution. Each rule lives here once, with its check; a rule without a check is only a wish.
+
+## Code
+
+- **Quality:** independently testable features, explicit and tested business logic, simple over abstract, strict types, methods under 70 lines.
+- **Readable code:** at most 2 levels of nesting, early returns, one job per function, no repeated logic; extract a named method.
+- **Docstrings everywhere:** every function, method and class says in plain words what it does.
+- **Zero-cost tests:** everything runs locally with fakes, never a paid API.
+- **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risk.
+- **No secrets:** never in code, git or output. `.env` is git-ignored.
+- **Low token use:** small one-job files, no dead code.
+
+## Docs
+
+- **Evidence:** numbers, not adjectives.
+- **Short writing:** everything written follows the skill `write-short`.
+- **Decisions as ADRs:** every decision is an ADR in `docs/adr/`; the skill `decide` writes it.
+- **Links checked:** `scripts/checks/check_links.py`.
+- **Banners current:** `scripts/dev.sh banners --check`, in CI and pre-push.
+- **Spec first:** one PRD and one SPEC per issue, same issue and version, reviewed in a draft PR first. Every criterion names its test.
+
+## Work flow
+
+- **Backlog first:** every ask becomes an issue on the board with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
+- **Columns:** Backlog, Specification, Spec Review, In Development, Acceptance, Done.
+- **Gates:** the owner decides at gate 0 (idea goes to Specification), gate 1 (spec approved, the only build trigger) and gate 2 (accepted, Done). How is set once in `.sdd/config.env` (`SDD_GATE_MODE`): `chat` (default): the agent asks one plain question in chat and on a yes records the owner's own words with `scripts/checks/approvals.py approve` and moves the card; an approval is tied to the spec files, so an edited spec needs a new yes, and no quote means no move. `manual`: only the owner moves those cards. `off`: no check. Before gate 1, agents write only specs, in a draft PR.
+- **Agent moves:** Backlog to Specification after gate 0; Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/board/sync_board.py`).
+- **Small PRs:** one concern per PR, in its own worktree.
+- **Pre-push only:** tests and checks run only in the pre-push hook. Never run `scripts/dev.sh test` or `check` by hand before pushing; commit often, push once, fix and push again only if it fails.
+- **Merge queue:** an agent is done at a green, queued PR; it need not wait. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
+- **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, and gate 2 moves it to Done. Every close has a reason comment. The agent ticks `Check before closing` items with proof; open ones end `(owner)` with a link.
+- **Pushback:** Acceptance back to In Development.
+- **Clean up:** after the merge, delete the branch and worktree.
+
+## Enforcement map
+
+| Rule | Check |
+|---|---|
+| Methods under 70 lines, docstrings, nesting | `scripts/checks/check_code.py`, CI and pre-push (Python) |
+| No secrets in code or git | gitleaks in pre-commit and CI, `.gitignore` for `.env` |
+| Spec first | `scripts/checks/check_spec_pair.py`, CI |
+| Backlog first | project board columns, PR template asks the issue number |
+| Gates 0 and 1 | `scripts/checks/gates.py go`, `approvals.py verify`, CI, pre-push |
+| Open items owned | `scripts/checks/gates.py open`, CI |
+| Gate 2, close only via Acceptance | `scripts/checks/gates.py close`, `sync_board.py` |
+| Owner approval (modes chat, manual, off) | `scripts/checks/approvals.py`, `tests/sdd/test_approvals.py` |
+| Banners current | `scripts/generators/make_banners.py --check`, CI and pre-push |
+| Decisions as ADRs | `docs/adr/` |
+| Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
+| Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/ci/releases.py check` |
+| Readable history | `scripts/checks/check_commit_msg.py` in the commit-msg hook and in CI |
+| Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
+
+## Branching, commits, versions
+
+Trunk-based: `main` is always releasable. Every change reaches `main` through a green-CI pull request, squashed into one commit.
+
+- **Branches:** `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/` or `test/`, then a lowercase dashed topic.
+- **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf.
+- **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. CI tags each `CHANGELOG` version; never tag by hand.

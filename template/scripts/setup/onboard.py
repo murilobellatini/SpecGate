@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Onboard this repo to the SDD workflow on GitHub: board, columns, fields, labels, hooks. Safe to run again.
+
+Usage: python scripts/setup/onboard.py            create what is missing
+       python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
+       python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
+Needs: gh signed in with the `project` scope (gh auth refresh -s project). Settings come from .sdd/config.env.
+After it: add the repo secret BOARD_TOKEN (a token with repo and project scopes) so CI can read and move the board.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from sddconfig import OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # noqa: E402
+
+COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
+TEXT_FIELDS = ["Waiting on", "PRD", "Package"]
+SELECT_FIELDS = {
+    "Priority": ["1 Critical", "2 High", "3 Medium", "4 Low"],
+    "Spec model": ["Haiku", "Sonnet", "Opus"],
+    "Build model": ["Haiku", "Sonnet", "Opus"],
+}
+LABELS = {"needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}
+
+
+def gh(*args: str, check: bool = True) -> str:
+    """Run gh and return its stdout; a failure stops with its message."""
+    done = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if check and done.returncode != 0:
+        sys.exit(f"gh {' '.join(args[:3])} failed: {done.stderr.strip()}")
+    return done.stdout
+
+
+def find_project() -> dict | None:
+    """Return the owner's project with the configured title, or None."""
+    rows = json.loads(gh("project", "list", "--owner", OWNER, "--format", "json", "--limit", "100"))["projects"]
+    return next((p for p in rows if p["title"] == PROJECT_TITLE), None)
+
+
+def ensure_project() -> dict:
+    """Create the board when missing, link it to the repo, and return it."""
+    project = find_project()
+    if project:
+        print(f"board exists: #{project['number']} {PROJECT_TITLE}")
+        return project
+    gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
+    project = find_project() or sys.exit("board was created but not found")
+    gh("project", "link", str(project["number"]), "--owner", OWNER, "--repo", REPO, check=False)
+    print(f"board created: #{project['number']} {PROJECT_TITLE}")
+    return project
+
+
+def set_columns(project: dict) -> None:
+    """Replace the options of the built-in Status field with the six columns."""
+    fields = json.loads(gh("project", "field-list", str(project["number"]), "--owner", OWNER, "--format", "json"))[
+        "fields"
+    ]
+    status = next(f for f in fields if f["name"] == "Status")
+    if [o["name"] for o in status.get("options", [])] == COLUMNS:
+        print("columns ok")
+        return
+    options = ",".join(["{name:" + json.dumps(c) + ',color:GRAY,description:""}' for c in COLUMNS])
+    field_id = json.dumps(status["id"])
+    query = (
+        "mutation{updateProjectV2Field(input:{fieldId:" + field_id + ",singleSelectOptions:[" + options + "]})"
+        "{projectV2Field{... on ProjectV2SingleSelectField{id}}}}"
+    )
+    gh("api", "graphql", "-f", f"query={query}")
+    print("columns set: " + ", ".join(COLUMNS))
+
+
+def ensure_fields(project: dict) -> None:
+    """Create the text and select fields that are missing."""
+    number = str(project["number"])
+    have = {
+        f["name"]
+        for f in json.loads(gh("project", "field-list", number, "--owner", OWNER, "--format", "json"))["fields"]
+    }
+    for name in TEXT_FIELDS:
+        if name not in have:
+            gh("project", "field-create", number, "--owner", OWNER, "--name", name, "--data-type", "TEXT")
+            print(f"field created: {name}")
+    for name, options in SELECT_FIELDS.items():
+        if name not in have:
+            gh(
+                "project",
+                "field-create",
+                number,
+                "--owner",
+                OWNER,
+                "--name",
+                name,
+                "--data-type",
+                "SINGLE_SELECT",
+                "--single-select-options",
+                ",".join(options),
+            )
+            print(f"field created: {name}")
+
+
+def ensure_labels() -> None:
+    """Create the repo labels the merge queue uses."""
+    for name, (color, text) in LABELS.items():
+        gh("label", "create", name, "--repo", REPO, "--color", color, "--description", text, "--force")
+    print("labels ok")
+
+
+def ruleset(disable: bool) -> None:
+    """Apply (or turn off) the main ruleset."""
+    body = json.loads((ROOT / ".github" / "main-ruleset.json").read_text())
+    if disable:
+        body["enforcement"] = "disabled"
+    existing = json.loads(gh("api", f"repos/{REPO}/rulesets"))
+    current = next((r for r in existing if r["name"] == body["name"]), None)
+    args = [
+        "api",
+        f"repos/{REPO}/rulesets" + (f"/{current['id']}" if current else ""),
+        "-X",
+        "PUT" if current else "POST",
+        "--input",
+        "-",
+    ]
+    done = subprocess.run(["gh", *args], input=json.dumps(body), capture_output=True, text=True)
+    if done.returncode != 0:
+        sys.exit(f"ruleset failed: {done.stderr.strip()}")
+    print("ruleset " + ("disabled" if disable else "applied"))
+
+
+def main(argv: list[str]) -> int:
+    """Run the onboarding steps."""
+    if not OWNER or not REPO_NAME:
+        sys.exit("fill SDD_OWNER and SDD_REPO in .sdd/config.env first")
+    if "--disable-ruleset" in argv:
+        ruleset(True)
+        return 0
+    project = ensure_project()
+    set_columns(project)
+    ensure_fields(project)
+    ensure_labels()
+    subprocess.run(["bash", "scripts/hooks/install-hooks.sh"], cwd=ROOT, check=False)
+    if "--ruleset" in argv:
+        ruleset(False)
+    print(
+        f"\nboard number: {project['number']} (set SDD_PROJECT_NUMBER in .sdd/config.env if it is not {project['number']})"
+    )
+    print("next: add the repo secret BOARD_TOKEN, then ask me for gate 0 on your first issue")
+    return 0
+
+
+if __name__ == "__main__":
+    if {"-h", "--help"} & set(sys.argv[1:]):
+        print((__doc__ or "").strip())
+        sys.exit(0)
+    sys.exit(main(sys.argv[1:]))

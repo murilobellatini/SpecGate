@@ -1,0 +1,55 @@
+---
+type: Guide
+title: Instructions for AI coding agents
+description: Workflow, map and rules for any AI tool working in this repo.
+---
+# AGENTS.md
+
+This repo is spec-driven: [[ owner_name ]] decides what ships, the AI drafts specs, builds and tests. Read this file first, whatever tool you are. Claude Code, Copilot, Codex, Cursor and Gemini all point here.
+
+## Workflow
+
+Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
+
+1. New ask: skill `issue`. Build only cards the owner approved into In Development: skill `board`.
+2. Read `CONSTITUTION.md` and the SPEC of your issue (`specs/releases/`; `specs/SPEC.md` is the index).
+3. No PRD? In a draft PR, write `specs/releases/PRD-vX.Y.Z.md` and `SPEC-vX.Y.Z.md` from the templates (same issue and version), ask for review.
+4. Write the test that proves each criterion, then the code, ticking the tasks.
+5. Tests and checks run only in the pre-push hook. Never run `scripts/dev.sh test` or `check` by hand before pushing; commit as often as you like, push once, and fix and push again only if it fails.
+6. Bump `VERSION`, add a `CHANGELOG.md` entry, update the AC to name its test. The PR says `Closes #<issue>`. Land it with skill `close`.
+
+[% if gate_mode == 'chat' %]
+## Gates: you move the cards, the owner says yes in chat
+
+The owner does not drag cards. At each gate you ask the owner one plain question in chat, wait for the answer, then record it:
+
+- **Gate 1, build** (spec approved): ask "Approve spec #n (vX.Y.Z) to build?". On yes: `python scripts/checks/approvals.py approve <n> --gate 1 --quote "<their words>"`. It posts the approval and moves the card to In Development. A spec edited later needs a new yes.
+- **Gate 2, done** (accepted): show the proof, ask "Accept #n as done?". On yes: `approvals.py approve <n> --gate 2 --quote "<their words>"`.
+- The quote is the owner's own words from this chat. Never write it yourself, never approve for them, never move a card into In Development or Done by any other way. Checks fail a build without a matching approval.
+- You move the other columns yourself (Specification, Spec Review, Acceptance). Never close or merge an issue outright: it goes to Acceptance first.
+[% elif gate_mode == 'manual' %]
+## Gates: only the owner moves the cards
+
+The owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). You never move a card into those columns, and `approvals.py approve` refuses to run. When a gate is due, tell the owner which card to move and why, then wait.
+
+- You move the other columns yourself (Spec Review, Acceptance). Never close or merge an issue outright: it goes to Acceptance first.
+- Checks fail a build whose card is not in In Development[% if agent_logins %], or whose last move was made by one of: [[ agent_logins ]][% endif %].
+[% else %]
+## Gates: not enforced
+
+Approval checks are off (`SDD_GATE_MODE=off` in `.sdd/config.env`). Still ask the owner before building, and never close or merge an issue outright: it goes to Acceptance first.
+[% endif %]
+
+## Map
+
+- Fill in your code map here: folders, what each does, which way dependencies point.
+- `specs/`: PRD, spec (acceptance criteria) and tasks. `docs/`: design, decisions (ADRs), banners.
+- `.sdd/config.env`: owner, repo, board number and the lint, type and test commands every script uses.
+
+## Rules
+
+- A Critical issue opened by CI (for example "main failed") is fixed first, before any other card.
+- Never push to main directly; work on a branch and open a PR.
+- Never run `scripts/dev.sh test` or `check` by hand before pushing: commit often, push once, let pre-push run them.
+- Regenerate banners with `scripts/dev.sh banners`; CI fails when one is stale.
+- Propose a breaking change to a contract before making it.

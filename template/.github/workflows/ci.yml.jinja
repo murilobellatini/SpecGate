@@ -1,0 +1,134 @@
+name: "CI: one job for tests, gates, tag and queue"
+# One job, because GitHub bills every job as at least one minute.
+# Pull request: ready PRs only, nothing on drafts. Edited text runs only the text checks.
+# Push to main or by hand: also the secret scan (gitleaks), the tag and the board sync.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: read
+  issues: read
+
+jobs:
+  ci:
+    name: ci
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+      CODE: ${{ github.event.action != 'edited' }}
+      HEAVY: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - name: "Check out the code, history and tags"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: "Install Python 3.12 (the SDD scripts need it)"
+        if: env.CODE == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+[% if language == 'typescript' %]
+      - name: "Install Node 22"
+        if: env.CODE == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+[% endif %]
+      - name: "Install pytest for the SDD script tests"
+        if: env.CODE == 'true'
+        run: pip install pytest
+      - name: "Install the project packages"
+        if: env.CODE == 'true'
+        run: scripts/dev.sh setup
+      - name: "Lint, types and the code rules"
+        if: env.CODE == 'true'
+        run: scripts/dev.sh check
+      - name: "Tests, no network, no key"
+        if: env.CODE == 'true'
+        run: scripts/dev.sh test
+      - name: "Secret scan (gitleaks)"
+        if: env.HEAVY == 'true'
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --exit-code 1
+      - name: "Title reads at a glance"
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/checks/check_commit_msg.py --text "$TITLE"
+      - name: "Links in the description work"
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/checks/check_links.py --text "$BODY"
+      - name: "Build gate (card in In Development; a draft may be in Specification or Spec Review)"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BODY: ${{ github.event.pull_request.body }}
+          DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
+        run: python3 scripts/checks/gates.py go $DRAFT --text "$BODY"
+      - name: "Spec pair (one PRD and one SPEC for the closed issue)"
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/checks/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
+      - name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/ci/releases.py check --base "origin/${{ github.event.pull_request.base.ref }}"
+      - name: "Version is free (no tag, no other open PR)"
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ci/version_clash.py check ${{ github.event.pull_request.number }} --base "origin/${{ github.event.pull_request.base.ref }}"
+      - name: "Open items (ticked, or (owner) with a link)"
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/checks/gates.py open --text "$BODY"
+      - name: "Close gate (closed issues sit in Acceptance or Done, with a reason and ticks)"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/checks/gates.py close --text "$BODY"
+      - name: "Say when a board check is skipped"
+        if: env.BOARD_TOKEN == ''
+        run: 'echo "::notice::Build gate, close gate, merge queue and board sync skipped, add the secret BOARD_TOKEN (repo and project scopes)."'
+      - name: "Tag and release what is missing (main)"
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ci/releases.py tag --apply
+      - name: "PRD, SPEC, indexes, tags and releases agree (main or by hand)"
+        if: env.HEAVY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ci/releases.py check --remote
+      - name: "Sync the board (main)"
+        if: github.event_name == 'push' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/board/sync_board.py
+      - name: "Merge queue: merge the next green PR"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/board/merge_queue.py --self ${{ github.event.pull_request.number }}

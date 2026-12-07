@@ -1,0 +1,26 @@
+---
+type: PRD
+title: PRD v0.1.0 Adopt the SDD workflow
+release: v0.1.0
+version: 0.1.0
+issue: 1
+spec: SPEC-v0.1.0.md
+status: done
+---
+# PRD v0.1.0: Adopt the SDD workflow
+
+**Issue:** [#1](https://github.com/[[ owner ]]/[[ repo ]]/issues/1) | **Version:** 0.1.0 | **SPEC:** [SPEC-v0.1.0](SPEC-v0.1.0.md)
+
+**Problem:** work starts without a spec, and nothing checks the order of steps.
+**Goal:** every change goes through board, spec, gates and release, checked by code.
+
+## Scope
+
+- board, agent rules, gates, hooks, CI and banners from the SDD kit
+
+**Out of scope:** project code.
+
+## Tasks
+
+- [x] copy the kit with `copier copy`
+- [ ] run `python scripts/setup/onboard.py`

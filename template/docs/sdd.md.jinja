@@ -1,0 +1,26 @@
+---
+type: Process
+title: How we work: spec-driven development
+description: Owner decides, AI drafts, builds and proves it. The workflow, its safeguards and the checks.
+---
+![sdd](assets/banners/sdd.svg)
+
+[[ owner_name ]] decides what is built. The AI drafts the spec, shows a mock, writes the tests and the code, and proves each step. Nothing is built before the owner approves the spec, and nothing is closed before the owner accepts it. The owner answers in chat; the agent records it and moves the card.
+
+![lifecycle](assets/diagrams/sdd-lifecycle.svg)
+
+The board has six columns. The owner acts in blue, the agent in orange, and every step has a check that code runs.
+
+![ways of working](assets/diagrams/ways-of-working.svg)
+
+- **Spec:** a PRD per release, acceptance criteria in Given/When/Then in one SPEC file per release, tasks. Skill: `.claude/skills/spec`.
+- **Deliver:** small slices, tests first, a tag and changelog per release. Skill: `.claude/skills/deliver`.
+- **Gates:** `scripts/checks/gates.py` and `approvals.py`; the pre-push hook and CI run them.
+
+![isolation](assets/diagrams/sdd-isolation.svg)
+
+Isolation is code, not a promise: the pre-push hook stops red tests from being pushed, and `main` accepts only green pull requests.
+
+## Use it with your own AI tool
+
+`AGENTS.md` holds the workflow. Claude Code, Copilot, Cursor and Gemini each have a one-line pointer to it. `/spec <idea>` starts the spec skill. The principles and the check that enforces each are in [CONSTITUTION.md](../CONSTITUTION.md).

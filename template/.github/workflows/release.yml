@@ -1,0 +1,61 @@
+name: "Release: build the GitHub release from a version tag"
+# Runs when a tag like v0.10.0 is pushed, or by hand. It checks the tag matches VERSION
+# then publishes the release with its leading paragraph, change list and links.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, such as v0.31.0 (started by tag.yml)"
+        required: true
+      latest:
+        description: "Mark the release as latest"
+        default: "true"
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: "Publish release ${{ inputs.tag || github.ref_name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "1. Check out the code and its tags"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: "2. Install Python 3.12 and cache packages"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: "4. Check the tag matches VERSION and a PRD exists"
+        run: |
+          # The code is main's (old tags keep old script paths); the tag's own files are read with git show.
+          # A squash merge can jump over versions: a skipped version is tagged at the first commit with a higher VERSION.
+          have="$(git show "$TAG:VERSION")"
+          [ "$(printf '%s\n%s\n' "${TAG#v}" "$have" | sort -V | head -1)" = "${TAG#v}" ] || { echo "tag $TAG is above its VERSION $have"; exit 1; }
+          git cat-file -e "$TAG:specs/releases/PRD-$TAG.md" || { echo "missing specs/releases/PRD-$TAG.md"; exit 1; }
+      - name: "5. Write the release notes"
+        run: python scripts/ci/releases.py notes "$TAG" > notes.md
+      - name: "6. Publish the GitHub release"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG exists, skipping"; exit 0; fi
+          title="$(git show "$TAG:specs/releases/PRD-$TAG.md" | grep -m1 '^# PRD' | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"
+          latest=""; [ "${{ inputs.latest }}" = "false" ] || latest="--latest"
+          # A tag push and the dispatch of the tag step can both start this job: the second one waits (concurrency),
+          # and if create still loses a race, a release that exists is done, not an error.
+          gh release create "$TAG" --title "$title" --notes-file notes.md $latest || {
+            gh release view "$TAG" >/dev/null 2>&1 && echo "release $TAG was created by another run" || exit 1
+          }

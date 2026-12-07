@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac  # help runs nothing
+# Fast gate on staged python (lint, format) and staged secrets. No tests here.
+. "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+stop() { fail "$1"; summary; exit 1; }
+step pre-commit
+files=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
+if [ -n "$files" ]; then
+  # shellcheck disable=SC2086
+  scripts/dev.sh python -m ruff check --force-exclude -q $files || stop "ruff check (fix: scripts/dev.sh python -m ruff check --fix . && scripts/dev.sh python -m ruff format .)"
+  ok "ruff check"
+  # shellcheck disable=SC2086
+  scripts/dev.sh python -m ruff format --force-exclude --check -q $files || stop "ruff format (fix: scripts/dev.sh python -m ruff format .)"
+  ok "ruff format"
+else
+  ok "ruff: no staged python"
+fi
+gl=$(command -v gitleaks || ls "$HOME/.local/bin/gitleaks" 2>/dev/null)
+if [ -n "$gl" ]; then
+  "$gl" protect --staged --no-banner -l warn || stop "gitleaks found a secret"
+  ok "gitleaks: no secret staged"
+else
+  warn "gitleaks not installed, secret scan skipped"
+fi
+summary
