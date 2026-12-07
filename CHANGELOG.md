@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+New gate-arch logo, social card and three diagrams (lifecycle, install, traceability) plus a sequence diagram in the README. Onboarding now asks which git hooks to install and whether to enforce the traceability matrix (`scripts/checks/trace_report.py`). `scripts/dev.sh` is now one grouped command for setup, checks, board and gates. External links in the README carry an arrow. CI badge shows the short name "CI".
+
 ## 0.2.0
 
 Professional README with banners, a flow diagram, badges and collapsible sections. CI now checks the pull request title, that `VERSION` matches this file and that banners are current. Tags publish a GitHub release automatically. Settings can come from `SDD_*` environment variables when `.sdd/config.env` is missing.

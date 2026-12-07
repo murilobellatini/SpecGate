@@ -75,6 +75,20 @@ agent_logins:
   help: "manual mode: GitHub logins of agents that must not move cards (comma separated, empty if the agent uses your login)"
   default: ""
   when: "[[ gate_mode == 'manual' ]]"
+hooks:
+  type: str
+  multiselect: true
+  help: "Which git hooks do you want? (space to select)"
+  choices:
+    "pre-commit: lint staged files and scan for secrets": pre-commit
+    "commit-msg: commit titles read at a glance (type(scope): words)": commit-msg
+    "pre-push: branch names, tests, gates, no push to main": pre-push
+    "post-merge: sync the board and clean merged branches": post-merge
+  default: [pre-commit, commit-msg, pre-push, post-merge]
+traceability:
+  type: bool
+  help: "Traceability matrix: fail when an acceptance criterion names no test?"
+  default: true
 default_branch:
   type: str
   default: main

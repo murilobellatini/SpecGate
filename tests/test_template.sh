@@ -14,6 +14,10 @@ for lang in python typescript other; do
   python3 scripts/generators/make_banners.py --check
   python3 scripts/ci/releases.py check
   python3 -m pytest -q tests/sdd
+  python3 scripts/checks/trace_report.py --check
+  bash scripts/dev.sh help | grep -q "^Gates" || grep -q Gates <(bash scripts/dev.sh help)
+  grep -q "^SDD_HOOKS=pre-commit,commit-msg,pre-push,post-merge" .sdd/config.env
+  grep -q "^SDD_TRACEABILITY=true" .sdd/config.env
   echo "ok: $lang"
 done
 # update path: change the answers file's template, run copier update, expect no failure

@@ -22,3 +22,12 @@ summary() {
   _ts; echo "$((UI_OK + UI_WARN + UI_FAIL)) steps: $UI_OK ok, $UI_WARN warn, $UI_FAIL failed"
   [ "$UI_FAIL" -eq 0 ]
 }
+
+# hook_enabled <name>: true when the hook is listed in SDD_HOOKS of .sdd/config.env (chosen at onboarding).
+hook_enabled() {
+  local list
+  list="$(sed -n 's/^SDD_HOOKS=//p' "$(git rev-parse --show-toplevel)/.sdd/config.env" 2>/dev/null | tr -d '"')"
+  case ",${list:-pre-commit,commit-msg,pre-push,post-merge}," in *",$1,"*) return 0 ;; *) return 1 ;; esac
+}
+# config_on <KEY>: true when KEY=true in .sdd/config.env.
+config_on() { [ "$(sed -n "s/^$1=//p" "$(git rev-parse --show-toplevel)/.sdd/config.env" 2>/dev/null | tr -d '"')" = true ]; }

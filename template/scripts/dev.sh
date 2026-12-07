@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The one place for the commands people run: setup, test, check, banners. CI, hooks and skills call this.
+# The one command for everything: setup, checks, tests, board and gates. Hooks, CI and skills call it too.
 # Usage: scripts/dev.sh <command> [args]     DEV_DRY=1 prints the commands instead of running them.
 # Project commands (lint, types, test) come from .sdd/config.env, filled in at onboarding.
 set -euo pipefail
@@ -17,16 +17,36 @@ fi
 
 go() { if [ "${DEV_DRY:-0}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
-usage() {
-  cat <<'USAGE'
-Usage: scripts/dev.sh <command> [args]
+# row <command> <text>: one aligned line of the help.
+row() { printf '  %s%-26s%s %s\n' "$C_G" "$1" "$C_0" "$2"; }
+# group <title>: a heading of the help.
+group() { printf '\n%s%s%s\n' "$C_B" "$1" "$C_0"; }
 
-  setup               Install the project's packages (SDD_SETUP_CMD)
-  test [args]         Run the tests (SDD_TEST_CMD) and the SDD script tests
-  check [lint|types]  Run lint and type checks (SDD_LINT_CMD, SDD_TYPES_CMD) and the code rules
-  banners [--check]   Write the README banners, or fail when one is stale
-  python <args>       Run Python inside the project venv
-USAGE
+usage() {
+  printf '%s%s%s  spec-driven development, one command\n' "$C_B" "${SDD_PROJECT_TITLE:-specgate}" "$C_0"
+  printf 'Usage: scripts/dev.sh <command> [args]\n'
+  group "Start"
+  row "setup" "install the project packages"
+  row "onboard [--ruleset]" "create the board, columns, fields, labels, hooks"
+  row "hooks" "install the git hooks you chose"
+  group "Quality"
+  row "check [lint|types|trace]" "lint, types, code rules, banners, traceability"
+  row "test [args]" "run the SDD script tests and your project tests"
+  group "Specs and docs"
+  row "trace [--check]" "write docs/traceability.md; --check fails on a criterion with no test"
+  row "banners [--check]" "write the README banners, or fail when one is stale"
+  group "Board"
+  row "board sync [--dry-run]" "move cards after merges, post the standard comments"
+  row "board queue [--enqueue N]" "merge the next green pull request, in order"
+  row "board models" "fill the Spec model and Build model fields"
+  group "Gates"
+  row "gate go --issue N" "card is in In Development and approved (per gate mode)"
+  row "gate approve N --gate 1|2 --quote T" "record the owner's yes and move the card (chat mode)"
+  row "gate verify N" "does the approval still match the spec?"
+  row "gate close | open" "closed issues sit in Acceptance; open checks have an owner"
+  group "Other"
+  row "python <args>" "run Python inside the project venv"
+  printf '\nSettings: .sdd/config.env   Rules: CONSTITUTION.md   Agents: AGENTS.md\n'
 }
 
 # sr <name> <command...>: one step, one line. A dry run prints the command; a failure shows the output.
@@ -55,6 +75,9 @@ check() {
     sr banners "$PY" scripts/generators/make_banners.py --check
   fi
   if [ "$what" = all ] || [ "$what" = types ]; then shell_cmd types "${SDD_TYPES_CMD:-}"; fi
+  if [ "$what" = trace ] || { [ "$what" = all ] && [ "${SDD_TRACEABILITY:-}" = true ]; }; then
+    SR_LAST=1 sr "traceability" "$PY" scripts/checks/trace_report.py --check
+  fi
   summary
 }
 
@@ -65,14 +88,38 @@ test_all() {
   summary
 }
 
+board() {
+  local sub="${1:-}"; [ $# -gt 0 ] && shift
+  case "$sub" in
+    sync) go "$PY" scripts/board/sync_board.py "$@" ;;
+    queue) go "$PY" scripts/board/merge_queue.py "$@" ;;
+    models) go "$PY" scripts/board/set_models.py "$@" ;;
+    *) usage >&2; exit 2 ;;
+  esac
+}
+
+gate() {
+  local sub="${1:-}"; [ $# -gt 0 ] && shift
+  case "$sub" in
+    go|close|open) go "$PY" scripts/checks/gates.py "$sub" "$@" ;;
+    approve|verify) go "$PY" scripts/checks/approvals.py "$sub" "$@" ;;
+    *) usage >&2; exit 2 ;;
+  esac
+}
+
 cmd="${1:-}"
 [ $# -gt 0 ] && shift
 case "$cmd" in
   setup) go bash -c "${SDD_SETUP_CMD:-true}" ;;
+  onboard) go "$PY" scripts/setup/onboard.py "$@" ;;
+  hooks) go bash scripts/hooks/install-hooks.sh ;;
   test) test_all "$@" ;;
   check) check "$@" ;;
+  trace) go "$PY" scripts/checks/trace_report.py "$@" ;;
   banners) go "$PY" scripts/generators/make_banners.py "$@" ;;
+  board) board "$@" ;;
+  gate) gate "$@" ;;
   python) exec "$PY" "$@" ;;
-  -h|--help|help) usage ;;
+  -h|--help|help|"") usage ;;
   *) usage >&2; exit 2 ;;
 esac

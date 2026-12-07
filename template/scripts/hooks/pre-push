@@ -3,6 +3,7 @@ case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]
 # Branching rules, then lint, types and tests. Install once: scripts/hooks/install-hooks.sh
 # Rules: no direct push to main (use a feature or fix branch and a pull request); branch names feat/..., fix/..., docs/...
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
+hook_enabled pre-push || exit 0
 cd "$(git rev-parse --show-toplevel)" || exit 1
 stop() { fail "$1"; summary; exit 1; }
 step pre-push
@@ -31,12 +32,14 @@ ok "lint, docstrings, nesting, old names"
 scripts/dev.sh check types >/dev/null || stop "mypy failed, push blocked"
 ok "types (mypy)"
 if [ "$docs" = 1 ] && [ "$refs" -gt 0 ]; then
-  scripts/dev.sh test tests/unit/test_repo_hygiene.py tests/unit/test_spec_migration.py || stop "doc checks failed, push blocked"
-  scripts/dev.sh python scripts/checks/check_links.py || stop "links failed, push blocked"
-  ok "docs only: full tests skipped, CI runs them"
+  ok "docs only: tests skipped, CI runs them"
 else
-  CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.sh test || stop "tests failed, push blocked"
+  scripts/dev.sh test || stop "tests failed, push blocked"
   ok "tests"
+fi
+if config_on SDD_TRACEABILITY; then
+  scripts/dev.sh python scripts/checks/trace_report.py --check || stop "an acceptance criterion has no test, push blocked"
+  ok "traceability matrix"
 fi
 scripts/dev.sh python scripts/ci/releases.py check || stop "releases not consistent, push blocked"
 ok "releases consistent"

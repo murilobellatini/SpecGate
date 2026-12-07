@@ -1,9 +1,11 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" width="96" alt="specgate logo">
+
 ![specgate](docs/assets/banners/hero.svg)
 
-[![CI](https://github.com/murilobellatini/specgate/actions/workflows/test.yml/badge.svg)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver)](https://github.com/murilobellatini/specgate/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/specgate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver&logo=github)](https://github.com/murilobellatini/specgate/releases)
 [![License](https://img.shields.io/github/license/murilobellatini/specgate)](LICENSE)
 [![Copier](https://img.shields.io/badge/template-Copier-blue)](https://copier.readthedocs.io)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Copilot%20%C2%B7%20Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini-informational)](template/AGENTS.md.jinja)
@@ -26,7 +28,7 @@ AI coding agents are fast and sure of themselves. Without a process they build t
 - **Three gates, decided by you.** Idea, spec, done. A build without a recorded yes fails in the git hook and in CI.
 - **Every rule has a check.** A rule that nothing enforces is only a wish, so the constitution lists the check next to each rule.
 - **Works with your tool.** One `AGENTS.md` that Claude Code, Copilot, Cursor, Codex and Gemini all read.
-- **Updatable.** Built on [Copier](https://copier.readthedocs.io): `copier update` brings new versions and keeps your edits.
+- **Updatable.** Built on [Copier ↗](https://copier.readthedocs.io): `copier update` brings new versions and keeps your edits.
 
 It started as the working method of a real project, and was then scrubbed into a template that is tested on every change.
 
@@ -34,13 +36,24 @@ It started as the working method of a real project, and was then scrubbed into a
 
 ![how](docs/assets/banners/how.svg)
 
+![lifecycle](docs/assets/diagrams/lifecycle.svg)
+
 ```mermaid
-flowchart LR
-    A[Backlog] -->|gate 0: you say yes| B[Specification]
-    B --> C[Spec Review]
-    C -->|gate 1: you approve the spec| D[In Development]
-    D -->|PR merged by the queue| E[Acceptance]
-    E -->|gate 2: you accept| F[Done]
+sequenceDiagram
+    actor You
+    participant Agent
+    participant GitHub as GitHub board
+    participant CI as Hooks and CI
+    You->>Agent: "Add dark mode"
+    Agent->>GitHub: open issue, draft PRD + SPEC
+    Agent->>You: Approve spec #12 to build?
+    You-->>Agent: "yes, build it"
+    Agent->>GitHub: approval comment (your words + spec hash), card to In Development
+    Agent->>CI: tests first, code, pull request
+    CI-->>GitHub: green, merge queue squashes
+    GitHub-->>You: card in Acceptance, proof attached
+    You-->>Agent: "accepted"
+    Agent->>GitHub: card to Done, tag and release
 ```
 
 1. **Ask.** Say what you want. The agent opens an issue on the board.
@@ -48,8 +61,6 @@ flowchart LR
 3. **Approve.** You answer one plain question in chat. The agent records your words and moves the card.
 4. **Build.** Tests first, small PRs, green CI, merge queue. Versions, changelog and tags come from `VERSION`.
 5. **Accept.** The card waits in Acceptance until you say it is done.
-
-![ways of working](docs/assets/diagrams/ways-of-working.svg)
 
 <details>
 <summary><b>What the agent may never do</b></summary>
@@ -67,7 +78,9 @@ Each of these is a check in the pre-push hook and in CI, not only a line in a pr
 
 ![install](docs/assets/banners/install.svg)
 
-You need `git`, [`gh`](https://cli.github.com) signed in with the project scope, Python 3.10+ and [Copier](https://copier.readthedocs.io).
+![install](docs/assets/diagrams/install.svg)
+
+You need `git`, [`gh` ↗](https://cli.github.com) signed in with the project scope, Python 3.10+ and [Copier ↗](https://copier.readthedocs.io).
 
 ```bash
 gh auth refresh -s project
@@ -83,13 +96,25 @@ Then add the repo secret `BOARD_TOKEN` (a token with repo and project scopes) so
 
 > Read AGENTS.md and open my first issue.
 
+### Onboarding asks you to choose
+
+| Question | Options | Default |
+|---|---|---|
+| Who moves the cards at the gates | `chat`, `manual`, `off` | `chat` |
+| Git hooks | `pre-commit` (lint, secret scan), `commit-msg` (readable titles), `pre-push` (tests, gates), `post-merge` (board sync) | all four |
+| Traceability matrix | fail a push when an acceptance criterion names no test | on |
+| Language | `python`, `typescript`, `other` (picks lint, type and test commands) | `python` |
+
+Every answer lives in `.sdd/config.env`. Change it any time, no re-install.
+
 <details>
 <summary><b>Answer the questions without a prompt</b></summary>
 
 ```bash
 copier copy --trust gh:murilobellatini/specgate . \
   -d project_name="My App" -d repo=my-app -d owner=your-login -d owner_name=You \
-  -d language=typescript -d test_cmd="npm test" -d gate_mode=chat
+  -d language=typescript -d test_cmd="npm test" -d gate_mode=chat \
+  -d traceability=true -d hooks=pre-push -d hooks=commit-msg
 ```
 
 `language` is `python`, `typescript` or `other`. It only picks default lint, type and test commands, which you can change any time in `.sdd/config.env`.
@@ -119,6 +144,48 @@ Set once at onboarding as `gate_mode`, change it any time in `.sdd/config.env`.
 | `manual` | Only you. The agent is told to wait. | The card must be in In Development. Optionally, the last mover must not be a listed agent login. |
 | `off` | Nobody is checked. | None. |
 
+## Traceability you can read
+
+![traceability](docs/assets/diagrams/traceability.svg)
+
+`scripts/dev.sh trace` writes `docs/traceability.md`: every acceptance criterion, its test and its release. Example output:
+
+| Release | Criterion | Test | Status |
+|---|---|---|---|
+| v0.1.0 | AC1 | `test_approvals::test_quote_must_be_owner_words` | pass |
+| v0.2.0 | AC1 | `test_approvals::test_manual_mode_flags_an_agent_mover` | pass |
+| v0.2.0 | AC2 | `manual` | manual |
+
+A criterion that names no test, or a test that does not exist, fails the push and CI.
+
+## One command for everything
+
+```text
+$ scripts/dev.sh
+My App Delivery Tracker  spec-driven development, one command
+
+Start
+  setup                      install the project packages
+  onboard [--ruleset]        create the board, columns, fields, labels, hooks
+  hooks                      install the git hooks you chose
+
+Quality
+  check [lint|types|trace]   lint, types, code rules, banners, traceability
+  test [args]                run the SDD script tests and your project tests
+
+Specs and docs
+  trace [--check]            write docs/traceability.md; --check fails on a criterion with no test
+  banners [--check]          write the README banners, or fail when one is stale
+
+Board
+  board sync | queue | models
+
+Gates
+  gate go | approve | verify | close | open
+```
+
+Output is grouped, timestamped and coloured on a terminal, with a one-line summary per run.
+
 ## What is inside
 
 ![inside](docs/assets/banners/inside.svg)
@@ -142,8 +209,8 @@ As far as we know, the other tools focus on writing the spec. specgate focuses o
 
 | | Spec authoring | GitHub Projects board | Gates enforced in hooks and CI | Human approval recorded | Releases and tags | Updatable template |
 |---|---|---|---|---|---|---|
-| [Spec Kit](https://github.com/github/spec-kit) | yes | no | partly | no | no | no |
-| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | yes | no | no | no | no | no |
+| [Spec Kit ↗](https://github.com/github/spec-kit) | yes | no | partly | no | no | no |
+| [OpenSpec ↗](https://github.com/Fission-AI/OpenSpec) | yes | no | no | no | no | no |
 | **specgate** | yes (PRD and SPEC) | yes | yes | yes | yes | yes (Copier) |
 
 This table is our reading of their public docs. Open an issue if it is out of date.

@@ -1,4 +1,4 @@
-name: "Release: publish a GitHub release when a version tag is pushed"
+name: Release
 on:
   push:
     tags: ["v*"]

@@ -1,4 +1,4 @@
-name: "CI: generate a sample project per language and gate mode, run its checks"
+name: CI
 on:
   push:
     branches: [main]
