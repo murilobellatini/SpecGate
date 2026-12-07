@@ -17,4 +17,4 @@ for lang in python typescript other; do
   echo "ok: $lang"
 done
 # update path: change the answers file's template, run copier update, expect no failure
-cd "$work/python" && copier update --trust --defaults --skip-answered >/dev/null && echo "ok: update"
+cd "$work/python" && copier update --trust --defaults --skip-answered --vcs-ref=HEAD >/dev/null && echo "ok: update"
