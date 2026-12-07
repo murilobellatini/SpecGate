@@ -28,7 +28,9 @@ jobs:
         run: |
           v="$(cat VERSION)"
           grep -q "^## $v\$" CHANGELOG.md || { echo "CHANGELOG has no '## $v' entry"; exit 1; }
-      - name: "Banners are current"
-        run: python3 scripts/generators/make_banners.py --check
+      - name: "Banners and visuals are current"
+        run: |
+          python3 scripts/generators/make_banners.py --check
+          python3 scripts/generators/make_visuals.py --check
       - name: "Generate a sample for python, typescript and other, run each one's checks"
         run: bash tests/test_template.sh

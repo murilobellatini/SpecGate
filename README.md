@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="96" alt="specgate logo">
-
 ![specgate](docs/assets/banners/hero.svg)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/specgate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
@@ -104,6 +102,10 @@ python3 scripts/setup/onboard.py
 ```
 
 </details>
+
+### The board you get
+
+Onboarding copies a template board into your account: a **Backlog** table view and a **Board** Kanban view, the six columns, and fields for priority, package, PRD, waiting on and the models. Kanban suits AI agents because work flows card by card and the owner sees the next gate at a glance.
 
 ### Onboarding asks you to choose
 

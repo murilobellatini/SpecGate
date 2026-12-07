@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write specgate's logo, social card and diagrams (docs/assets/) as adaptive SVG. No dependencies.
 
-Usage: python scripts/generators/make_visuals.py
+Usage: python scripts/generators/make_visuals.py [--check]
 Light and dark GitHub themes are handled inside each SVG by a media query.
 """
 
@@ -67,36 +67,68 @@ def gate(cx: float, cy: float, label: str) -> str:
     )
 
 
+CYAN, VIOLET = "#22d3ee", "#8b5cf6"
+DEFS = (
+    '<defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/>'
+    '<stop offset="1" stop-color="#8b5cf6"/></linearGradient>'
+    '<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/>'
+    '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    '<radialGradient id="bgA" cx=".15" cy=".3" r=".6"><stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/>'
+    '<stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>'
+    '<radialGradient id="bgB" cx=".9" cy=".8" r=".6"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".25"/>'
+    '<stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>'
+    '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#060b18"/>'
+    '<stop offset="1" stop-color="#0d1b36"/></linearGradient></defs>'
+)
+# The mark, drawn in a 256 box: a hexagon, a check, and three circuit nodes. Gradient edge, soft glow.
 MARK = (
-    f'<path d="M58 206V112a70 70 0 0 1 140 0v94" fill="none" stroke="{BLUE}" stroke-width="9" stroke-linecap="round"/>'
-    '<rect x="94" y="84" width="68" height="88" rx="9" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-opacity=".85" stroke-width="5"/>'
-    '<path d="M108 108h40M108 126h40M108 144h24" stroke="#ffffff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>'
-    f'<circle cx="168" cy="178" r="30" fill="{GREEN}" stroke="#0a1c36" stroke-width="6"/>'
-    '<path d="M154 178l10 10 18-21" fill="none" stroke="#06220f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<g filter="url(#glow)" fill="none" stroke="url(#gr)" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M128 24l86 50v108l-86 50-86-50V74z" stroke-width="9"/>'
+    '<path d="M86 132l30 30 56-66" stroke-width="16"/></g>'
+    '<g stroke="url(#gr)" stroke-width="3" opacity=".7"><path d="M42 74H12M214 182h30M128 24V4"/></g>'
+    f'<circle cx="12" cy="74" r="6" fill="{CYAN}"/><circle cx="244" cy="182" r="6" fill="{VIOLET}"/><circle cx="128" cy="4" r="6" fill="{CYAN}"/>'
 )
 
 
 def logo() -> str:
-    """The icon: a gate arch holding a spec page, with a green check badge, on a blue tile."""
-    body = (
-        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c36"/>'
-        '<stop offset="1" stop-color="#1a4a8a"/></linearGradient></defs>'
-        '<rect width="256" height="256" rx="56" fill="url(#g)"/>' + MARK
-    )
+    """The icon: the mark on a dark tile (for avatars and favicons)."""
+    body = DEFS + '<rect width="256" height="256" rx="56" fill="url(#bg)"/><g transform="translate(34 34) scale(.73)">' + MARK + "</g>"
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="specgate logo">{body}</svg>\n'
 
 
 def social() -> str:
     """The 1280x640 social card (upload it under Settings, Social preview)."""
     body = (
-        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c36"/>'
-        '<stop offset="1" stop-color="#14396b"/></linearGradient></defs><rect width="1280" height="640" fill="url(#g)"/>'
-        f'<g transform="translate(100 150) scale(1.35)">{MARK}</g>'
-        '<text x="500" y="320" font-size="108" font-weight="700" fill="#ffffff">specgate</text>'
+        DEFS + '<rect width="1280" height="640" fill="url(#bg)"/><rect width="1280" height="640" fill="url(#bgA)"/>'
+        '<rect width="1280" height="640" fill="url(#bgB)"/>'
+        '<g transform="translate(110 170) scale(1.2)">' + MARK + "</g>"
+        '<text x="500" y="320" font-size="112" font-weight="700" fill="#ffffff" letter-spacing="-2">specgate</text>'
         '<text x="504" y="392" font-size="36" fill="#a9c1e0">Your agent does the work. You hold the gate.</text>'
-        f'<text x="504" y="456" font-size="24" fill="{MUTE}" letter-spacing="2">BOARD · RULES · GATES · RELEASES, ONE COMMAND</text>'
+        f'<text x="504" y="456" font-size="24" fill="{MUTE}" letter-spacing="3">BOARD  ·  RULES  ·  GATES  ·  RELEASES</text>'
     )
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="{FONT}">{body}</svg>\n'
+
+
+def hero(version: str) -> str:
+    """The README banner: the mark, the name, the promise and four pills, over a dark glow."""
+    grid = "".join(f'<path d="M{x} 0V340"/>' for x in range(0, 1280, 64)) + "".join(f'<path d="M0 {y}H1280"/>' for y in range(0, 340, 64))
+    pills = ""
+    for i, label in enumerate(("BOARD", "RULES", "GATES", "RELEASES")):
+        x = 340 + i * 150
+        pills += (
+            f'<rect x="{x}" y="248" width="132" height="34" rx="17" fill="#ffffff" fill-opacity=".05" stroke="url(#gr)" stroke-opacity=".7"/>'
+            f'<text x="{x + 66}" y="270" font-size="14" font-weight="600" fill="#cfe3ff" text-anchor="middle" letter-spacing="2">{label}</text>'
+        )
+    body = (
+        DEFS + '<rect width="1280" height="340" rx="22" fill="url(#bg)"/><rect width="1280" height="340" rx="22" fill="url(#bgA)"/>'
+        '<rect width="1280" height="340" rx="22" fill="url(#bgB)"/>'
+        f'<g stroke="#ffffff" stroke-opacity=".04">{grid}</g>'
+        '<g transform="translate(70 40) scale(.98)">' + MARK + "</g>"
+        '<text x="338" y="160" font-size="92" font-weight="700" fill="#ffffff" letter-spacing="-2">specgate</text>'
+        '<text x="342" y="214" font-size="28" fill="#a9c1e0">Your agent does the work. You hold the gate.</text>' + pills +
+        f'<text x="1236" y="312" font-size="14" fill="{MUTE}" text-anchor="end" letter-spacing="3">AI-NATIVE  ·  SPEC-DRIVEN  ·  v{escape(version)}</text>'
+    )
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-label="specgate: your agent does the work, you hold the gate" font-family="{FONT}">{body}</svg>\n'
 
 
 def lifecycle() -> str:
@@ -159,16 +191,22 @@ def trace() -> str:
     return svg(260, body, "Traceability chain from ask to release")
 
 
-def main() -> int:
-    """Write every visual."""
+def main(argv: list[str]) -> int:
+    """Write every visual, or with --check list the stale ones and return 1."""
     (OUT / "diagrams").mkdir(parents=True, exist_ok=True)
+    version = (ROOT / "VERSION").read_text().strip()
     files = {
         "logo.svg": logo(),
         "social.svg": social(),
+        "banners/hero.svg": hero(version),
         "diagrams/lifecycle.svg": lifecycle(),
         "diagrams/install.svg": install(),
         "diagrams/traceability.svg": trace(),
     }
+    stale = [n for n, c in files.items() if not (OUT / n).exists() or (OUT / n).read_text() != c]
+    if "--check" in argv:
+        print("stale visuals (run scripts/generators/make_visuals.py): " + ", ".join(stale) if stale else "visuals: current")
+        return 1 if stale else 0
     for name, content in files.items():
         (OUT / name).write_text(content)
         print("wrote", f"docs/assets/{name}")
@@ -176,4 +214,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

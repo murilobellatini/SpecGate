@@ -42,13 +42,45 @@ def find_project() -> dict | None:
     return next((p for p in rows if p["title"] == PROJECT_TITLE), None)
 
 
+TEMPLATE_BOARD = ("murilobellatini", "2")  # public template board with the Backlog table and Kanban board views
+
+
+def copy_template_board() -> bool:
+    """Copy the template board (both views, all fields) to the owner; return False when it cannot be read."""
+    done = subprocess.run(
+        [
+            "gh",
+            "project",
+            "copy",
+            TEMPLATE_BOARD[1],
+            "--source-owner",
+            TEMPLATE_BOARD[0],
+            "--target-owner",
+            OWNER,
+            "--title",
+            PROJECT_TITLE,
+            "--format",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    return done.returncode == 0
+
+
 def ensure_project() -> dict:
-    """Create the board when missing, link it to the repo, and return it."""
+    """Create the board when missing (copy of the template board, else from scratch), link it, and return it."""
     project = find_project()
     if project:
         print(f"board exists: #{project['number']} {PROJECT_TITLE}")
         return project
-    gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
+    if copy_template_board():
+        print("board copied from the template: Backlog table and Kanban board views")
+    else:
+        gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
+        print(
+            "note: template board not readable, created from scratch: add two views by hand, Backlog (table) and Board (Kanban)"
+        )
     project = find_project() or sys.exit("board was created but not found")
     gh("project", "link", str(project["number"]), "--owner", OWNER, "--repo", REPO, check=False)
     print(f"board created: #{project['number']} {PROJECT_TITLE}")
