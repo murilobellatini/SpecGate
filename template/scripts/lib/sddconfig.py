@@ -16,7 +16,8 @@ def load() -> dict[str, str]:
         key, sep, value = line.partition("=")
         if sep and not line.lstrip().startswith("#"):
             values[key.strip()] = value.strip().strip('"')
-    return {k: os.environ.get(k, v) for k, v in values.items()}
+    values.update({k: v for k, v in os.environ.items() if k.startswith("SDD_")})
+    return values
 
 
 _CFG = load()

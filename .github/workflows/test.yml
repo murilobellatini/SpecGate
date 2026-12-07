@@ -1,12 +1,14 @@
-name: "Test: generate a sample project for each language and run its checks"
+name: "CI: generate a sample project per language and gate mode, run its checks"
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
 jobs:
   template:
+    name: template
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,4 +19,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install copier pytest
-      - run: bash tests/test_template.sh
+      - name: "Pull request title reads at a glance"
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 template/scripts/checks/check_commit_msg.py --text "$TITLE"
+      - name: "VERSION matches the top of CHANGELOG"
+        run: |
+          v="$(cat VERSION)"
+          grep -q "^## $v\$" CHANGELOG.md || { echo "CHANGELOG has no '## $v' entry"; exit 1; }
+      - name: "Banners are current"
+        run: python3 scripts/generators/make_banners.py --check
+      - name: "Generate a sample for python, typescript and other, run each one's checks"
+        run: bash tests/test_template.sh

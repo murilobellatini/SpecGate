@@ -1,0 +1,8 @@
+[
+  {"id": "hero", "icon": "shield", "title": "specgate", "subtitle": "Your agent does the work. You hold the gate.", "size": "large"},
+  {"id": "how", "icon": "loop", "title": "How it works", "subtitle": "Six columns, three gates, one yes at a time"},
+  {"id": "install", "icon": "check", "title": "Install in 5 minutes", "subtitle": "One command to copy, one to onboard"},
+  {"id": "modes", "icon": "shield", "title": "You choose who moves the cards", "subtitle": "chat, manual or off"},
+  {"id": "inside", "icon": "layers", "title": "What is inside", "subtitle": "Rules, skills, gates, hooks, CI, releases"},
+  {"id": "trust", "icon": "file", "title": "Honest limits and FAQ", "subtitle": "What it proves, and what it does not"}
+]

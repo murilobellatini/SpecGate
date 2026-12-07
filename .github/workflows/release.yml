@@ -1,0 +1,29 @@
+name: "Release: publish a GitHub release when a version tag is pushed"
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: "Tag matches VERSION"
+        run: |
+          [ "${TAG#v}" = "$(git show "$TAG:VERSION")" ] || { echo "tag $TAG does not match VERSION at that tag"; exit 1; }
+      - name: "Notes from the CHANGELOG entry"
+        run: |
+          v="${TAG#v}"
+          git show "$TAG:CHANGELOG.md" | awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' > notes.md
+          [ -s notes.md ] || { echo "no CHANGELOG entry for $v"; exit 1; }
+      - name: "Publish"
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 && { echo "release $TAG exists"; exit 0; }
+          gh release create "$TAG" --title "specgate $TAG" --notes-file notes.md --latest

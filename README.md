@@ -1,63 +1,198 @@
-# specgate
+<div align="center">
 
-Spec-driven development for any GitHub repo, with an AI agent doing the work and **you saying yes in chat**.
+![specgate](docs/assets/banners/hero.svg)
 
-You get, in one command: a project board, agent rules (`AGENTS.md`, read by Claude Code, Copilot, Cursor, Codex, Gemini), a constitution with a check for every rule, 13 skills, gates enforced by hooks and CI, a merge queue, versioned releases and generated README banners.
+[![CI](https://github.com/murilobellatini/specgate/actions/workflows/test.yml/badge.svg)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver)](https://github.com/murilobellatini/specgate/releases)
+[![License](https://img.shields.io/github/license/murilobellatini/specgate)](LICENSE)
+[![Copier](https://img.shields.io/badge/template-Copier-blue)](https://copier.readthedocs.io)
+[![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Copilot%20%C2%B7%20Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini-informational)](template/AGENTS.md.jinja)
 
-Born in a real project (an incident-response agent), then scrubbed into a template.
+**Spec-driven development for any GitHub repo.**
+A project board, agent rules, gates and releases, installed in one command.
+The agent does the work. You say yes.
 
-## The idea in four lines
+[Install](#install) · [How it works](#how-it-works) · [Gate modes](#you-choose-who-moves-the-cards) · [FAQ](#honest-limits-and-faq)
 
-1. Every ask becomes an issue on the board. No spec, no code.
-2. The agent drafts the PRD and SPEC in a draft PR. You review.
-3. At each gate (idea, spec, done) you decide. You choose how at onboarding (`gate_mode`, changeable any time in `.sdd/config.env`):
-   - `chat` (default): the agent asks you one question in chat; on yes it records your words and moves the card. Checks fail a build with no matching approval.
-   - `manual`: only you move the cards. Optionally list agent logins that must not move them.
-   - `off`: no approval check.
-4. Small PRs, green CI, merge queue, tag and release from `VERSION`.
+</div>
 
-## Install (about 5 minutes)
+---
 
-You need: `git`, `gh` (signed in, `gh auth refresh -s project`), Python 3.10+ and [Copier](https://copier.readthedocs.io): `pipx install copier`.
+## Why specgate
 
-```bash
-cd your-repo
-copier copy --trust gh:murilobellatini/specgate .     # answer the questions
-python3 scripts/setup/onboard.py                  # board, columns, fields, labels, hooks
-# add the repo secret BOARD_TOKEN (repo + project scopes) so CI can move cards
+AI coding agents are fast and sure of themselves. Without a process they build the wrong thing quickly, skip the spec, and close their own tickets. specgate puts a small, strict process around them, and checks it with code, not with promises.
+
+- **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed in a draft PR first.
+- **Three gates, decided by you.** Idea, spec, done. A build without a recorded yes fails in the git hook and in CI.
+- **Every rule has a check.** A rule that nothing enforces is only a wish, so the constitution lists the check next to each rule.
+- **Works with your tool.** One `AGENTS.md` that Claude Code, Copilot, Cursor, Codex and Gemini all read.
+- **Updatable.** Built on [Copier](https://copier.readthedocs.io): `copier update` brings new versions and keeps your edits.
+
+It started as the working method of a real project, and was then scrubbed into a template that is tested on every change.
+
+## How it works
+
+![how](docs/assets/banners/how.svg)
+
+```mermaid
+flowchart LR
+    A[Backlog] -->|gate 0: you say yes| B[Specification]
+    B --> C[Spec Review]
+    C -->|gate 1: you approve the spec| D[In Development]
+    D -->|PR merged by the queue| E[Acceptance]
+    E -->|gate 2: you accept| F[Done]
 ```
 
-Then open your AI tool and say: "read AGENTS.md and open my first issue".
+1. **Ask.** Say what you want. The agent opens an issue on the board.
+2. **Specify.** The agent drafts a PRD and a SPEC with acceptance criteria that each name their test. You review the draft PR.
+3. **Approve.** You answer one plain question in chat. The agent records your words and moves the card.
+4. **Build.** Tests first, small PRs, green CI, merge queue. Versions, changelog and tags come from `VERSION`.
+5. **Accept.** The card waits in Acceptance until you say it is done.
 
-Works with Python and TypeScript projects out of the box; any other language works by setting your lint, type and test commands in `.sdd/config.env`.
+![ways of working](docs/assets/diagrams/ways-of-working.svg)
 
-## Update later
+<details>
+<summary><b>What the agent may never do</b></summary>
+
+- Build a card you did not approve.
+- Approve for you, or write your quote itself.
+- Push to `main`, or close or merge an issue outright.
+- Move a card into In Development or Done by any other way than the gate.
+
+Each of these is a check in the pre-push hook and in CI, not only a line in a prompt.
+
+</details>
+
+## Install
+
+![install](docs/assets/banners/install.svg)
+
+You need `git`, [`gh`](https://cli.github.com) signed in with the project scope, Python 3.10+ and [Copier](https://copier.readthedocs.io).
+
+```bash
+gh auth refresh -s project
+pipx install copier
+
+cd your-repo
+git switch -c chore/specgate
+copier copy --trust gh:murilobellatini/specgate .   # answer the questions
+python3 scripts/setup/onboard.py                     # board, columns, fields, labels, hooks
+```
+
+Then add the repo secret `BOARD_TOKEN` (a token with repo and project scopes) so CI can read and move the board, and tell your AI tool:
+
+> Read AGENTS.md and open my first issue.
+
+<details>
+<summary><b>Answer the questions without a prompt</b></summary>
+
+```bash
+copier copy --trust gh:murilobellatini/specgate . \
+  -d project_name="My App" -d repo=my-app -d owner=your-login -d owner_name=You \
+  -d language=typescript -d test_cmd="npm test" -d gate_mode=chat
+```
+
+`language` is `python`, `typescript` or `other`. It only picks default lint, type and test commands, which you can change any time in `.sdd/config.env`.
+
+</details>
+
+<details>
+<summary><b>Update later</b></summary>
 
 ```bash
 copier update --trust
 ```
 
-Copier merges new template versions into your repo and keeps your edits. Files you own (`VERSION`, `CHANGELOG.md`, `specs/`, your `AGENTS.md` map) are not overwritten. Review the diff, commit on a branch.
+Copier merges the new template version into your repo and keeps your edits. Files you own are never rewritten: `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md`. Review the diff and commit it on a branch.
+
+</details>
+
+## You choose who moves the cards
+
+![modes](docs/assets/banners/modes.svg)
+
+Set once at onboarding as `gate_mode`, change it any time in `.sdd/config.env`.
+
+| Mode | Who moves the cards at the gates | The check |
+|---|---|---|
+| `chat` (default) | The agent, after you say yes in chat. It records your own words and a hash of the spec. | A build needs a matching approval comment. An edited spec needs a new yes. |
+| `manual` | Only you. The agent is told to wait. | The card must be in In Development. Optionally, the last mover must not be a listed agent login. |
+| `off` | Nobody is checked. | None. |
 
 ## What is inside
 
+![inside](docs/assets/banners/inside.svg)
+
 | Piece | Where |
 |---|---|
-| Agent rules, constitution | `AGENTS.md`, `CONSTITUTION.md` |
-| Skills (issue, board, spec, mock, decide, deliver, close, hooks, visual-docs, write-short, pick-model, bundle-release, issue-update) | `.claude/skills/` |
+| Agent rules and constitution, a check next to every rule | `AGENTS.md`, `CONSTITUTION.md` |
+| 13 skills: issue, board, spec, mock, decide, deliver, close, hooks, visual-docs, write-short, pick-model, bundle-release, issue-update | `.claude/skills/` |
 | Gates and chat approvals | `scripts/checks/gates.py`, `approvals.py` |
 | Board sync and merge queue | `scripts/board/` |
-| Hooks (pre-push, commit-msg, pre-commit) | `scripts/hooks/` |
-| CI, release, queue | `.github/workflows/` |
-| Banners | `scripts/generators/make_banners.py` |
-| Settings | `.sdd/config.env` |
+| Git hooks: pre-push, commit-msg, pre-commit | `scripts/hooks/` |
+| CI, merge queue, release and tags | `.github/workflows/` |
+| PRD and SPEC templates, one pair per release | `specs/` |
+| Generated README banners, checked for staleness | `scripts/generators/make_banners.py` |
+| Settings every script reads | `.sdd/config.env` |
 
-## Honest limits
+<details>
+<summary><b>Compared with other spec-driven tools</b></summary>
 
-- The chat approval is a recorded quote, not a lock: GitHub cannot prove who typed it. Add a required review for a hard lock.
-- The board setup uses GitHub's GraphQL API to set the six columns; if GitHub changes it, create the columns by hand.
-- The Python code rules (docstrings, nesting) apply to Python projects only.
+As far as we know, the other tools focus on writing the spec. specgate focuses on the process around it, and works next to them.
+
+| | Spec authoring | GitHub Projects board | Gates enforced in hooks and CI | Human approval recorded | Releases and tags | Updatable template |
+|---|---|---|---|---|---|---|
+| [Spec Kit](https://github.com/github/spec-kit) | yes | no | partly | no | no | no |
+| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | yes | no | no | no | no | no |
+| **specgate** | yes (PRD and SPEC) | yes | yes | yes | yes | yes (Copier) |
+
+This table is our reading of their public docs. Open an issue if it is out of date.
+
+</details>
+
+## Honest limits and FAQ
+
+![trust](docs/assets/banners/trust.svg)
+
+<details>
+<summary><b>Can the agent fake my approval?</b></summary>
+
+In `chat` mode the approval is a recorded quote, not a lock: GitHub cannot prove who typed it, so the agent could in theory write one. The comment is visible, tied to the spec hash, and refused if the quote is empty or one word. For a hard lock, use `manual` mode with a separate agent login, or add a required review on `main`.
+
+</details>
+
+<details>
+<summary><b>Does it work for languages other than Python and TypeScript?</b></summary>
+
+Yes. Choose `other` and set your own lint, type and test commands in `.sdd/config.env`. The docstring and nesting checks apply to Python only.
+
+</details>
+
+<details>
+<summary><b>Will it break my existing AGENTS.md or CONSTITUTION.md?</b></summary>
+
+Copier asks what to do for each file that already exists. Install on a branch, keep your own rules, merge the gates section in, and review the diff before you commit.
+
+</details>
+
+<details>
+<summary><b>What does it cost to run?</b></summary>
+
+One CI job per pull request, which GitHub bills at a minute or more. Tests never call a paid API. The board and merge queue use the GitHub API only.
+
+</details>
+
+<details>
+<summary><b>The board setup failed. What now?</b></summary>
+
+`onboard.py` sets the six columns through GitHub's GraphQL API. If GitHub changes that API, create the columns by hand (Backlog, Specification, Spec Review, In Development, Acceptance, Done) and run the script again for the fields and labels.
+
+</details>
 
 ## Contribute
 
-Issues and pull requests welcome. The template tests itself: CI generates a sample project and runs its checks. See [CONTRIBUTING.md](CONTRIBUTING.md). Apache-2.0.
+The template tests itself: CI generates a sample project for each language and gate mode and runs its checks. Read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue, or send a pull request with a Conventional Commit title.
+
+## License
+
+[Apache-2.0](LICENSE).
