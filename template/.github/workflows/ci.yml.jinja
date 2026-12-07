@@ -64,6 +64,13 @@ jobs:
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
           ./gitleaks detect --source . --redact --no-banner --exit-code 1
+      - name: "Branch name and SemVer bump match the change type"
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/checks/check_semver.py --branch "$HEAD_REF" --title "$TITLE" --base "origin/$BASE"
       - name: "Title reads at a glance"
         if: github.event_name == 'pull_request'
         env:

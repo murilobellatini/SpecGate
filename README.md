@@ -80,21 +80,30 @@ Each of these is a check in the pre-push hook and in CI, not only a line in a pr
 
 ![install](docs/assets/diagrams/install.svg)
 
-You need `git`, [`gh` ↗](https://cli.github.com) signed in with the project scope, Python 3.10+ and [Copier ↗](https://copier.readthedocs.io).
+Inside the repo you want to make spec-driven:
 
 ```bash
-gh auth refresh -s project
-pipx install copier
-
-cd your-repo
-git switch -c chore/specgate
-copier copy --trust gh:murilobellatini/specgate .   # answer the questions
-python3 scripts/setup/onboard.py                     # board, columns, fields, labels, hooks
+curl -fsSL https://raw.githubusercontent.com/murilobellatini/specgate/main/install.sh | bash
 ```
+
+The installer checks `git`, `python3` and `gh`, signs you in with the project scope, installs Copier for you (pipx, uv or pip), copies the template, creates the board, installs the hooks and your project packages. It never uses `sudo`. Add `--dry-run` to see every step first, or read [install.sh ↗](https://github.com/murilobellatini/specgate/blob/main/install.sh) before you run it.
 
 Then add the repo secret `BOARD_TOKEN` (a token with repo and project scopes) so CI can read and move the board, and tell your AI tool:
 
 > Read AGENTS.md and open my first issue.
+
+<details>
+<summary><b>Install by hand</b></summary>
+
+```bash
+gh auth refresh -s project
+pipx install copier
+git switch -c chore/specgate
+copier copy --trust gh:murilobellatini/specgate .
+python3 scripts/setup/onboard.py
+```
+
+</details>
 
 ### Onboarding asks you to choose
 
@@ -143,6 +152,18 @@ Set once at onboarding as `gate_mode`, change it any time in `.sdd/config.env`.
 | `chat` (default) | The agent, after you say yes in chat. It records your own words and a hash of the spec. | A build needs a matching approval comment. An edited spec needs a new yes. |
 | `manual` | Only you. The agent is told to wait. | The card must be in In Development. Optionally, the last mover must not be a listed agent login. |
 | `off` | Nobody is checked. | None. |
+
+## Enforced by code, not by habit
+
+| Rule | Check | Where it runs |
+|---|---|---|
+| Branch names: `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/`, `test/`, `perf/` + a lowercase topic | `check_semver.py` | pre-push, CI |
+| SemVer: `feat` bumps minor, `fix` and `perf` bump patch, `!` bumps major, a bigger bump needs a `!` | `check_semver.py` | pre-push, CI |
+| Commit and PR titles: `type(scope): plain words`, at most 60 characters, lowercase start, no full stop | `check_commit_msg.py` | commit-msg hook, CI |
+| No direct push to `main`, squash merges only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
+| Version, changelog and tag agree | `releases.py` | pre-push, CI |
+| Every criterion names an existing test | `trace_report.py` | pre-push, CI |
+| No secrets committed | gitleaks | pre-commit, CI |
 
 ## Traceability you can read
 

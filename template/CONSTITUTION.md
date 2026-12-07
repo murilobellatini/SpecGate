@@ -56,12 +56,12 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
 | Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/ci/releases.py check` |
 | Readable history | `scripts/checks/check_commit_msg.py` in the commit-msg hook and in CI |
-| Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
+| Branching and SemVer | `scripts/hooks/pre-push`, `scripts/checks/check_semver.py`, `tests/sdd/test_semver.py`, CI (branch names, no direct push to main, bump matches type) |
 
 ## Branching, commits, versions
 
 Trunk-based: `main` is always releasable. Every change reaches `main` through a green-CI pull request, squashed into one commit.
 
-- **Branches:** `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/` or `test/`, then a lowercase dashed topic.
+- **Branches:** `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/`, `test/` or `perf/`, then a lowercase dashed topic.
 - **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf.
-- **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. CI tags each `CHANGELOG` version; never tag by hand.
+- **Versions (SemVer, checked by `scripts/checks/check_semver.py` in pre-push and CI):** `feat` is minor, `fix` is patch, breaking is major and proposed first. CI tags each `CHANGELOG` version; never tag by hand.

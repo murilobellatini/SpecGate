@@ -24,7 +24,9 @@ while read -r _ local_sha remote_ref remote_sha; do
     refs/heads/*)
       b="${remote_ref#refs/heads/}"
       echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$' || stop "branch '$b' must look like feat/<topic> or fix/<topic>"
-      ok "branch name $b" ;;
+      ok "branch name $b"
+      git rev-parse -q --verify origin/main >/dev/null \
+        && { scripts/dev.sh python scripts/checks/check_semver.py --branch "$b" || stop "VERSION bump does not match the branch type (SemVer), push blocked"; } ;;
   esac
 done
 scripts/dev.sh check lint >/dev/null || { scripts/dev.sh check lint; stop "lint, docstrings, nesting or old names failed, push blocked"; }
