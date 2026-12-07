@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+Scripts now find `.sdd/config.env` in the folder you run them from, so `board new` and the writing check work in any repo layout.
+
 ## 0.6.0
 
 Your writing style is now enforced by code (`check_writing.py`) on PR text, release notes, issues and comments. New issues go through `board new`, which searches every issue first and asks you to reopen, extend or explain, so the backlog has no duplicates. Onboarding adds the `needs-rewrite` label.
