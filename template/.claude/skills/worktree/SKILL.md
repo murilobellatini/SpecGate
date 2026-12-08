@@ -7,6 +7,9 @@ description: "Work in parallel without collisions: one git worktree per agent or
 
 A worktree is a second checkout of the repo on its own branch. Two agents never share a folder, so they never overwrite each other. Rule: `CONSTITUTION.md` (Sub-agents first, Small PRs).
 
+## Parallel only when the files differ
+Worktrees help only when agents touch different files. Before you start two, write each one's `Files:` line. A file in both lists, or a shared one (`CHANGELOG.md`, `VERSION`, an index, a lock file, a generated file), means a conflict: **give both the same worktree, one after the other.** Never run conflicting work in parallel.
+
 ## When
 - A sub-agent builds a card while you work on another.
 - Another agent already runs on the repo (`git worktree list`, `tmux ls`).
@@ -14,9 +17,11 @@ A worktree is a second checkout of the repo on its own branch. Two agents never 
 
 Working alone on one card: stay in the main folder, no worktree.
 
+**Enforced.** A Claude Code hook (`.claude/settings.json`, `scripts/agent/require_worktree.py`) blocks a sub-agent that can edit unless it starts with `isolation: "worktree"` and its brief has a `Files:` line. Read-only agents (Explore, Plan, web-fetch) run in the main folder.
+
 ## Steps
 1. **Create.** `git worktree add ../<repo>-<card> -b <type>/<topic> origin/main`. One worktree, one branch, one card.
-2. **Hand over.** Give the sub-agent the path and a brief (goal, files, rules, "answer in 5 lines max"). It commits with `Refs #n` and pushes; the pre-push hook opens the draft PR.
+2. **Hand over.** Give the sub-agent the path and a brief (goal, a `Files:` line, rules, "answer in 5 lines max"). It commits with `Refs #n` and pushes; the pre-push hook opens the draft PR.
 3. **Land.** A green PR goes to the merge queue (skill `close`). Never force push, never merge by hand.
 4. **Clean up.** `git worktree remove ../<repo>-<card>`, then `scripts/dev.sh board clean`. GitHub deletes the remote branch.
 

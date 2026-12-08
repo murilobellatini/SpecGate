@@ -30,6 +30,7 @@ usage() {
   row "onboard [--ruleset]" "create the board, columns, fields, labels, hooks"
   row "update [--vcs-ref TAG]" "bring a new kit version in on a branch; a clash opens a Critical issue"
   row "hooks" "install the git hooks you chose"
+  row "postmerge [--no-issue]" "check the post-merge steps work; a failure opens one Critical issue"
   group "Quality"
   row "check [lint|types|trace]" "lint, types, code rules, banners, traceability"
   row "test [args]" "run the SDD script tests and your project tests"
@@ -146,6 +147,7 @@ case "$cmd" in
   update) go "$PY" scripts/setup/update_kit.py "$@" ;;
   onboard) go "$PY" scripts/setup/onboard.py "$@" ;;
   hooks) go bash scripts/hooks/install-hooks.sh ;;
+  postmerge) go "$PY" scripts/setup/check_post_merge.py "$@" ;;
   test) test_all "$@" ;;
   check) check "$@" ;;
   trace) go "$PY" scripts/checks/trace_report.py "$@" ;;

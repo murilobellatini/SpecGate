@@ -57,6 +57,18 @@ def gh(*args: str, stdin: str = "") -> str:
     return done.stdout
 
 
+def file_once(label: str, color: str, description: str, title: str, body: str, comment: str) -> str:
+    """Create a Critical issue with the label, or comment on the one still open; return its URL."""
+    subprocess.run(["gh", "label", "create", label, "--color", color, "--description", description, "--repo", REPO], capture_output=True, text=True)
+    rows = json.loads(gh("issue", "list", "--repo", REPO, "--label", label, "--state", "open", "--json", "url,number") or "[]")
+    if rows:
+        gh("issue", "comment", str(rows[0]["number"]), "--repo", REPO, "--body", comment)
+        return rows[0]["url"]
+    url = gh("issue", "create", "--repo", REPO, "--title", title, "--label", label, "--body", body).strip()
+    put_on_board(url, "1", "Kit update")
+    return url
+
+
 def all_issues() -> list[dict]:
     """Read every issue (open and closed, no pull requests) over REST."""
     found, page = [], 1

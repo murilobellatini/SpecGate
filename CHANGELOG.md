@@ -5,6 +5,15 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.24.0
+
+The kit now checks its own post-merge steps when you onboard or update, and tells you on the board when one is broken. Sub-agents that edit files must use their own worktree.
+
+- New `dev.sh postmerge` checks the hook, the board sync and the branch cleanup.
+- A failure opens one Critical issue in the repo's own board, or comments on the open one.
+- It only reads: a post-merge hook the repo had before runs unchanged.
+- A Claude Code hook blocks a sub-agent that can edit unless it runs in its own worktree. Work on the same file shares one worktree.
+
 ## 0.23.0
 
 A repo can now update the kit by itself, even an older one, and tell SpecGate when something is wrong. GitHub release notes read like a real changelog.

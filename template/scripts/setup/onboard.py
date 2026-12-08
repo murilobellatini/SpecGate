@@ -238,6 +238,7 @@ def main(argv: list[str]) -> int:
     except RuntimeError as error:
         print(f"warning: could not show the Skipped field in the views ({error}); run scripts/setup/show_field.py")
     subprocess.run(["bash", "scripts/hooks/install-hooks.sh"], cwd=ROOT, check=False)
+    subprocess.run([sys.executable, "scripts/setup/check_post_merge.py"], cwd=ROOT, check=False)  # one issue when a post-merge step fails
     if "--ruleset" in argv:
         ruleset(False)
     print(
