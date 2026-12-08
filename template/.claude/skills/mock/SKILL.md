@@ -9,7 +9,7 @@ Challenge the idea with a mock. It is cheap to change and fast to decide. Nothin
 
 ## Steps
 1. **Guess, do not interrogate.** Draft a first mock from the request. One round is about a minute of thinking. Write one line first: who uses it and why.
-2. **Show it on real screens.** For a UI, take real screenshots of the current app and overlay only the new items in HTML. For a CLI or agent, show real sample output or a sample report. Use 3 or 4 frames side by side, each with a one-line caption.
+2. **Show it on real screens.** For a UI, take real screenshots of the current app and overlay only the new items in HTML. For a CLI, mock the grouped help screen first (skill `cli-design`). For an agent, show real sample output or a sample report. Use 3 or 4 frames side by side, each with a one-line caption.
 3. **Complex flow?** (several steps, interaction, animation) Build a clickable mock: one static HTML file, plain JS screens, tap to move between them, no backend, fake data.
 4. **Check it yourself.** Render to an image and look at it: fix overlap, cut-off and wrapped text before sending.
 5. **Iterate.** Each reply is one new round in a new file (`mock2`, `mock3`). Say in three bullets what changed. Keep what the owner liked.

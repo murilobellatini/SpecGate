@@ -39,7 +39,9 @@ def problems(root: Path) -> list[str]:
         board = dev.read_text().split("board() {", 1)[-1].split("\n}", 1)[0]
         found += [f"dev.sh: 'board {s}' works but is not in the help" for s in re.findall(r"^\s+([a-z]+)\)", board, re.M) if f"board {s}" not in helptext and s not in helptext]
     docs = [p for p in [root / "AGENTS.md", root / "AGENTS.md.jinja", root / "CONSTITUTION.md", *sorted((root / "docs").glob("*.md*"))] if p.exists()]
-    skills = len([p for p in (root / ".claude" / "skills").glob("*") if p.is_dir()]) if (root / ".claude" / "skills").exists() else 0
+    home = root / "template" / ".claude" / "skills"  # SpecGate itself: the skills it ships live in template/
+    home = home if home.exists() else root / ".claude" / "skills"
+    skills = len([p for p in home.glob("*") if p.is_dir()]) if home.exists() else 0
     for doc in docs:
         text = doc.read_text()
         found += [f"{doc.name}: `{p}` does not exist" for p in sorted(set(PATH.findall(text))) if not (root / p).exists() and not (root / "template" / p).exists()]

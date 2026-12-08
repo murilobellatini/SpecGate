@@ -32,4 +32,4 @@ sequenceDiagram
 
 - **AC1** A code change in a logic folder needs a sequence diagram in a changed spec (*Test: `test_sequence_check_follows_the_logic_folders`*)
 - **AC2** Tests and non-code files in a logic folder need none (*Test: `test_sequence_check_follows_the_logic_folders`*)
-- **AC3** The tidy-up skill ships to repos and is listed in AGENTS.md and the skills page (*Test: `test_tidy_up_skill_ships`*)
+- **AC3** The tidy-up skill ships to repos and is listed in AGENTS.md and the skills page (*Test: `test_new_skills_ship`*)

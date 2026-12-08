@@ -14,7 +14,7 @@ An issue is the first place the owner looks. If the work moved, the issue moves 
 - Models, version or effort change.
 
 ## Steps
-1. **Body.** Edit it so it is correct now (skill `write-short`): requirements, the links (spec PR, mock, published page, blocking cards) inside the text, `Models:` line, `Waiting on` field if it waits. Run `scripts/checks/check_links.py` before saving. A file only on a branch is linked as `blob/<branch>/...`.
+1. **Body.** Edit it so it is correct now (skill `write-short`): requirements, the links (spec PR, mock, published page, blocking cards) inside the text, `Models:` line, `Waiting on` field if it waits. Run `scripts/checks/check_links.py` before saving. Link files by commit, `blob/<sha>/...`, never by a branch: it is deleted after the merge.
 2. **Comment.** One short comment, newest first, in three parts: `Updated:` what changed and why; `To review:` what the owner should look at, with links; `Next:` who does what. Comment even when the body was fixed, because the body does not notify.
 3. **Related cards.** If the change touches another card, update it the same way and link both.
 4. **Say it.** One line to the owner: which issues changed.
