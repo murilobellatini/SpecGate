@@ -21,13 +21,14 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every criterion names an existing test | `trace_report.py` | pre-push, CI |
 | No secrets committed | gitleaks | pre-commit, CI |
 | Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues, comments |
-| Every commit names an issue whose card is in In Development, even when the spec review is skipped | `gates.py track` | pre-push |
-| Every card move leaves a comment in your style with clickable links, PRD to file | `transition.py` (`board move`), `gates.py track` | pre-push |
-| Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
+| Every commit names an issue whose card is In Development | `gates.py track` | pre-push |
+| Every card move leaves a comment with clickable links | `transition.py` (`board move`), `gates.py track` | pre-push |
+| Secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
-| Kit updates come in on a branch; a clash opens a Critical issue and no marker is pushed | `update_kit.py`, pre-push | `dev.sh update` |
+| Kit updates come in on a branch; a clash opens a Critical issue | `update_kit.py`, pre-push | `dev.sh update` |
+| Onboard and update check post-merge; a failure opens an issue | `check_post_merge.py` | `dev.sh postmerge` |
 | Python: data classes, no `dict[str, Any]`, tuple constants | `check_shapes.py` and its baseline | pre-push, CI |
-| A change to `src/` logic ships with a sequence diagram in its SPEC | `check_sequence.py` | pre-push, CI |
+| Logic changes ship a sequence diagram in the SPEC | `check_sequence.py` | pre-push, CI |
 | An Estimate before building, an Actual before Acceptance, a ratio per card | `effort.py`, `board move` | every move |
 | Help, paths, skill counts and checks agree with the code | `check_consistency.py` | pre-push, CI |
 | ADRs are numbered, have a status and are indexed | `check_adr.py` | pre-push, CI |

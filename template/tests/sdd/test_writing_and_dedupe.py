@@ -456,3 +456,18 @@ def test_links_survive_the_merge() -> None:
     line = tr.links_line("o/r", "0123abc4def", "specs/p.md", "specs/s.md", "7", ["docs/x.md"])
     assert "blob/0123abc4def/specs/p.md" in line and "feat/" not in line
     assert len(tr.permanent_ref()) in (4, 40)
+
+
+def test_post_merge_check(tmp_path: Path) -> None:
+    """A wrong hooks path or a missing hook is a problem; a good one is not; the issue lists each failure."""
+    import check_post_merge as cp  # noqa: PLC0415
+
+    assert "scripts/hooks" in cp.hook_problem(tmp_path, ".git/hooks")
+    (tmp_path / "scripts/hooks").mkdir(parents=True)
+    hook = tmp_path / "scripts/hooks/post-merge"
+    assert "missing" in cp.hook_problem(tmp_path, "scripts/hooks")
+    hook.write_text("#!/bin/sh\n")
+    hook.chmod(0o755)
+    assert cp.hook_problem(tmp_path, "scripts/hooks\n") == ""
+    body = cp.issue_body(["board sync fails: x"])
+    assert "board sync fails: x" in body and "Check before closing" in body

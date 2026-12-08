@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
-from sddconfig import REPO, ROOT  # noqa: E402
+from sddconfig import ROOT  # noqa: E402
 
 LABEL, TITLE = "kit-update", "Resolve kit update conflicts"
 KIT_URL = "https://github.com/murilobellatini/SpecGate"  # where the kit lives; a local path only works on one machine
@@ -56,19 +56,10 @@ def issue_body(files: list[str], branch: str, before: str, after: str) -> str:
 
 def create_issue(files: list[str], branch: str, before: str, after: str) -> str:
     """Create the Critical board issue (or comment on the open one); return its URL."""
-    from new_issue import gh, put_on_board  # noqa: PLC0415
+    from new_issue import file_once  # noqa: PLC0415
 
-    run("gh", "label", "create", LABEL, "--color", "d93f0b", "--description", "A kit update clashed with local edits", "--repo", REPO)
-    open_ones = run("gh", "issue", "list", "--repo", REPO, "--label", LABEL, "--state", "open", "--json", "url,number").stdout
-    if '"number"' in open_ones:
-        import json  # noqa: PLC0415
-
-        found = json.loads(open_ones)[0]
-        gh("issue", "comment", str(found["number"]), "--repo", REPO, "--body", f"Another update clashed on `{branch}`: " + ", ".join(files))
-        return found["url"]
-    url = gh("issue", "create", "--repo", REPO, "--title", TITLE, "--label", LABEL, "--body", issue_body(files, branch, before, after)).strip()
-    put_on_board(url, "1", "Kit update")
-    return url
+    comment = f"Another update clashed on `{branch}`: " + ", ".join(files)
+    return file_once(LABEL, "d93f0b", "A kit update clashed with local edits", TITLE, issue_body(files, branch, before, after), comment)
 
 
 def kit_version() -> str:
@@ -111,6 +102,7 @@ def main(argv: list[str]) -> int:
     after = kit_version()
     run(sys.executable, "scripts/setup/onboard.py", "--adopt")  # an older repo: set aside what the newer checks would reject
     files = conflict_files()
+    print(run(sys.executable, "scripts/setup/check_post_merge.py").stdout.strip())  # proactive: the post-merge steps still work
     if not files:
         run("git", "add", "-A")
         run("git", "commit", "-qm", f"chore(kit): update SpecGate to {after}", "--no-verify")

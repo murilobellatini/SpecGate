@@ -22,3 +22,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0012 | [One home for the shared skills](0012-one-home-for-the-shared-skills.md) | Accepted |
 | 0013 | [Sub-agents first, one worktree each](0013-sub-agents-first-one-worktree-each.md) | Accepted |
 | 0014 | [Repos update and report upstream](0014-repos-update-and-report-upstream.md) | Accepted |
+| 0015 | [Check post-merge at onboard and update](0015-check-post-merge-at-onboard-and-update.md) | Accepted |
