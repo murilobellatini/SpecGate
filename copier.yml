@@ -20,10 +20,10 @@ _exclude:
   - "__pycache__"
   - ".git"
   - ".DS_Store"
-  - "[% if language != 'python' %]mypy.ini.jinja[% endif %]"
-  - "[% if language != 'python' %]pytest.ini.jinja[% endif %]"
-  - "[% if language != 'python' %]requirements-dev.txt.jinja[% endif %]"
-  - "[% if language != 'python' %]ruff.toml.jinja[% endif %]"
+  - "[% if language != 'python' %]mypy.ini[% endif %]"
+  - "[% if language != 'python' %]pytest.ini[% endif %]"
+  - "[% if language != 'python' %]requirements-dev.txt[% endif %]"
+  - "[% if language != 'python' %]ruff.toml[% endif %]"
 # Files you own after the first copy: an update never rewrites them.
 _skip_if_exists:
   - VERSION
