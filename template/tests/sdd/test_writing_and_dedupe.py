@@ -293,6 +293,19 @@ def test_required_fields_grow_with_the_column() -> None:
     assert fl.missing("Acceptance", 5, full) == []
 
 
+def test_sync_board_main_runs_with_an_empty_board(monkeypatch: object) -> None:
+    """A slip in 0.19.0 hid the cached project_id function behind a local name."""
+    import sync_board as sb  # noqa: PLC0415
+
+    fakes = {"item_list": {"items": []}, "field_list": {"fields": [{"name": "Status", "id": "f", "options": []}]}}
+    monkeypatch.setattr(sb, "item_list", lambda: fakes["item_list"])  # type: ignore[attr-defined]
+    monkeypatch.setattr(sb, "field_list", lambda: fakes["field_list"])  # type: ignore[attr-defined]
+    monkeypatch.setattr(sb, "project_id", lambda: "P")  # type: ignore[attr-defined]
+    monkeypatch.setattr(sb, "rest_issues", lambda: {})  # type: ignore[attr-defined]
+    monkeypatch.setattr(sb, "gh_json", lambda *a: [])  # type: ignore[attr-defined]
+    assert sb.main(["--dry-run"]) == 0
+
+
 def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -> None:
     """A second read inside the minute makes no gh call; limit texts are told apart from other errors."""
     import boardcache as bc  # noqa: PLC0415

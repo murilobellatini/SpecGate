@@ -50,8 +50,13 @@ def gh(*args: str) -> str:
 
 def card_of(issue: int) -> tuple[dict, str]:
     """Return the board item of the issue and its id."""
-    items = item_list()
-    item = next((i for i in items["items"] if (i.get("content") or {}).get("number") == issue), None)
+    for fresh in (False, True):  # a card added a moment ago is missing from a cached read: read again once
+        if fresh:
+            forget()
+        items = item_list()
+        item = next((i for i in items["items"] if (i.get("content") or {}).get("number") == issue), None)
+        if item:
+            break
     if item is None:
         raise RuntimeError(f"issue #{issue} is not on the board")
     return item, item["id"]
