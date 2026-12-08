@@ -96,6 +96,10 @@ def transition(issue: int, column: str, note: str, skipped: str = "", move: bool
     if bad:
         raise SystemExit("note breaks the writing style: " + "; ".join(bad))
     if move:
+        from fields import check_move  # noqa: PLC0415
+
+        if not skipped and (gap := check_move(issue, column)):
+            raise SystemExit("fields: " + gap)
         move_card(issue, column)
     if move and column == "Done":
         subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "merge_queue.py")], check=False)  # the owner's yes: merge now

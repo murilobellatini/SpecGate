@@ -7,7 +7,7 @@ description: One entry per release; the newest entry is the release notes.
 
 ## 0.18.0
 
-Every release needs a PR. CI fails a main commit that did not come by a PR, and the pre-push hook opens the draft PR itself, so no Actions setting is needed.
+Every release needs a PR. CI fails a main commit that did not come by a PR, and the pre-push hook opens the draft PR itself, so no Actions setting is needed. A card moves on only with its board fields filled.
 
 ## 0.17.0
 

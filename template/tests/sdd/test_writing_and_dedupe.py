@@ -278,3 +278,15 @@ def test_open_pr_finds_the_issue_in_commit_text() -> None:
 
     assert open_pr.issue_of("feat: x\n\nRefs #12 and #3") == "#12"
     assert open_pr.issue_of("no issue") == ""
+
+
+def test_required_fields_grow_with_the_column() -> None:
+    """Fields are optional early and required from the column that needs them."""
+    import fields as fl  # noqa: PLC0415
+
+    card = {"package": "Delivery", "priority": "1 High"}
+    assert fl.missing("Backlog", 5, {}) == []
+    assert fl.missing("Specification", 5, card) == []
+    assert fl.missing("In Development", 5, card) == ["PRD", "Spec model", "Build model"]
+    full = {**card, "prd": "x", "spec model": "a", "build model": "b"}
+    assert fl.missing("Acceptance", 5, full) == []

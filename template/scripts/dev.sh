@@ -111,6 +111,7 @@ board() {
   local sub="${1:-}"; [ $# -gt 0 ] && shift
   case "$sub" in
     sync) go "$PY" scripts/board/sync_board.py "$@" ;;
+    field) go "$PY" scripts/board/fields.py set "$@" ;;
     pr) go "$PY" scripts/board/open_pr.py ;;
     queue) go "$PY" scripts/board/merge_queue.py "$@" ;;
     models) go "$PY" scripts/board/set_models.py "$@" ;;
