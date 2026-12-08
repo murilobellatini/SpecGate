@@ -259,7 +259,7 @@ def main(argv: list[str]) -> int:
     fields = field_list()
     status_field = next(f for f in fields["fields"] if f["name"] == "Status")  # type: ignore[index]
     options = {o["name"]: o["id"] for o in status_field["options"]}
-    project_id = project_id()
+    board_id = project_id()
     for item in items["items"]:  # type: ignore[index]
         number = item["content"].get("number")
         if number not in issues:
@@ -281,7 +281,7 @@ def main(argv: list[str]) -> int:
         if new_status:
             print(f"#{number}: {item['status']} -> {new_status}")
         if new_status and not dry:
-            move_item(item["id"], project_id, status_field["id"], options[new_status])
+            move_item(item["id"], board_id, status_field["id"], options[new_status])
         if new_status == ACCEPTANCE and not dry:
             urls = [p["url"] for p in closing.get(number, []) if p["state"] in ("MERGED", "OPEN")]
             merged = any(p["state"] == "MERGED" for p in closing.get(number, []))

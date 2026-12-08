@@ -72,7 +72,10 @@ def put_on_board(url: str, priority: str, package: str) -> None:
     """Add the issue to the board and set Status Backlog, Priority and Package."""
     fields = {f["name"]: f for f in json.loads(gh("project", "field-list", str(PROJECT), "--owner", OWNER, "--format", "json"))["fields"]}
     project = json.loads(gh("project", "view", str(PROJECT), "--owner", OWNER, "--format", "json"))["id"]
+    from boardcache import forget  # noqa: PLC0415
+
     item = json.loads(gh("project", "item-add", str(PROJECT), "--owner", OWNER, "--url", url, "--format", "json"))["id"]
+    forget()  # the new card must show in the next read
     wanted = {"Status": "Backlog", "Priority": next((o["name"] for o in fields.get("Priority", {}).get("options", []) if o["name"].startswith(priority)), ""), "Package": package}
     for name, value in wanted.items():
         option = next((o["id"] for o in fields.get(name, {}).get("options", []) if o["name"] == value), "")

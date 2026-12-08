@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.19.1
+
+The board sync runs again. A local name hid the cached project id, and a test now keeps it working.
+
 ## 0.19.0
 
 PRD, SPEC and ADR are always written: a skipped approval never skips them, and feat and fix PRs are refused without them. Fewer GitHub calls through one cached board read, finished branches are deleted, and an existing repo is adopted in one step.
