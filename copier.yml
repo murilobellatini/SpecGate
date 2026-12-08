@@ -49,6 +49,14 @@ tagline:
   type: str
   help: One line under the banner
   default: Spec-driven, built with AI
+brand_from:
+  type: str
+  help: Banner colour one (hex), the start of the gradient
+  default: "#22d3ee"
+brand_to:
+  type: str
+  help: Banner colour two (hex), the end of the gradient
+  default: "#8b5cf6"
 project_title:
   type: str
   help: Name of the GitHub project board

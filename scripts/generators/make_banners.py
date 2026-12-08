@@ -8,6 +8,7 @@ Usage: python scripts/generators/make_banners.py [--check]
 from __future__ import annotations
 
 import json
+import re
 import sys
 from html import escape
 from pathlib import Path
@@ -63,6 +64,13 @@ def mark(icon: str, size: float) -> str:
     )
 
 
+def brand() -> tuple[str, str]:
+    """Return the banner gradient colours from .sdd/config.env (SDD_BRAND_FROM, SDD_BRAND_TO), else the default pair."""
+    cfg = ROOT / ".sdd" / "config.env"
+    values = dict(re.findall(r'^(SDD_BRAND_\w+)="?([^"\n]*)"?$', cfg.read_text(), re.M)) if cfg.exists() else {}
+    return values.get("SDD_BRAND_FROM") or CYAN, values.get("SDD_BRAND_TO") or VIOLET
+
+
 def banner_svg(b: dict, version: str) -> str:
     """One banner in the brand look: dark glow, grid, the hexagon mark with the section icon, title and subtitle."""
     large = b.get("size") == "large"
@@ -73,6 +81,7 @@ def banner_svg(b: dict, version: str) -> str:
     tx = 60 + msz + 30
     tsz, ssz = (84, 28) if large else (44, 22)
     ty = h / 2 + (6 if large else 4)
+    start, end = brand()
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(b["title"])}" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
 {DEFS}<rect width="{w}" height="{h}" rx="22" fill="url(#bg)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgA)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgB)"/>
 <g stroke="#ffffff" stroke-opacity=".04">{grid}</g>
@@ -81,7 +90,7 @@ def banner_svg(b: dict, version: str) -> str:
 <text x="{tx + 3}" y="{ty + ssz + 14}" font-size="{ssz}" fill="#a9c1e0">{escape(b["subtitle"])}</text>
 <text x="{w - 44}" y="{h - 26}" font-size="13" fill="{MUTE}" text-anchor="end" letter-spacing="3">AI-NATIVE  ·  SPEC-DRIVEN  ·  v{escape(version)}</text>
 </svg>
-'''
+'''.replace(CYAN, start).replace(VIOLET, end)
 
 
 def expected(version: str) -> dict[str, str]:
