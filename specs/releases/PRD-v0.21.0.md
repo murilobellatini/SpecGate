@@ -12,4 +12,5 @@ version: 0.21.0
 
 **Problem:** CLIs grow into piles of scripts that a newcomer cannot scan. SpecGate's shared skills lived only under `template/`, so its own agent did not see them.
 **Problem (critical):** links in comments and PRs pointed to a branch, and broke when the branch was deleted after the merge.
-**Goal:** links point to a commit and keep opening. A `cli-design` skill that every repo gets, the `mock` skill pointing to it, and the plain skills linked into SpecGate's `.claude/skills`.
+**Problem:** skills overlapped (board, close and issue-update each described the merge and the comment).
+**Goal:** one job per skill, joined by See also lines. Links point to a commit and keep opening. A `cli-design` skill that every repo gets, the `mock` skill pointing to it, and SpecGate's `.claude/skills` linking to the shared folder.

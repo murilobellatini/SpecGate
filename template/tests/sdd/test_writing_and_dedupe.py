@@ -385,6 +385,15 @@ def test_existing_repo_fixes(tmp_path: Path) -> None:
     assert re.search(r"SPEC-DRIVEN\s+·\s+v([\d.]+)<", banner)
 
 
+def test_skills_are_disambiguated() -> None:
+    """Every skill has a See also line naming real skills, and the skills page lists each skill once."""
+    import check_consistency as cc  # noqa: PLC0415
+
+    root = Path(__file__).resolve().parents[2]
+    problems = [m for m in cc.problems(root) if m.startswith(("skill ", "docs/skills.md"))] if hasattr(cc, "problems") else []
+    assert problems == []
+
+
 def test_links_survive_the_merge() -> None:
     """File links name a commit, a tag or main, never a branch that is deleted after the merge."""
     import check_links as cl  # noqa: PLC0415

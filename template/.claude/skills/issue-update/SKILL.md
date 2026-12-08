@@ -21,3 +21,6 @@ An issue is the first place the owner looks. If the work moved, the issue moves 
 
 ## Never
 Change scope without a comment. Leave a mock or spec only in chat. Copy long text into the comment; link it.
+
+## See also
+One job per skill: `issue` (create it), `close` (the closing comment), `write-short` (the words).

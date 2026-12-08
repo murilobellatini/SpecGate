@@ -35,3 +35,6 @@ An Opus agent (any Opus 5.x) designs the concept or solution in at most 3 loops,
 
 ## Never
 Pick Haiku for a safety rule, a contract or a first version of something new. Switch model silently.
+
+## See also
+One job per skill: `issue` (the Models line), `board` (the model fields), `deliver` (the build).

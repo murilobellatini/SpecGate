@@ -16,3 +16,6 @@ Hooks live in the repo (`scripts/hooks/`), so every clone and every AI tool gets
 5. **Hook too slow:** profile the suite first, then speed up or split slow tests. Keep the gate complete.
 6. **New check:** add the command to `scripts/hooks/pre-push`, keep it offline and free, and update this skill.
 7. **Secrets:** never commit `.env` or keys; tests must not reach the network or a real key.
+
+## See also
+One job per skill: `deliver` (when to test and push), `close` (landing).

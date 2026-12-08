@@ -24,13 +24,16 @@ Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
 
 ## Routine
 
-Comment on every move: a move to Acceptance or Spec Review (and every close) needs a short comment after the move: what was done, PR link, what the owner does next (`CONSTITUTION.md`, Close only via Acceptance). `sync_board.py` posts it for Acceptance; for Spec Review you post it.
+Every move leaves a comment with links: `scripts/dev.sh board move` does both (skill `issue-update`, `CONSTITUTION.md` Close only via Acceptance).
 
 0. **Critical first.** List open issues opened by CI with `Priority` Critical (for example "main failed") and fix them before any other card, whoever is working. A repeat failure is a comment on the open issue, never a second one.
 1. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/board/sync_board.py`. Then run `python scripts/checks/gates.py close`: it lists closed issues outside Acceptance, closes without a reason and unticked checks.
 2. **List.** `gh project item-list [[ project_number ]] --owner [[ owner ]] --format json`. Work only on cards in Specification or In Development, by `Priority`.
 3. **Build.** One sub-agent and one worktree per card, started with the card's `Build model` as the `model` parameter (`Spec model` for the spec); an Opus agent gets at most 3 loops (`pick-model`). Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.
-4. **Queue.** A green PR is queued (`merge_queue.py --enqueue <n>`, skill `close`) and the agent stops; the merge queue (workflow `merge-queue.yml`, or run `python scripts/board/merge_queue.py`) merges one at a time. Never force push. At the end of a batch run `python scripts/board/merge_queue.py --needs-fix`: start one background sub-agent per PR labelled `needs-fix`, in its own worktree, to merge `main`, fix, run the tests, push and `--enqueue` again; the queue retries it.
+4. **Queue.** Skill `close` (step 1): a green PR is queued and the merge queue lands it. At the end of a batch run `python scripts/board/merge_queue.py --needs-fix` and fix each labelled PR in its own worktree.
 5. **Tag.** Automatic (constitution, Tags). Check `gh release list` shows the new version.
 6. **Move cards** with `gh project item-edit`, except into In Development and Done: those follow the gate mode in `.sdd/config.env` (`chat`: `approvals.py approve` after the owner said yes in chat; `manual`: the owner moves them) (skill `close`, constitution Gates). Write every issue body and comment with `write-short`, with working links.
 7. **New ask:** skill `issue`. **Pushback:** a follow-up PR on the same issue (see `close`).
+
+## See also
+One job per skill: `close` (queue, merge, clean up), `issue-update` (keep a card current), `pick-model` (models).

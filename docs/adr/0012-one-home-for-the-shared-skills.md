@@ -11,8 +11,8 @@ description: The shared skills live in template/.claude/skills and SpecGate link
 Skills are the owner's know-how. Copies in several places drift apart, and SpecGate's own agent did not see the skills it ships.
 
 ## Decision
-The shared skills live once, in `template/.claude/skills`, and ship to every repo. SpecGate links the plain ones into its own `.claude/skills` with symlinks. A new skill is added there, named in AGENTS.md and the skills page, and counted in the docs. Rejected: copies in each place, and a second skills repo.
+The shared skills live once, in `template/.claude/skills`, and ship to every repo. SpecGate's own `.claude/skills` is one symlink to that folder, so the skills are never copied. The four templated skills (`.jinja`) show there as templates. A new skill is added there, named in AGENTS.md and the skills page, and counted in the docs. Rejected: copies in each place, and a second skills repo.
 
 ## Consequences
 - One edit reaches SpecGate and every repo.
-- Skills with a template suffix (`.jinja`) are not linked.
+- The four templated skills are not loaded as skills in SpecGate itself.

@@ -7,7 +7,7 @@ description: One entry per release; the newest entry is the release notes.
 
 ## 0.21.0
 
-Links in comments and PRs now point to a commit, so they still open after the branch is deleted. A new cli-design skill shows how to write a command line that humans can scan, and SpecGate links the shared skills into its own folder.
+Links in comments and PRs now point to a commit, so they still open after the branch is deleted. Skills have one job each and point to their neighbours. A new cli-design skill shows how to write a command line that humans can scan, and SpecGate links the shared skills into its own folder.
 
 ## 0.20.1
 

@@ -22,3 +22,6 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 - `specs/releases/PRD-vX.Y.Z.md` (PRD and tasks)
 - `specs/releases/SPEC-vX.Y.Z.md` (ACs and tasks; `specs/SPEC.md` is only the index)
 - an updated `docs/reference/scope-check.md` when a source document exists
+
+## See also
+One job per skill: `mock` (show it first), `decide` (a choice), `deliver` (after the go).

@@ -23,3 +23,6 @@ Challenge the idea with a mock. It is cheap to change and fast to decide. Nothin
 
 ## Output
 Put it in the SPEC, section Mock; only big files (PNG, HTML) go to `docs/mocks/<topic>/`. Never build or deploy before the go.
+
+## See also
+One job per skill: `spec` (where the mock lives), `cli-design` (a CLI help screen), `decide` (a choice).

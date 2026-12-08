@@ -35,3 +35,6 @@ A CLI is read before it is used. Make the help screen a map. Reference: `scripts
 
 ## Do not
 Hide commands the help does not list, mix two groupings, or print walls of text on success.
+
+## See also
+One job per skill: `mock` (mock the help first), `tidy-up` (folders), `write-short` (help text).

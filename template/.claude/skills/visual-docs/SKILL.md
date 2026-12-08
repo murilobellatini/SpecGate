@@ -29,3 +29,6 @@ Docs that evoke trust and professionalism, and make people want to start. Same l
 
 ## Check
 Render the SVG with `chromium --headless --no-sandbox --screenshot=out.png --window-size=1280,500 page.html` and look: no overlaps, no cut text. Run `scripts/dev.sh docs` and `scripts/dev.sh headers`.
+
+## See also
+One job per skill: `write-short` (the words), `tidy-up` (code and folders), `cli-design` (command lines).
