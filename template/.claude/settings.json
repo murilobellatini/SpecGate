@@ -3,8 +3,17 @@
     "PreToolUse": [
       {
         "matcher": "Agent",
-        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agent/require_worktree.py\"" }]
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agent/require_worktree.py\"" },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agent/agent_overlap.py\" pre" }
+        ]
       }
+    ],
+    "PostToolUse": [
+      { "matcher": "Agent", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agent/agent_overlap.py\" post" }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/agent/agent_overlap.py\" stop" }] }
     ]
   }
 }

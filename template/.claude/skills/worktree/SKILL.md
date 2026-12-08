@@ -8,7 +8,7 @@ description: "Work in parallel without collisions: one git worktree per agent or
 A worktree is a second checkout of the repo on its own branch. Two agents never share a folder, so they never overwrite each other. Rule: `CONSTITUTION.md` (Sub-agents first, Small PRs).
 
 ## Parallel only when the files differ
-Worktrees help only when agents touch different files. Before you start two, write each one's `Files:` line. A file in both lists, or a shared one (`CHANGELOG.md`, `VERSION`, an index, a lock file, a generated file), means a conflict: **give both the same worktree, one after the other.** Never run conflicting work in parallel.
+Worktrees help only when agents touch different files. Before you start two, write each one's `Files:` line. A file in both lists, or a shared one (`CHANGELOG.md`, `VERSION`, an index, a lock file, a generated file), means a conflict: **do not start a second agent. Send the task to the agent already working there** (`SendMessage` to its id), so both changes live in one worktree and it merges them itself.
 
 ## When
 - A sub-agent builds a card while you work on another.
@@ -17,7 +17,7 @@ Worktrees help only when agents touch different files. Before you start two, wri
 
 Working alone on one card: stay in the main folder, no worktree.
 
-**Enforced.** A Claude Code hook (`.claude/settings.json`, `scripts/agent/require_worktree.py`) blocks a sub-agent that can edit unless it starts with `isolation: "worktree"` and its brief has a `Files:` line. Read-only agents (Explore, Plan, web-fetch) run in the main folder.
+**Enforced.** A Claude Code hook (`.claude/settings.json`, `scripts/agent/require_worktree.py`) blocks a sub-agent that can edit unless it starts with `isolation: "worktree"` and its brief has a `Files:` line, and blocks one whose files overlap a running agent (`scripts/agent/agent_overlap.py`), naming the agent to message. Read-only agents (Explore, Plan, web-fetch) run in the main folder.
 
 ## Steps
 1. **Create.** `git worktree add ../<repo>-<card> -b <type>/<topic> origin/main`. One worktree, one branch, one card.

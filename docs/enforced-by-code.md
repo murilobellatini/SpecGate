@@ -12,11 +12,11 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Branch names: `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/`, `test/`, `perf/` + topic | `check_semver.py` | pre-push, CI |
 | SemVer: `feat` bumps minor, `fix` and `perf` bump patch, `!` bumps major | `check_semver.py` | pre-push, CI |
 | Commit and PR titles: `type(scope): plain words`, 60 characters at most | `check_commit_msg.py` | commit-msg hook, CI |
-| A card moves on only with its fields filled | `fields.py` | `board move` |
+| A card moves only with its fields filled | `fields.py` | `board move` |
 | PRD, SPEC and `feat` ADR exist, even if approval is skipped | `check_spec_pair.py`, `releases.py` | pre-push, CI |
 | Finished branches go | `board clean` | pre-push, CI |
-| Every release has a PR, merged after your yes | pre-push, CI, ruleset, `merge_queue.py` | pre-push, CI, GitHub |
-| No direct push to `main`, squash merges only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
+| Every release has a PR, merged on your yes | pre-push, CI, ruleset, `merge_queue.py` | pre-push, CI, GitHub |
+| No direct push to `main`, squash only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
 | Version, changelog and tag agree | `releases.py` | pre-push, CI |
 | Every criterion names an existing test | `trace_report.py` | pre-push, CI |
 | No secrets committed | gitleaks | pre-commit, CI |
@@ -27,7 +27,7 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
 | Kit updates come in on a branch; a clash opens a Critical issue | `update_kit.py`, pre-push | `dev.sh update` |
 | Onboard and update check post-merge; a failure opens an issue | `check_post_merge.py` | `dev.sh postmerge` |
-| Editing sub-agents get a worktree and list their files | `require_worktree.py` | Claude Code hook |
+| Editing sub-agents get a worktree; overlap goes to the running one | `require_worktree.py` | Claude Code hook |
 | Python: data classes, no `dict[str, Any]`, tuple constants | `check_shapes.py` and its baseline | pre-push, CI |
 | Logic changes ship a sequence diagram in SPEC | `check_sequence.py` | pre-push, CI |
 | An Estimate before building, an Actual before Acceptance, a ratio per card | `effort.py`, `board move` | every move |
