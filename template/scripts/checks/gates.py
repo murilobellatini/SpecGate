@@ -122,7 +122,7 @@ def go_main(argv: list[str]) -> int:
             issues
         )  # gate 1: per SDD_GATE_MODE, the owner's chat approval tied to the spec files, or a move by the owner
     text = argv[argv.index("--text") + 1] if "--text" in argv else ""
-    if bad and issues and skip_reason(text):
+    if bad and issues and skip_reason(text) and not any("not 'In Development'" in m or "not one of" in m for m in bad):
         for message in bad:
             print(f"gate: FLAGGED, a step was skipped: {message}")
         print(f"gate: skipped on purpose: {skip_reason(text)}. The owner sees the label `skipped-step` and can step in.")
@@ -139,13 +139,13 @@ def go_main(argv: list[str]) -> int:
 
 
 COMMIT_REF = re.compile(r"#(\d+)")
-TRACKED = {IN_DEVELOPMENT, "Acceptance", "Done"}
+TRACKED = {IN_DEVELOPMENT}  # building happens only in In Development, even when the spec review was skipped
 
 
 def track_problems(messages: list[str], statuses: dict[int, str]) -> list[str]:
     """Return one message per commit that hides work: no issue reference, or a card not in a working column.
 
-    A commit message with a `Skipped: <why>` line may sit in an earlier column; it is flagged, not silent.
+    The column is a hard gate: a skipped spec review still means the card is moved to In Development, with a comment.
     """
     found: list[str] = []
     for message in messages:
@@ -158,10 +158,7 @@ def track_problems(messages: list[str], statuses: dict[int, str]) -> list[str]:
             status = statuses.get(n, "not on the board")
             if status in TRACKED:
                 continue
-            if skip_reason(message):
-                found.append(f"FLAGGED, skipped on purpose: #{n} is '{status}' ({skip_reason(message)})")
-            else:
-                found.append(f"'{title}' works on #{n}, which is '{status}': move it to {IN_DEVELOPMENT} first, or add `Skipped: <why>`")
+            found.append(f"'{title}' works on #{n}, which is '{status}': building starts in {IN_DEVELOPMENT}. Move it: scripts/dev.sh board move {n} \"{IN_DEVELOPMENT}\" --note \"...\" [--skipped \"spec, why\"]")
     return found
 
 
@@ -181,6 +178,22 @@ def flag_all(pairs: list[tuple[int, str]]) -> None:
             print(f"track: could not flag #{issue}: {error}")
 
 
+def trail_all(messages: list[str], statuses: dict[int, str]) -> list[str]:
+    """Return a message per referenced issue whose column no comment records (every move leaves a comment)."""
+    from transition import trail_problem  # noqa: PLC0415
+
+    found = []
+    for n in sorted({int(x) for m in messages for x in COMMIT_REF.findall(m) if int(x) in statuses}):
+        try:
+            comments = [c["body"] for c in json.loads(subprocess.run(
+                ["gh", "api", f"repos/{REPO}/issues/{n}/comments?per_page=100"], capture_output=True, text=True, check=True).stdout)]
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+        if message := trail_problem(n, statuses[n], comments):
+            found.append(message)
+    return found
+
+
 def track_main(argv: list[str]) -> int:
     """Check every commit in the push range (default origin/main..HEAD) against the board."""
     rng = argv[argv.index("--range") + 1] if "--range" in argv else "origin/main..HEAD"
@@ -196,6 +209,7 @@ def track_main(argv: list[str]) -> int:
         return 1
     found = track_problems(messages, statuses)
     flag_all(skipped_refs(messages))
+    found += trail_all(messages, statuses)
     for message in found:
         print(f"track: {message}")
     hard = [m for m in found if not m.startswith("FLAGGED")]

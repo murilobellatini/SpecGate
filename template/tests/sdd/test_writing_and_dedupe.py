@@ -54,16 +54,27 @@ def test_skip_is_flagged_not_silent() -> None:
     assert gates.skip_reason("Closes #4") == ""
 
 
-def test_track_blocks_hidden_work_and_flags_skips() -> None:
-    """A commit with no issue, or a card in Backlog, blocks; Skipped: passes with a flag."""
+def test_track_gate_is_in_development_even_with_a_skip() -> None:
+    """Building needs In Development; a Skipped line does not rescue another column."""
     import gates  # noqa: PLC0415
 
-    board = {4: "In Development", 5: "Backlog"}
+    board = {4: "In Development", 5: "Backlog", 6: "Acceptance"}
     assert not gates.track_problems(["feat: x\n\nRefs #4"], board)
     assert any("names no issue" in p for p in gates.track_problems(["feat: x"], board))
-    assert any("Backlog" in p for p in gates.track_problems(["feat: x\n\nRefs #5"], board))
-    flagged = gates.track_problems(["feat: x\n\nRefs #5\nSkipped: spec, urgent"], board)
-    assert flagged and flagged[0].startswith("FLAGGED")
+    assert any("Backlog" in p for p in gates.track_problems(["feat: x\n\nRefs #5\nSkipped: spec, urgent"], board))
+    assert any("Acceptance" in p for p in gates.track_problems(["feat: x\n\nRefs #6"], board))
+
+
+def test_every_move_needs_a_comment() -> None:
+    """A card whose column no comment records is a problem; a move comment or an approval records it."""
+    import transition as tr  # noqa: PLC0415
+
+    move = tr.comment_text("In Development", "Spec reviewed in chat, building.")
+    assert not tr.trail_problem(4, "In Development", [move])
+    assert not tr.trail_problem(4, "In Development", ["<!-- sdd-approval gate=1 issue=4 spec=abc -->"])
+    assert "last recorded move is nothing" in tr.trail_problem(4, "In Development", ["just a chat"])
+    assert "Backlog" in tr.trail_problem(4, "Acceptance", [tr.comment_text("Backlog", "Idea added.")])
+    assert "Skipped on purpose" in tr.comment_text("In Development", "Going.", "spec")
 
 
 def test_security_report_or_secret_is_refused() -> None:

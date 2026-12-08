@@ -5,7 +5,7 @@ Usage: python scripts/checks/check_okf.py [--root DIR]      check, exit 1 listin
        python scripts/checks/check_okf.py --list [--root DIR]   print path, type and title/description of every file (cheap repo scan)
 Rule: front matter with a non-empty `type` and a `title`, `description` or `name`. Exempt: the root README.md (GitHub shows
 front matter there as a table) and the tool files whose format is fixed (CLAUDE.md, GEMINI.md, copilot-instructions.md).
-Spec: https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md
+Spec: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
 """
 
 from __future__ import annotations

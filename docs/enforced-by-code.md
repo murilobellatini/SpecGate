@@ -17,10 +17,11 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every criterion names an existing test | `trace_report.py` | pre-push, CI |
 | No secrets committed | gitleaks | pre-commit, CI |
 | Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues, comments |
-| Every commit names an issue whose card is in a working column; skipped steps are flagged | `gates.py track`, `gates.py go`, label `skipped-step` | pre-push, CI |
+| Every commit names an issue whose card is in In Development, even when the spec review is skipped | `gates.py track` | pre-push |
+| Every card move leaves a comment on the issue | `transition.py` (`board move`), `gates.py track` | pre-push |
 | Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
-| Every markdown file starts with [OKF ↗](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md) front matter | `check_okf.py` | pre-push, CI |
+| Every markdown file starts with [OKF ↗](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) front matter | `check_okf.py` | pre-push, CI |
 | Every link that leaves the project ends with ↗ | `check_external.py` | pre-push, CI |
 | A skipped step shows as a `Skipped` pill on the card, a label and a comment; `board skipped` counts them | `flag_skipped.py` | pre-push, CI |
 | Docs stay small and in your style: line caps and a lead paragraph | `check_docs.py` | pre-push, CI |

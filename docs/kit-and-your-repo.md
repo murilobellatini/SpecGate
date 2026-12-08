@@ -13,7 +13,7 @@ The kit is shipped and updated for you. Your repo keeps its own identity. specga
 |---|---|
 | Rules and the constitution, with a check per rule | `AGENTS.md`, `CONSTITUTION.md` |
 | 13 skills | `.claude/skills/` |
-| Gates, approvals, no hidden work, the `Skipped` pill | `scripts/checks/`, `scripts/board/` |
+| Gates, approvals, no hidden work, the move trail, the `Skipped` pill | `scripts/checks/`, `scripts/board/` |
 | Style, docs, OKF, outside link and version checks | `scripts/checks/` |
 | Hooks, CI, merge queue, release workflow | `scripts/hooks/`, `.github/workflows/` |
 | Board setup: columns, fields (incl. `Skipped`), labels | `scripts/setup/onboard.py` |
