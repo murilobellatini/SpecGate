@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every markdown file opens with Open Knowledge Format front matter, so a scan can read only the header.
 
-Usage: python scripts/checks/check_okf.py [--root DIR]      check, exit 1 listing files that lack it
+Usage: python scripts/checks/check_okf.py [--root DIR] [--fix]   check, exit 1 listing files that lack it (--fix quotes values with `: `)
        python scripts/checks/check_okf.py --list [--root DIR]   print path, type and title/description of every file (cheap repo scan)
 Rule: front matter with a non-empty `type` and a `title`, `description` or `name`. Exempt: the root README.md (GitHub shows
 front matter there as a table) and the tool files whose format is fixed (CLAUDE.md, GEMINI.md, copilot-instructions.md).
@@ -35,6 +35,31 @@ def front_matter(text: str) -> dict[str, str]:
     return dict(re.findall(r"^([\w-]+):\s*(.*)$", found.group(1), re.M)) if found else {}
 
 
+UNQUOTED = re.compile(r"^([\w-]+):[ \t]+([^\"'\[{|>&*!%@`#\s][^\n]*)$", re.M)
+
+
+def unquoted_colons(text: str) -> list[str]:
+    """Return the front matter keys whose plain value holds `: ` or ` #`: YAML (and GitHub) reject or cut them."""
+    found = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if not found:
+        return []
+    return [k for k, v in UNQUOTED.findall(found.group(1)) if re.search(r":\s|\s#", v)]
+
+
+def quote_values(text: str) -> str:
+    """Wrap the offending plain values in double quotes, so the front matter is valid YAML."""
+    found = re.match(r"(---\n)(.*?)(\n---\n)", text, re.S)
+    if not found:
+        return text
+    block = UNQUOTED.sub(
+        lambda m: f'{m.group(1)}: "{m.group(2).replace(chr(92), chr(92) * 2).replace(chr(34), chr(92) + chr(34))}"'
+        if re.search(r":\s|\s#", m.group(2))
+        else m.group(0),
+        found.group(2),
+    )
+    return found.group(1) + block + found.group(3) + text[found.end():]
+
+
 def problem(meta: dict[str, str]) -> str:
     """Return what is missing from the front matter, or an empty string."""
     if not meta:
@@ -51,10 +76,17 @@ def main(argv: list[str]) -> int:
     root = Path(argv[argv.index("--root") + 1]) if "--root" in argv else Path.cwd()
     bad = 0
     for path in markdown_files(root):
-        meta = front_matter(path.read_text())
+        text = path.read_text()
+        if "--fix" in argv and unquoted_colons(text):
+            path.write_text(quote_values(text))
+            text = path.read_text()
+        meta = front_matter(text)
         rel = path.relative_to(root).as_posix()
         if "--list" in argv:
             print(f"{rel}  [{meta.get('type', '?')}] {meta.get('title') or meta.get('description') or meta.get('name') or ''}")
+        elif unquoted_colons(text):
+            print(f"{rel}: front matter value with `: ` is not valid YAML: put it in double quotes (check_okf.py --fix does it)")
+            bad += 1
         elif msg := problem(meta):
             print(f"{rel}: {msg}")
             bad += 1

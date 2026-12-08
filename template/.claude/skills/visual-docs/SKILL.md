@@ -1,7 +1,7 @@
 ---
 name: visual-docs
 type: Skill
-description: Make a repo's docs look professional like SpecGate's: a hero README start, banners, diagrams and small docs in the owner's writing style. Use when a repo needs a README, a docs page, a banner or a diagram, or when its docs look plain or too long.
+description: "Make a repo's docs look professional like SpecGate's: a hero README start, banners, diagrams and small docs in the owner's writing style. Use when a repo needs a README, a docs page, a banner or a diagram, or when its docs look plain or too long."
 ---
 # visual-docs
 

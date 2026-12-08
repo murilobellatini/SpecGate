@@ -1,7 +1,7 @@
 ---
 name: issue-update
 type: Skill
-description: Keep an issue current: when its scope grows, a mock, spec or PR appears, or the owner decides something, update the body and add a short comment saying what changed and what to review. Use whenever work on a card changes what the issue says.
+description: "Keep an issue current: when its scope grows, a mock, spec or PR appears, or the owner decides something, update the body and add a short comment saying what changed and what to review. Use whenever work on a card changes what the issue says."
 ---
 # issue-update: the issue always tells the truth
 

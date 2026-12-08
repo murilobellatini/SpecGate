@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.20.1
+
+The OKF check refuses front matter that is not valid YAML, such as an unquoted colon in a description, and `check_okf.py --fix` quotes it. Fixes the error GitHub showed on skills.
+
 ## 0.20.0
 
 The sequence-diagram check follows each repo's logic folders, so SpecGate's own flows are drawn in its specs. A new tidy-up skill groups code, folders and docs so a repo reads at a glance.
