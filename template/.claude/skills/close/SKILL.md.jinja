@@ -19,11 +19,11 @@ Comment on every move: every close and every move to Acceptance or Spec Review l
    - Dropped or merged into another issue: comment the reason first (never close without one), `gh issue close --reason "not planned"` (or `duplicate`), then move the card to **Acceptance**; gate 2 moves it to **Done** (mode `chat`: the owner says yes in chat, then `approvals.py approve --gate 2`; mode `manual`: the owner moves it).
    - Stuck: keep the column, fill `Waiting on`.
 5. **Tag.** Automatic (constitution, Tags). If `VERSION` changed, check `gh release list` shows it.
-6. **Clean up.** `git worktree remove`, then `git worktree prune`. Then `git pull` in main: GitHub deleted the remote branch and `post-merge` deletes the local one. Check with `scripts/board/clean_branches.sh --dry-run`.
+6. **Clean up.** `git worktree remove`, then `git worktree prune`. Then `git pull` in main: GitHub deleted the remote branch and `post-merge` deletes the local one. Check with `scripts/dev.sh board clean --dry-run`.
 7. **Report** in one line with the links.
 
 ## Pushback
 Open a follow-up PR (`Closes #n` or `Refs #n`) in a new worktree. Never reopen the merged PR.
 
 ## See also
-One job per skill: `board` (columns and sync), `issue-update` (keep a card current), `deliver` (the releases).
+One job per skill: `board` (columns and sync), `issue-update` (keep a card current), `deliver` (the releases), `worktree` (clean up the folder).
