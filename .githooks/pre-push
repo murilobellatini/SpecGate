@@ -12,3 +12,5 @@ python3 template/scripts/checks/check_external.py
 python3 template/scripts/checks/check_docs.py
 python3 template/scripts/checks/check_writing.py release
 python3 template/scripts/checks/gates.py track
+# Every branch gets a draft PR a few seconds after the push.
+(sleep 8; python3 template/scripts/board/open_pr.py >/dev/null 2>&1) >/dev/null 2>&1 &
