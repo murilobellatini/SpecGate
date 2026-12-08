@@ -14,6 +14,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never a paid API.
 - **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risk.
+- **No hidden work:** every change has an issue in In Development, batched only when the issues are similar. A skipped step is flagged, never silent.
 - **Security reports stay private:** never in an issue, PR or comment. Private advisory only.
 - **No secrets:** never in code, git or output. `.env` is git-ignored.
 - **Low token use:** small one-job files, no dead code.
@@ -45,6 +46,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Rule | Check |
 |---|---|
 | Methods under 70 lines, docstrings, nesting | `scripts/checks/check_code.py`, CI and pre-push (Python) |
+| Work always has an issue in In Development; skipped steps flagged | `gates.py go` (no issue never passes; `Skipped:` line passes loudly), label `skipped-step` |
 | Security reports and secrets never in issues or comments | `check_writing.py` security rule, `SECURITY.md`, issue config link |
 | No secrets in code or git | gitleaks in pre-commit and CI, `.gitignore` for `.env` |
 | Spec first | `scripts/checks/check_spec_pair.py`, CI |

@@ -7,6 +7,7 @@ Usage: python scripts/checks/gates.py go [--draft] --text "<PR body>" | --issue 
          closed issues sit in Acceptance, with a reason and ticked checks
        python scripts/checks/gates.py open --text "<PR body>" | --issue 65
          every open check is ticked, or `(owner)` with a link
+A step skipped on purpose is allowed only with a `Skipped: <steps, why>` line in the PR body; it passes loudly and CI labels the PR `skipped-step`. Work with no issue never passes.
 All need gh (project scope for go and close, issues:read for open). Rule: constitution, Close only via Acceptance.
 """
 
@@ -42,6 +43,15 @@ CLOSES = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
 # ---- go
 
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
+
+
+SKIPPED = re.compile(r"(?im)^skipped:\s*(\S.*)$")
+
+
+def skip_reason(body: str) -> str:
+    """Return the reason from a `Skipped: <steps and why>` line of the PR body, or an empty string."""
+    found = SKIPPED.search(body or "")
+    return found.group(1).strip() if found else ""
 
 
 class GhError(RuntimeError):
@@ -109,6 +119,12 @@ def go_main(argv: list[str]) -> int:
         bad = approval_problems(
             issues
         )  # gate 1: per SDD_GATE_MODE, the owner's chat approval tied to the spec files, or a move by the owner
+    text = argv[argv.index("--text") + 1] if "--text" in argv else ""
+    if bad and issues and skip_reason(text):
+        for message in bad:
+            print(f"gate: FLAGGED, a step was skipped: {message}")
+        print(f"gate: skipped on purpose: {skip_reason(text)}. The owner sees the label `skipped-step` and can step in.")
+        return 0
     for message in bad:
         print(f"gate: {message}")
     if not bad:

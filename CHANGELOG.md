@@ -2,7 +2,9 @@
 
 ## 0.7.0
 
-Docs are now small pages in the hero look, and diagrams read on light and dark. `check_docs.py` caps page size and enforces your style. Security reports and secrets are blocked from issues and comments.
+Docs are small pages in the hero look, and diagrams read on light and dark. Docs size, your writing style and a private-security rule are enforced.
+
+No hidden work: every change needs an issue in In Development. A skipped step must be declared and gets the `skipped-step` label.
 
 ## 0.6.1
 

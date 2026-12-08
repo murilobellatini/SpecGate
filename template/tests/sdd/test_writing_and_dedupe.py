@@ -46,6 +46,14 @@ def test_similar_finds_a_duplicate_and_ignores_unrelated() -> None:
     assert not ni.similar("Estimate effort per card", "hours", issues)
 
 
+def test_skip_is_flagged_not_silent() -> None:
+    """A `Skipped:` line is read from the PR body; no line means no reason."""
+    import gates  # noqa: PLC0415
+
+    assert gates.skip_reason("Closes #4\nSkipped: spec, urgent fix") == "spec, urgent fix"
+    assert gates.skip_reason("Closes #4") == ""
+
+
 def test_security_report_or_secret_is_refused() -> None:
     """A vulnerability report or a token-shaped string never goes in an issue or comment."""
     assert any("security" in p for p in cw.problems("issue", "We found a vulnerability in login.\n\nPRD: No PRD: x", "Login hole"))

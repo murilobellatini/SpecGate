@@ -76,6 +76,17 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: python3 scripts/checks/check_writing.py pr --text "$BODY"
+      - name: "Flag skipped steps so the owner can step in"
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if printf '%s' "$BODY" | grep -qiE '^skipped:'; then
+            gh pr edit "$PR" --add-label skipped-step || true
+            echo "::warning::A step was skipped on purpose. See the Skipped line in the PR text."
+          fi
       - name: "Docs are small and follow the writing style"
         run: python3 scripts/checks/check_docs.py
       - name: "Title reads at a glance"

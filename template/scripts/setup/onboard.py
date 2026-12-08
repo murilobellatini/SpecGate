@@ -26,7 +26,7 @@ SELECT_FIELDS = {
     "Build model": ["Haiku", "Sonnet", "Opus"],
 }
 LABELS = {
-    "needs-rewrite": ("fbca04", "Text breaks the writing style: shorten it (skill write-short)"),"needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}
+    "needs-rewrite": ("fbca04", "Text breaks the writing style: shorten it (skill write-short)"),"skipped-step": ("b60205", "A step (spec, approval) was skipped on purpose: the owner can step in"), "needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}
 
 
 def gh(*args: str, check: bool = True) -> str:
