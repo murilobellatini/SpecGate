@@ -270,3 +270,11 @@ def test_main_only_changes_by_pull_request() -> None:
     ci = next(f for f in (flows / "ci.yml", flows / "ci.yml.jinja") if f.exists())
     assert "does not end with (#n)" in ci.read_text()
     assert "do not push to main" in (root / "scripts" / "hooks" / "pre-push").read_text()
+
+
+def test_open_pr_finds_the_issue_in_commit_text() -> None:
+    """The local PR opener reads the first #n from the commit text."""
+    import open_pr  # noqa: PLC0415
+
+    assert open_pr.issue_of("feat: x\n\nRefs #12 and #3") == "#12"
+    assert open_pr.issue_of("no issue") == ""

@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 0
       - name: Open a draft PR if none exists
         run: |
+          # Needs the repo setting Actions, General, Allow GitHub Actions to create pull requests. Without it the pre-push hook opens the PR.
           set -eu
           n=$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')
           [ "$n" = "0" ] || exit 0

@@ -7,7 +7,7 @@ description: One entry per release; the newest entry is the release notes.
 
 ## 0.18.0
 
-Every release needs a PR. CI fails a main commit that did not come by a PR, and SpecGate's own repo now follows the rule. The README folds its GitHub table.
+Every release needs a PR. CI fails a main commit that did not come by a PR, and the pre-push hook opens the draft PR itself, so no Actions setting is needed.
 
 ## 0.17.0
 

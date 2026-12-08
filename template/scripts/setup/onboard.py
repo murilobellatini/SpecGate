@@ -194,7 +194,7 @@ def allow_actions_prs() -> None:
          "-F", "can_approve_pull_request_reviews=true", "-f", "default_workflow_permissions=read"],
         capture_output=True, text=True,
     )
-    print("Actions may open PRs" if done.returncode == 0 else f"warning: could not allow Actions to open PRs ({done.stderr.strip()})")
+    print("Actions may open PRs" if done.returncode == 0 else f"warning: could not allow Actions to open PRs ({done.stderr.strip()}). Turn on Settings, Actions, General, Allow GitHub Actions to create pull requests; until then the pre-push hook opens the draft PR")
 
 
 def main(argv: list[str]) -> int:
