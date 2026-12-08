@@ -125,3 +125,22 @@ def test_skipped_pill_and_share() -> None:
     assert fs.classify("spec and approval, urgent") == "Spec + approval"
     assert fs.classify("no spec") == "Spec" and fs.classify("without approval") == "Approval" and fs.classify("hotfix") == "Other"
     assert fs.share(2, 8) == "2 of 8 cards (25%) skipped a step"
+
+
+def test_context_finds_decisions_and_issue_must_cite(tmp_path: Path) -> None:
+    """An ADR about the merge queue is related to a queue issue, which must cite it or say none; ADR rules are checked."""
+    import check_adr as ca  # noqa: PLC0415
+    import context as cx  # noqa: PLC0415
+
+    adr = tmp_path / "docs" / "adr"
+    adr.mkdir(parents=True)
+    (adr / "README.md").write_text("| 0001 | [Own merge queue](0001-own-merge-queue.md) |")
+    (adr / "0001-own-merge-queue.md").write_text("---\ntype: ADR\ntitle: Own merge queue for user repos\n---\n**Status:** Accepted\n## Context\nx\n## Decision\ny\n## Consequences\nz\n")
+    docs = cx.related("Speed up the merge queue for user repos", tmp_path)
+    assert [d["path"] for d in docs] == ["docs/adr/0001-own-merge-queue.md"]
+    assert not cx.cited("Speed up the queue.", docs)
+    assert cx.cited("Builds on ADR 0001.", docs) and cx.cited("Related: none, new topic", docs)
+    assert not cx.related("Dark mode toggle", tmp_path)
+    assert not ca.problems(tmp_path)
+    (adr / "0003-x.md").write_text("no header")
+    assert any("gaps" in p or "Status" in p for p in ca.problems(tmp_path))

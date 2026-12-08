@@ -35,6 +35,7 @@ usage() {
   group "Specs and docs"
   row "trace [--check]" "write docs/traceability.md; --check fails on a criterion with no test"
   row "version [--fix]" "check every version mention matches VERSION; --fix rewrites them"
+  row "context \"topic\"" "related ADRs, PRDs and SPECs: read before you advise or open an issue"
   row "headers" "list every markdown file with its type and title (read this before opening files)"
   row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners, or fail when one is stale"
@@ -83,6 +84,7 @@ check() {
     sr banners "$PY" scripts/generators/make_banners.py --check
     sr docs "$PY" scripts/checks/check_docs.py
     sr versions "$PY" scripts/checks/check_versions.py
+    sr adr "$PY" scripts/checks/check_adr.py
     sr "okf headers" "$PY" scripts/checks/check_okf.py
     sr "outside links" "$PY" scripts/checks/check_external.py
   fi
@@ -135,6 +137,7 @@ case "$cmd" in
   board) board "$@" ;;
   gate) gate "$@" ;;
   version) go "$PY" scripts/checks/check_versions.py "$@" ;;
+  context) go "$PY" scripts/checks/context.py "$@" ;;
   headers) go "$PY" scripts/checks/check_okf.py --list ;;
   docs) go "$PY" scripts/checks/check_docs.py "$@" ;;
   write) go "$PY" scripts/checks/check_writing.py "$@" ;;

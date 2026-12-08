@@ -90,6 +90,7 @@ jobs:
       - name: "Docs are small and follow the writing style"
         run: |
           python3 scripts/checks/check_docs.py
+          python3 scripts/checks/check_adr.py
           python3 scripts/checks/check_versions.py
           python3 scripts/checks/check_okf.py
           python3 scripts/checks/check_external.py

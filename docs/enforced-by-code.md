@@ -21,6 +21,8 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every card move leaves a comment on the issue | `transition.py` (`board move`), `gates.py track` | pre-push |
 | Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
+| ADRs are numbered, have a status and are indexed | `check_adr.py` | pre-push, CI |
+| New issues cite the related ADRs, PRDs and SPECs, or say none | `new_issue.py`, `context.py` | every new issue |
 | Every markdown file starts with [OKF ↗](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) front matter | `check_okf.py` | pre-push, CI |
 | Every link that leaves the project ends with ↗ | `check_external.py` | pre-push, CI |
 | A skipped step shows as a `Skipped` pill on the card, a label and a comment; `board skipped` counts them | `flag_skipped.py` | pre-push, CI |

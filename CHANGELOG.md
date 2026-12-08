@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.11.0
+
+Decisions are enforced. `check_adr.py` checks ADRs, and `board new` refuses an issue that ignores a related ADR, PRD or SPEC. Agents run `dev.sh context` before they advise.
+
+The Skipped field now shows in every board view. specgate has its own ADRs, PRD and SPEC, which stay here.
+
 ## 0.10.0
 
 Every move of a card now leaves a comment on the issue: `board move <n> "Column" --note "..."` does both, and the pre-push check fails when a column has no comment.

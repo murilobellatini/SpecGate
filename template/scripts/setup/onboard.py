@@ -176,6 +176,13 @@ def main(argv: list[str]) -> int:
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
+    try:
+        from show_field import show  # noqa: PLC0415
+
+        shown = show("Skipped", OWNER, int(project["number"]))
+        print("Skipped shown in: " + (", ".join(shown) if shown else "every view"))
+    except RuntimeError as error:
+        print(f"warning: could not show the Skipped field in the views ({error}); run scripts/setup/show_field.py")
     subprocess.run(["bash", "scripts/hooks/install-hooks.sh"], cwd=ROOT, check=False)
     if "--ruleset" in argv:
         ruleset(False)

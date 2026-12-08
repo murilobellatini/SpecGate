@@ -26,6 +26,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 
 - **Evidence:** numbers, not adjectives.
 - **Short writing:** everything written follows the skill `write-short`.
+- **Decide from the record:** before advising or opening an issue, read the related ADRs, PRDs and SPECs (`scripts/dev.sh context`) and cite them.
 - **Decisions as ADRs:** every decision is an ADR in `docs/adr/`; the skill `decide` writes it.
 - **Links checked:** `scripts/checks/check_links.py`.
 - **Banners current:** `scripts/dev.sh banners --check`, in CI and pre-push.
@@ -61,7 +62,8 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Gate 2, close only via Acceptance | `scripts/checks/gates.py close`, `sync_board.py` |
 | Owner approval (modes chat, manual, off) | `scripts/checks/approvals.py`, `tests/sdd/test_approvals.py` |
 | Banners current | `scripts/generators/make_banners.py --check`, CI and pre-push |
-| Decisions as ADRs | `docs/adr/` |
+| Decisions as ADRs, numbered, with a status and in the index | `check_adr.py`, skill `decide` |
+| New issues cite related ADRs, PRDs and SPECs | `new_issue.py` with `context.py` |
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
 | Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/ci/releases.py check` |
 | Writing style (owner) | `scripts/checks/check_writing.py`, CI, pre-push, release workflow, `writing-style.yml` |

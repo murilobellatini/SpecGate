@@ -6,6 +6,7 @@ Usage: python scripts/board/new_issue.py "Title" --body "<text>" [--priority 3] 
        ... --reopen N          reopen issue N, comment the new context, put its card back in Backlog
        ... --extends N --why T  create a new issue that refers to N and say why it extends it (N gets a comment)
        ... --new "why"         create anyway, saying why it differs from the similar ones
+It also reads the ADRs, PRDs and SPECs (scripts/checks/context.py): when some are related the body must cite one or say `Related: none, <why>`.
 The text must pass scripts/checks/check_writing.py (the owner's style). Needs gh with the project scope.
 """
 
@@ -96,6 +97,15 @@ def main(argv: list[str]) -> int:
     style = problems("issue", body, title)
     if style:
         print("\n".join(f"writing: {s}" for s in style))
+        return 1
+    from context import cited, related  # noqa: PLC0415
+
+    docs = related(f"{title} {body}")
+    if docs and not cited(body, docs):
+        print("related decisions and specs exist, nothing was created:")
+        for doc in docs:
+            print(f"  {doc['path']}  [{doc['type']}] {doc['title']}")
+        print("cite one in the body (its path or `ADR 0001`) and say how this fits, or write `Related: none, <why>`")
         return 1
     near = similar(title, body, all_issues())
     if near and not (reopen or extends or new):
