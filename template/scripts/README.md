@@ -1,7 +1,7 @@
 ---
 type: Index
 title: Scripts index
-description: Tooling: checks, generators, hooks, board.
+description: "Tooling: checks, generators, hooks, board."
 ---
 # Scripts: tooling for checks, generators, hooks and the board
 

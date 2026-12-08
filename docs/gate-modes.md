@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Gate modes
-description: Who moves the cards: chat, manual or off.
+description: "Who moves the cards: chat, manual or off."
 ---
 ![modes](assets/banners/modes.svg)
 

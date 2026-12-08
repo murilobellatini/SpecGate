@@ -327,6 +327,17 @@ def test_tidy_up_skill_ships() -> None:
     assert "tidy-up" in rules and "tidy-up" in (root / "docs" / "skills.md").read_text()
 
 
+def test_okf_refuses_unquoted_colons_and_fixes_them() -> None:
+    """A description such as `Use it: now` is invalid YAML: refuse it, and --fix quotes it."""
+    import check_okf as ok  # noqa: PLC0415
+
+    text = "---\ntype: Skill\ndescription: Use it: now\n---\nBody\n"
+    assert ok.unquoted_colons(text) == ["description"]
+    fixed = ok.quote_values(text)
+    assert 'description: "Use it: now"' in fixed and ok.unquoted_colons(fixed) == []
+    assert ok.unquoted_colons('---\ntype: Skill\ndescription: "Use it: now"\n---\n') == []
+
+
 def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -> None:
     """A second read inside the minute makes no gh call; limit texts are told apart from other errors."""
     import boardcache as bc  # noqa: PLC0415

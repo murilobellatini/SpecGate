@@ -1,7 +1,7 @@
 ---
 name: mock
 type: Skill
-description: Show the result before any code: sample output, screenshots or a clickable HTML mock of the user journey, iterated in rounds. Use for every new UI, report, mail or hard feature, before building.
+description: "Show the result before any code: sample output, screenshots or a clickable HTML mock of the user journey, iterated in rounds. Use for every new UI, report, mail or hard feature, before building."
 ---
 # mock: pictures first, code second
 

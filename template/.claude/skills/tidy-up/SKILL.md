@@ -1,7 +1,7 @@
 ---
 name: tidy-up
 type: Skill
-description: Tidy a repo so it reads well at a glance for architects, humans and AI: group code and docs into clear layers, small files, short indexes, no behaviour change. Use from time to time, or when folders feel flat, files are long, or a newcomer cannot find things.
+description: "Tidy a repo so it reads well at a glance for architects, humans and AI: group code and docs into clear layers, small files, short indexes, no behaviour change. Use from time to time, or when folders feel flat, files are long, or a newcomer cannot find things."
 ---
 # tidy-up
 
