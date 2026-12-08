@@ -178,7 +178,8 @@ def test_comments_carry_links_high_to_low() -> None:
     import transition as tr  # noqa: PLC0415
 
     assert "--prd" in tr.link_problems("In Development", "", "", "", [])
-    assert not tr.link_problems("In Development", "", "", "", [], "small change")
+    assert "real --prd" in tr.link_problems("In Development", "", "", "", [], "small change")
+    assert not tr.link_problems("Specification", "", "", "", [], "small change")
     assert "--pr" in tr.link_problems("Done", "p", "s", "", [])
     assert "--file" in tr.link_problems("Acceptance", "p", "s", "4", [])
     assert not tr.link_problems("Acceptance", "p", "s", "4", ["src/a.py"]) and not tr.link_problems("Backlog", "", "", "", [])
@@ -320,7 +321,11 @@ def test_existing_repo_fixes(tmp_path: Path) -> None:
     import check_docs as cd  # noqa: PLC0415
     import check_spec_pair as sp  # noqa: PLC0415
 
-    assert sp.problems("Closes #1\n\nPRD: No PRD: mechanical merge", [], tmp_path, "1.0.0", True) == []
+    body = "Closes #1\n\nPRD: No PRD: mechanical merge"
+    assert sp.problems(body, [], tmp_path, "1.0.0", True, "chore(kit): update") == []
+    assert "feat and fix" in sp.problems(body, [], tmp_path, "1.0.0", True, "feat(kit): x")[0]
+    assert sp.adr_problem("", [], "feat: x") != [] and sp.adr_problem("ADR: none, small", [], "feat: x") == []
+    assert sp.adr_problem("", ["docs/adr/0009-x.md"], "feat: x") == [] and sp.adr_problem("", [], "fix: x") == []
     assert sp.problems("Closes #1", [], tmp_path, "1.0.0", True) != []
     (tmp_path / "README.md").write_text("# Title\n\n" + "word " * 700)
     assert cd.main(["--root", str(tmp_path)]) == 1

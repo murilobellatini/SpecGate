@@ -7,7 +7,7 @@ description: One entry per release; the newest entry is the release notes.
 
 ## 0.19.0
 
-Fewer GitHub calls: one cached board read and a wait on the rate limit. Onboarding an existing repo sets old docs, releases and commits aside. A visual-docs skill carries the README look to any repo.
+PRD, SPEC and ADR are always written: a skipped approval never skips them, and feat and fix PRs are refused without them. Fewer GitHub calls through one cached board read, finished branches are deleted, and an existing repo is adopted in one step.
 
 ## 0.18.0
 

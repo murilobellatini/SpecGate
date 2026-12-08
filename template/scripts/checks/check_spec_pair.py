@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path.cwd() if (Path.cwd() / ".sdd" / "config.env").exists() else Path(__file__).resolve().parents[2]
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 FILE = re.compile(r"specs/releases/(PRD|SPEC)-v(\d+\.\d+\.\d+)\.md$")
 AC_LINE = re.compile(r"^- \*\*(AC[A-Z-]*[\d.]+)\*\*(.*)$", re.M)
@@ -64,10 +64,30 @@ def ac_problems(path: Path) -> list[str]:
     ]
 
 
-def problems(text: str, files: list[str], root: Path, version: str, ready: bool) -> list[str]:
+NO_CODE = ("chore", "docs", "ci", "test", "refactor", "style", "build")  # PR types that may say `No PRD: <why>`
+
+
+def title_type(title: str) -> str:
+    """Return the Conventional Commit type of a PR title (`feat(kit)!: x` gives `feat`), or an empty string."""
+    found = re.match(r"(\w+)(?:\([^)]*\))?!?:", title or "")
+    return found.group(1) if found else ""
+
+
+def adr_problem(text: str, files: list[str], title: str) -> list[str]:
+    """A feat PR records its design choice: an ADR in the PR, or `ADR: none, <why>`."""
+    if title_type(title) != "feat" or any(f.startswith("docs/adr/") for f in files):
+        return []
+    if re.search(r"(?im)^\s*ADR:\s*(none,\s*\S|docs/adr/\S)", text or ""):
+        return []
+    return ["specs: a feat PR needs an ADR in the PR, or a line `ADR: none, <why>`; decisions stay visible even when approval is skipped"]
+
+
+def problems(text: str, files: list[str], root: Path, version: str, ready: bool, title: str = "") -> list[str]:
     """Return one message per broken rule; an empty list means the pair is fine."""
     if re.search(r"(?im)^\s*(?:PRD:\s*)?No PRD:\s*\S", text or ""):
-        return []  # the PR says why there is no pair (a kit update, a mechanical change)
+        if title_type(title) in NO_CODE:
+            return []  # the PR says why there is no pair (a kit update, a mechanical change)
+        return ["specs: only chore, docs, ci, test, refactor, style and build PRs may say `No PRD`. feat and fix PRs always get a PRD and a SPEC, even when approval is skipped"]
     issues = list(dict.fromkeys(int(n) for n in CLOSING.findall(text or "")))
     if len(issues) != 1:
         return ["specs: the PR must close exactly one issue (`Closes #<n>`)"]
@@ -105,7 +125,8 @@ def main(argv: list[str]) -> int:
             ["git", "diff", "--name-only", "origin/main"], capture_output=True, text=True, cwd=ROOT
         ).stdout.split()
     version = (ROOT / "VERSION").read_text().strip()
-    bad = problems(text, files, ROOT, version, "--ready" in argv)
+    title = arg("--title") or ""
+    bad = problems(text, files, ROOT, version, "--ready" in argv, title) + adr_problem(text, files, title)
     issue_text = arg("--issue-text")
     if issue_text is not None and not bad:
         bad = [

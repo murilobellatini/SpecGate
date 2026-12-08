@@ -26,7 +26,7 @@ from sddconfig import REPO as _REPO  # noqa: E402
 
 REPO = f"https://github.com/{_REPO}"
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path.cwd() if (Path.cwd() / ".sdd" / "config.env").exists() else Path(__file__).resolve().parents[2]
 FIRST_WITH_SPEC = (0, 1, 0)
 
 # ---- tag: the tags and releases a CHANGELOG asks for

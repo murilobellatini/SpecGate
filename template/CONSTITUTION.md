@@ -47,7 +47,9 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Merge queue:** the queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`. Gates on (`chat`, `manual`): a ready PR moves its card to Acceptance and waits for the owner's yes; Done merges it. Gates `off`: a green ready PR merges by itself.
 - **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, and gate 2 moves it to Done. Every close has a reason comment. The agent ticks `Check before closing` items with proof; open ones end `(owner)` with a link.
 - **Pushback:** Acceptance back to In Development.
-- **Clean up:** after the merge, delete the branch and worktree.
+- **Clean up:** after the merge, delete the branch and worktree. `board clean` removes every finished branch, local and remote (one `gh` call); CI runs it on main, so the branch list shows only work in progress.
+- **Always document:** every `feat` and `fix` gets a PRD and a SPEC, and every `feat` records its design choice in an ADR (or `ADR: none, <why>`). Skipping an approval never skips these documents: they are how the design stays visible. `No PRD` is for chore, docs, ci, test, refactor, style and build only.
+- **Add to the batch:** when the owner says to add something to the batch, the agent opens a new issue or updates the current one (renaming it so the title still fits), and says which.
 
 ## Enforcement map
 
