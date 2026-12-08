@@ -1,0 +1,39 @@
+"""Tests of the sub-agent overlap guard, offline."""
+
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "agent"))
+import agent_overlap as ao  # noqa: E402
+
+
+def call(files: str, name: str = "a") -> dict[str, object]:
+    """Return an Agent tool call whose brief lists these files."""
+    return {"tool_input": {"name": name, "prompt": f"Goal: x\nFiles: {files}"}}
+
+
+def test_files_line_and_overlap() -> None:
+    """The Files line is read as paths; a folder overlaps the files inside it."""
+    assert ao.files_of("Goal\nFiles: `a/b.py`, docs/c.md.") == {"a/b.py", "docs/c.md"}
+    assert ao.overlaps({"scripts"}, {"scripts/a.py"}) == {"scripts"}
+    assert not ao.overlaps({"docs/a.md"}, {"scripts/a.py"})
+
+
+def test_overlapping_agent_is_sent_to_the_running_one(tmp_path: Path) -> None:
+    """The second agent on the same file is blocked and told whom to message; a disjoint one runs; finishing frees the file."""
+    state, now = tmp_path / "sdd-agents.json", time.time()
+    assert ao.pre(call("scripts/a.py"), state, now) == ""
+    ao.post({"tool_response": 'agentId: "ag-1"'}, state, now)
+    message = ao.pre(call("scripts/a.py, docs/x.md", "b"), state, now)
+    assert "ag-1" in message and "SendMessage" in message
+    assert ao.pre(call("docs/y.md", "c"), state, now) == ""
+    ao.stop({"agent_id": "ag-1"}, state, now)
+    assert ao.pre(call("scripts/a.py", "d"), state, now) == ""
+
+
+def test_old_entries_expire(tmp_path: Path) -> None:
+    """An entry older than two hours never blocks."""
+    state, now = tmp_path / "sdd-agents.json", time.time()
+    ao.pre(call("scripts/a.py"), state, now - ao.TTL - 5)
+    assert ao.pre(call("scripts/a.py", "b"), state, now) == ""

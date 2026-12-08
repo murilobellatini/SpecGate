@@ -24,3 +24,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0014 | [Repos update and report upstream](0014-repos-update-and-report-upstream.md) | Accepted |
 | 0015 | [Check post-merge at onboard and update](0015-check-post-merge-at-onboard-and-update.md) | Accepted |
 | 0016 | [Editing sub-agents need a worktree](0016-editing-sub-agents-need-a-worktree.md) | Accepted |
+| 0017 | [Overlapping work goes to the running agent](0017-overlapping-work-goes-to-the-running-agent.md) | Accepted |

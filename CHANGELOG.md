@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.25.0
+
+Two sub-agents no longer work on the same files. The task goes to the agent already there.
+
+- A hook blocks a new agent whose `Files:` overlap a running one, and names the agent to message.
+- That agent builds both changes in its worktree and merges them itself.
+- The SPEC lists the files it touches.
+
 ## 0.24.0
 
 The kit now checks its own post-merge steps when you onboard or update, and tells you on the board when one is broken. Sub-agents that edit files must use their own worktree.
