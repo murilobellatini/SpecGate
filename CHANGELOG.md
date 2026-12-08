@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.25.1
+
+Sub-agents are now planned before they start. Tasks that share files become one agent, and the rest run in parallel.
+
+- New `dev.sh agents "task: files"` groups the tasks and prints one line per agent.
+- The constitution and the `worktree` skill ask for the plan first.
+- The hook blocks an agent that starts with no plan or outside it.
+
 ## 0.25.0
 
 Two sub-agents no longer work on the same files. The task goes to the agent already there.

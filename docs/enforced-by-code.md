@@ -27,7 +27,7 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
 | Kit updates come in on a branch; a clash opens a Critical issue | `update_kit.py`, pre-push | `dev.sh update` |
 | Onboard and update check post-merge; a failure opens an issue | `check_post_merge.py` | `dev.sh postmerge` |
-| Editing sub-agents get a worktree; overlap goes to the running one | `require_worktree.py` | Claude Code hook |
+| Sub-agents are planned by files; overlap goes to the running one | `require_worktree.py` | Claude Code hook |
 | Python: data classes, no `dict[str, Any]`, tuple constants | `check_shapes.py` and its baseline | pre-push, CI |
 | Logic changes ship a sequence diagram in SPEC | `check_sequence.py` | pre-push, CI |
 | An Estimate before building, an Actual before Acceptance, a ratio per card | `effort.py`, `board move` | every move |

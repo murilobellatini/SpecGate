@@ -8,6 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "agent"
 import agent_overlap as ao  # noqa: E402
 
 
+PLAN = [{"scripts/a.py", "docs/x.md"}, {"docs/y.md"}]
+
+
 def call(files: str, name: str = "a") -> dict[str, object]:
     """Return an Agent tool call whose brief lists these files."""
     return {"tool_input": {"name": name, "prompt": f"Goal: x\nFiles: {files}"}}
@@ -23,17 +26,36 @@ def test_files_line_and_overlap() -> None:
 def test_overlapping_agent_is_sent_to_the_running_one(tmp_path: Path) -> None:
     """The second agent on the same file is blocked and told whom to message; a disjoint one runs; finishing frees the file."""
     state, now = tmp_path / "sdd-agents.json", time.time()
-    assert ao.pre(call("scripts/a.py"), state, now) == ""
+    assert ao.pre(call("scripts/a.py"), state, now, PLAN) == ""
     ao.post({"tool_response": 'agentId: "ag-1"'}, state, now)
-    message = ao.pre(call("scripts/a.py, docs/x.md", "b"), state, now)
+    message = ao.pre(call("scripts/a.py, docs/x.md", "b"), state, now, PLAN)
     assert "ag-1" in message and "SendMessage" in message
-    assert ao.pre(call("docs/y.md", "c"), state, now) == ""
+    assert ao.pre(call("docs/y.md", "c"), state, now, PLAN) == ""
     ao.stop({"agent_id": "ag-1"}, state, now)
-    assert ao.pre(call("scripts/a.py", "d"), state, now) == ""
+    assert ao.pre(call("scripts/a.py", "d"), state, now, PLAN) == ""
 
 
 def test_old_entries_expire(tmp_path: Path) -> None:
     """An entry older than two hours never blocks."""
     state, now = tmp_path / "sdd-agents.json", time.time()
-    ao.pre(call("scripts/a.py"), state, now - ao.TTL - 5)
-    assert ao.pre(call("scripts/a.py", "b"), state, now) == ""
+    ao.pre(call("scripts/a.py"), state, now - ao.TTL - 5, PLAN)
+    assert ao.pre(call("scripts/a.py", "b"), state, now, PLAN) == ""
+
+
+def test_plan_groups_tasks_that_share_files() -> None:
+    """Tasks that share a path, even through a third task, become one agent; the others stay apart."""
+    import plan_agents as pa  # noqa: PLC0415
+
+    plan = pa.group([pa.parse("a: x/1.py"), pa.parse("b: y/2.py"), pa.parse("c: x, y/2.py")])
+    assert len(plan) == 1 and set(plan[0][0]) == {"a", "b", "c"}
+    apart = pa.group([pa.parse("a: x/1.py"), pa.parse("b: y/2.py")])
+    assert len(apart) == 2
+
+
+def test_agent_outside_the_plan_is_blocked(tmp_path: Path) -> None:
+    """No plan, or files that are not one planned group, block the agent at the moment it starts."""
+    state, now = tmp_path / "sdd-agents.json", time.time()
+    assert "no agent plan" in ao.pre(call("scripts/a.py"), state, now, [])
+    assert "not one group" in ao.pre(call("scripts/a.py, docs/y.md"), state, now, PLAN)
+    assert "not one group" in ao.pre(call("other/z.py"), state, now, PLAN)
+    assert ao.pre(call("scripts/a.py"), state, now, PLAN) == ""

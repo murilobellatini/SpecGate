@@ -2,11 +2,11 @@
 """Keep two sub-agents off the same files: the second task goes to the agent that already works there. Claude Code hooks on the Agent tool.
 
 Usage: wired in `.claude/settings.json` as `agent_overlap.py pre|post|stop`; Claude Code sends the event as JSON on standard input.
-  pre   an agent starts: its `Files:` line overlaps a running agent -> exit 2 and name that agent, so the task goes to it with SendMessage
-        (same worktree, it merges its own work); no overlap -> record it.
+  pre   an agent starts: its `Files:` must sit inside a group of the plan (`dev.sh agents`), else exit 2 and ask for the plan. Its files overlap
+        a running agent -> exit 2 and name that agent, so the task goes to it with SendMessage (same worktree, it merges its own work); else record it.
   post  the call returned: store the agent id next to its entry.
   stop  an agent finished: drop its entry. Entries also expire after two hours, so a missed event never blocks for long.
-State: `sdd-agents.json` in the git common folder, shared by every worktree. Unreadable input never blocks.
+State: `sdd-agents.json` and `sdd-plan.json` in the git common folder, shared by every worktree. Unreadable input never blocks.
 """
 
 from __future__ import annotations
@@ -34,10 +34,10 @@ def overlaps(a: set[str], b: set[str]) -> set[str]:
     return {x for x in a if any(x == y or x.startswith(y + "/") or y.startswith(x + "/") for y in b)}
 
 
-def state_file() -> Path:
-    """Return the shared state file in the git common folder."""
+def state_file(name: str = "sdd-agents.json") -> Path:
+    """Return a shared state file in the git common folder."""
     out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
-    return Path(out or ".") / "sdd-agents.json"
+    return Path(out or ".") / name
 
 
 def load(path: Path, now: float) -> list[dict[str, object]]:
@@ -49,17 +49,34 @@ def load(path: Path, now: float) -> list[dict[str, object]]:
     return [r for r in rows if isinstance(r, dict) and now - float(r.get("ts", 0)) < TTL]
 
 
+def load_plan(now: float) -> list[set[str]]:
+    """Read the file groups of the plan, empty when there is none or it expired."""
+    return [set(r.get("files", [])) for r in load(state_file("sdd-plan.json"), now)]  # type: ignore[arg-type]
+
+
 def label(entry: dict[str, object]) -> str:
     """Name an agent the way SendMessage can reach it: its id, else its name, else its description."""
     return str(entry.get("id") or entry.get("name") or entry.get("description") or "the running agent")
 
 
-def pre(call: dict[str, object], path: Path, now: float) -> str:
-    """Return the block message when the new agent overlaps a running one; otherwise record it and return an empty string."""
+def unplanned(mine: set[str], plan: list[set[str]]) -> str:
+    """Return the block message when these files are not inside one group of the plan; otherwise an empty string."""
+    if not plan:
+        return "Blocked: no agent plan. Run `scripts/dev.sh agents \"task: files\" ...` first: it groups tasks that share files into one agent."
+    if not any(mine <= group or not (mine - overlaps(mine, group)) for group in plan):
+        return ("Blocked: these files are not one group of the plan. Run `scripts/dev.sh agents` with this task, and start one agent per group "
+                "with that group's `Files:` line.")
+    return ""
+
+
+def pre(call: dict[str, object], path: Path, now: float, plan: list[set[str]]) -> str:
+    """Return the block message for a new agent (not in the plan, or overlapping a running one); otherwise record it and return an empty string."""
     tool = call.get("tool_input") or {}
     mine = files_of(str(tool.get("prompt", ""))) if isinstance(tool, dict) else set()  # type: ignore[union-attr]
     if not mine:
         return ""
+    if problem := unplanned(mine, plan):
+        return problem
     rows = load(path, now)
     for row in rows:
         shared = overlaps(mine, set(row.get("files", [])))  # type: ignore[arg-type]
@@ -94,7 +111,7 @@ def main(argv: list[str]) -> int:
         call = json.load(sys.stdin)
         path, now = state_file(), time.time()
         if argv[:1] == ["pre"]:
-            problem = pre(call, path, now)
+            problem = pre(call, path, now, load_plan(now))
             if problem:
                 print(problem, file=sys.stderr)
                 return 2
