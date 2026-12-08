@@ -319,12 +319,15 @@ def test_sequence_check_follows_the_logic_folders(tmp_path: Path) -> None:
     assert cs.problem([folder + "engine.py", "specs/a.md"], tmp_path) == ""
 
 
-def test_tidy_up_skill_ships() -> None:
-    """The tidy-up skill is in the kit and named in the agent rules and the skills page."""
+def test_new_skills_ship() -> None:
+    """The tidy-up and cli-design skills are in the kit and named in the agent rules and the skills page."""
     root = Path(__file__).resolve().parents[2]
-    assert (root / ".claude" / "skills" / "tidy-up" / "SKILL.md").exists()
     rules = next(root.glob("AGENTS.md*")).read_text()
-    assert "tidy-up" in rules and "tidy-up" in (root / "docs" / "skills.md").read_text()
+    page = (root / "docs" / "skills.md").read_text()
+    for name in ("tidy-up", "cli-design"):
+        assert (root / ".claude" / "skills" / name / "SKILL.md").exists()
+        assert name in rules and name in page
+    assert "cli-design" in (root / ".claude" / "skills" / "mock" / "SKILL.md").read_text()
 
 
 def test_okf_refuses_unquoted_colons_and_fixes_them() -> None:
@@ -380,3 +383,24 @@ def test_existing_repo_fixes(tmp_path: Path) -> None:
 
     banner = "AI-NATIVE  ·  SPEC-DRIVEN  ·  v1.2.3</text>"
     assert re.search(r"SPEC-DRIVEN\s+·\s+v([\d.]+)<", banner)
+
+
+def test_skills_are_disambiguated() -> None:
+    """Every skill has a See also line naming real skills, and the skills page lists each skill once."""
+    import check_consistency as cc  # noqa: PLC0415
+
+    root = Path(__file__).resolve().parents[2]
+    problems = [m for m in cc.problems(root) if m.startswith(("skill ", "docs/skills.md"))] if hasattr(cc, "problems") else []
+    assert problems == []
+
+
+def test_links_survive_the_merge() -> None:
+    """File links name a commit, a tag or main, never a branch that is deleted after the merge."""
+    import check_links as cl  # noqa: PLC0415
+    import transition as tr  # noqa: PLC0415
+
+    assert cl.branch_link("feat/topic/docs/a.md") and cl.branch_link("fix-x/a.md")
+    assert not cl.branch_link("main/a.md") and not cl.branch_link("v1.2.0/a.md") and not cl.branch_link("0123abc4/a.md")
+    line = tr.links_line("o/r", "0123abc4def", "specs/p.md", "specs/s.md", "7", ["docs/x.md"])
+    assert "blob/0123abc4def/specs/p.md" in line and "feat/" not in line
+    assert len(tr.permanent_ref()) in (4, 40)

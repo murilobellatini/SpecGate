@@ -27,3 +27,6 @@ Each card is its own PR; together they make one release that works. The owner ap
 
 ## Done
 Tell the owner in one message: what merged with versions, what is left, what needs their eyes. Publishing stays the owner's step.
+
+## See also
+One job per skill: `deliver` (one card), `close` (landing), `board` (columns and order).

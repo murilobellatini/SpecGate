@@ -39,7 +39,21 @@ def problems(root: Path) -> list[str]:
         board = dev.read_text().split("board() {", 1)[-1].split("\n}", 1)[0]
         found += [f"dev.sh: 'board {s}' works but is not in the help" for s in re.findall(r"^\s+([a-z]+)\)", board, re.M) if f"board {s}" not in helptext and s not in helptext]
     docs = [p for p in [root / "AGENTS.md", root / "AGENTS.md.jinja", root / "CONSTITUTION.md", *sorted((root / "docs").glob("*.md*"))] if p.exists()]
-    skills = len([p for p in (root / ".claude" / "skills").glob("*") if p.is_dir()]) if (root / ".claude" / "skills").exists() else 0
+    home = root / "template" / ".claude" / "skills"  # SpecGate itself: the skills it ships live in template/
+    home = home if home.exists() else root / ".claude" / "skills"
+    skills = len([p for p in home.glob("*") if p.is_dir()]) if home.exists() else 0
+    names = sorted(p.name for p in home.glob("*") if p.is_dir()) if home.exists() else []
+    for name in names:  # one job per skill: each one points to its neighbours, which must exist
+        body = next(home.joinpath(name).glob("SKILL.md*")).read_text()
+        see = body.split("## See also", 1)[-1] if "## See also" in body else ""
+        linked = set(re.findall(r"`([a-z][a-z-]+)`", see))
+        if not see:
+            found.append(f"skill {name}: no `## See also` line naming its neighbours")
+        found += [f"skill {name}: See also names `{x}`, which is not a skill" for x in sorted(linked - set(names)) if x != name]
+    page = root / "docs" / "skills.md"
+    if names and page.exists():
+        listed = re.findall(r"^\| ([a-z-]+) \|", page.read_text(), re.M)
+        found += [f"docs/skills.md: skill {n} is listed {listed.count(n)} times, it needs exactly one row" for n in names if listed.count(n) != 1]
     for doc in docs:
         text = doc.read_text()
         found += [f"{doc.name}: `{p}` does not exist" for p in sorted(set(PATH.findall(text))) if not (root / p).exists() and not (root / "template" / p).exists()]

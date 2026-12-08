@@ -45,8 +45,17 @@ def link_problems(column: str, prd: str, spec: str, pr: str, files: list[str], n
     return ""
 
 
+def permanent_ref() -> str:
+    """Return the commit that links point to. A branch is deleted after the merge and its links break; a commit stays."""
+    done = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 and done.stdout.strip() else "main"
+
+
 def links_line(repo: str, branch: str, prd: str, spec: str, pr: str, files: list[str], no_prd: str = "") -> str:
-    """Return the `Links:` line, high level to low level: PRD, SPEC, pull request, files, each a clickable URL."""
+    """Return the `Links:` line, high level to low level: PRD, SPEC, pull request, files, each a clickable URL.
+
+    Files are linked by commit (`branch` is the ref passed in, see permanent_ref), so they still open after the branch is deleted.
+    """
     base = f"https://github.com/{repo}"
     parts = [f"[PRD]({base}/blob/{branch}/{prd})"] if prd else ([f"No PRD: {no_prd}"] if no_prd else [])
     parts += [f"[SPEC]({base}/blob/{branch}/{spec})"] if spec else []
@@ -130,8 +139,7 @@ def main(argv: list[str]) -> int:
     missing = [p for p in [prd, spec, *files] if p and not (ROOT / p).exists()]
     if missing:
         raise SystemExit("links: not in the repo: " + ", ".join(missing))
-    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip() or "main"
-    line = links_line(REPO, "main" if branch == "HEAD" else branch, prd, spec, pr, files, no_prd)
+    line = links_line(REPO, permanent_ref(), prd, spec, pr, files, no_prd)
     transition(int(argv[0]), argv[1], opt("--note"), opt("--skipped"), "--comment-only" not in argv, line)
     return 0
 

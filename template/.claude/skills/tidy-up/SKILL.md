@@ -13,7 +13,7 @@ Goal: a professional first impression. Someone opens the repo and understands it
 - **Names that tell.** No `utils`, `misc`, `helpers`, `new`, `old`.
 - **An index per folder.** A short `README.md` with one line per file, so a reader scans instead of opening.
 - **One map on top.** The root README shows the folder tree in ten lines and links the indexes.
-- **Docs the same way.** One topic per page under `docs/`, a banner on top, a minute to read (skill `visual-docs`).
+- **Docs:** skill `visual-docs` owns how docs look and how big they are. This skill owns code and folders.
 
 ## How, in order
 1. **Look first.** `tree -L 2`, `scripts/dev.sh headers`, the longest files (`wc -l`). Write the current and the target shape in five lines each.
@@ -30,3 +30,6 @@ Goal: a professional first impression. Someone opens the repo and understands it
 
 ## Repeat
 Run it every few releases, or when the docs and code baselines keep growing.
+
+## See also
+One job per skill: `visual-docs` (docs size and look), `cli-design` (command lines), `deliver` (a refactor PR).

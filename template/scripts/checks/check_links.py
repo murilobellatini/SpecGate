@@ -2,8 +2,8 @@
 """Check that repo links in a text (issue, pull request, comment) really exist.
 
 Usage: python scripts/checks/check_links.py --text "..."      or   python scripts/checks/check_links.py <file>
-Rule: a link to a file must name a branch that has the file. Files that exist only on a
-branch are linked as blob/<branch>/<path> until merged; blob/main works only after the merge.
+Rule: a link to a file must open, and keep opening after the merge. Link a file by its commit (blob/<sha>/<path>, from
+`git rev-parse HEAD`), by a tag, or by main once merged. Never by a branch name: branches are deleted after the merge.
 Checks files, folders, issues and pull requests of this repo through the GitHub API (needs gh).
 """
 
@@ -30,6 +30,19 @@ def find_links(text: str) -> list[str]:
         ref_and_path = ref_and_path.split("#")[0].rstrip(".,;:")
         paths.append(ref_and_path)
     return list(dict.fromkeys(paths))
+
+
+SHA = re.compile(r"^[0-9a-f]{7,40}$")
+TAG = re.compile(r"^v\d+(\.\d+)*$")
+
+
+def branch_link(path: str) -> bool:
+    """True when the file link names a branch (not main, a tag or a commit): it breaks once the branch is deleted."""
+    parts = path.split("/")
+    if parts[0] == "repos" or len(parts) < 2:
+        return False
+    ref = parts[0]
+    return not (ref in ("main", "master") or SHA.match(ref) or TAG.match(ref))
 
 
 def exists(path: str) -> bool:
@@ -59,12 +72,16 @@ def main(argv: list[str]) -> int:
         text = Path(argv[0]).read_text(encoding="utf-8")
     else:
         text = sys.stdin.read()
-    broken = [p for p in find_links(text) if not exists(p)]
+    links = find_links(text)
+    fragile = [p for p in links if branch_link(p)]
+    broken = [p for p in links if p not in fragile and not exists(p)]
+    for p in fragile:
+        print(f"fragile link: {p} names a branch, which is deleted after the merge")
     for p in broken:
         print(f"broken link: {p}")
-    if broken:
-        print("Link to the branch that has the file (blob/<branch>/...), or merge first.")
-    return 1 if broken else 0
+    if broken or fragile:
+        print("Link files by commit (blob/<sha>/..., `git rev-parse HEAD`), by tag, or by main after the merge.")
+    return 1 if broken or fragile else 0
 
 
 if __name__ == "__main__":

@@ -20,3 +20,6 @@ Prefer low risk, low effort, practical options with a real chance of reward, and
 
 ## Output
 A note of at most one page (`specs/decisions/NAME.md` or the chat reply), then the ADR `docs/adr/NNNN-title.md`.
+
+## See also
+One job per skill: `spec` (the PRD and SPEC), `mock` (show the options), `write-short` (the words).
