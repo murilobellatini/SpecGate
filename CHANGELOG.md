@@ -5,6 +5,16 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.27.0
+
+Two new visuals explain SpecGate at a glance: how it is built, and how a change moves from ask to release.
+
+- The architecture shows your AI tools, the SpecGate rules and checks, and your repo.
+- The delivery loop shows six steps, each marked YOU or AI, with the three gates.
+- A band shows what green looks like: criterion, test, release.
+- Both have no background and read on light and dark pages.
+- One generator draws them, and CI fails when they are stale.
+
 ## 0.26.0
 
 A card now lists the files it touches before work starts, and sub-agents are planned from those lists. Any AI tool can use this; only the automatic blocking needs Claude Code.

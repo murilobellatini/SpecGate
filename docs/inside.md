@@ -5,6 +5,8 @@ description: The files you get.
 ---
 ![inside](assets/banners/inside.svg)
 
+![architecture](assets/diagrams/architecture.svg)
+
 Everything lands in your repo as plain files you own. Read them, change them, update them with Copier.
 
 | Piece | Where |

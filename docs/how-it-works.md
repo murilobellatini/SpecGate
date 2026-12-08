@@ -7,7 +7,7 @@ description: The flow from ask to done, with a sequence diagram.
 
 Every ask becomes a card that moves through six columns. You say yes at three gates, and code checks each one.
 
-![lifecycle](assets/diagrams/lifecycle.svg)
+![delivery loop](assets/diagrams/delivery-loop.svg)
 
 ```mermaid
 sequenceDiagram

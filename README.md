@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.26.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.27.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -59,9 +59,11 @@ No new tool to learn. SpecGate wires together what GitHub already has.
 
 ## How it works
 
-![lifecycle](docs/assets/diagrams/lifecycle.svg)
+![Architecture](docs/assets/diagrams/architecture.svg)
 
-Ask, specify, approve, build, accept. You say yes at three gates and code checks each one. [See the full flow](docs/how-it-works.md)
+![Delivery loop](docs/assets/diagrams/delivery-loop.svg)
+
+Ask, specify, approve, build, prove, accept. You say yes at three gates; code checks each. [See the full flow](docs/how-it-works.md)
 
 ## Install
 
