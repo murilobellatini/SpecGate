@@ -40,4 +40,5 @@ sequenceDiagram
 - **AC3** `board report` refuses a secret or a security problem and adds the kit version (*Test: `test_update_and_feedback`*)
 - **AC4** `sync_board` puts an open issue that is not on the board into Backlog (*Test: manual*)
 - **AC6** Release notes need a lead and bullets, and link the full changelog (*Test: `test_release_notes_need_bullets`*)
+- **AC7** The Estimate, Actual and Ratio fields are filled by `board effort` and required to move on (*Test: `test_required_fields_grow_with_the_column`*)
 - **AC5** The kit-feedback skill ships, is on the skills page and has a See also line (*Test: `test_new_skills_ship`*)

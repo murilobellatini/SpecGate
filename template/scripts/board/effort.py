@@ -78,6 +78,20 @@ def add_line(number: int, kind: str, text: str) -> None:
     body = re.sub(rf"(?im)^{kind}:.*\n?", "", issue_body(number)).rstrip()
     gh("issue", "edit", str(number), "--repo", REPO, "--body", f"{body}\n\n{kind}: {text}\n")
     print(f"#{number} {kind}: {text}")
+    write_fields(number, parse(issue_body(number)))
+
+
+def write_fields(number: int, lines: dict[str, str]) -> None:
+    """Write the Estimate, Actual and Ratio NUMBER fields of the card from its lines (skips what is missing)."""
+    from fields import set_field  # noqa: PLC0415
+
+    est, act = thousands(lines.get("estimate", "")), thousands(lines.get("actual", ""))
+    for name, value in (("Estimate (k tokens)", est), ("Actual (k tokens)", act), ("Ratio", ratio(est, act))):
+        if value is not None:
+            try:
+                set_field(number, name, f"{value:g}")
+            except RuntimeError as error:
+                print(f"#{number} {name}: not written ({error})")
 
 
 def report(dry: bool) -> int:
@@ -89,6 +103,9 @@ def report(dry: bool) -> int:
         if lines:
             est, act = thousands(lines.get("estimate", "")), thousands(lines.get("actual", ""))
             rows.append((item["number"], item["title"][:28], est, act, ratio(est, act)))
+    if not dry:
+        for number, _, _, _, _ in rows:
+            write_fields(number, parse(next(i["body"] for i in issues if i["number"] == number)))
     print("card  title                         estimate  actual  ratio")
     for number, title, est, act, value in rows:
         print(f"#{number:<4} {title:<29} {f'{est:g}k' if est else '-':<9} {f'{act:g}k' if act else '-':<7} {value if value is not None else 'open'}{flag(value)}")

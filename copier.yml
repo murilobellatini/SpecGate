@@ -13,6 +13,17 @@ _envops:
   comment_start_string: "[##"
   comment_end_string: "##]"
   keep_trailing_newline: true
+# Copier's own defaults, plus the Python tooling files, left out of every other language (the file names stay plain).
+_exclude:
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".git"
+  - ".DS_Store"
+  - "[% if language != 'python' %]mypy.ini.jinja[% endif %]"
+  - "[% if language != 'python' %]pytest.ini.jinja[% endif %]"
+  - "[% if language != 'python' %]requirements-dev.txt.jinja[% endif %]"
+  - "[% if language != 'python' %]ruff.toml.jinja[% endif %]"
 # Files you own after the first copy: an update never rewrites them.
 _skip_if_exists:
   - VERSION

@@ -65,15 +65,19 @@ Ask, specify, approve, build, accept. You say yes at three gates and code checks
 
 ## Install
 
-Inside the repo you want to make spec-driven:
+Copy this into your AI coding tool, inside the repo:
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
+```text
+Make this repo spec-driven with SpecGate: run `curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash`, then read AGENTS.md and open my first issue.
 ```
 
-It copies the template, creates the board and installs the hooks, without `sudo`. About two minutes. Then tell your AI tool:
+To update later, copy this:
 
-> Read AGENTS.md and open my first issue.
+```text
+Update SpecGate here: run `scripts/dev.sh update`, fix any conflicts it lists, and tell me what is new.
+```
+
+No AI? Run the `curl` command yourself. It copies the template, creates the board and installs the hooks, without `sudo`, in about two minutes.
 
 ## Read more
 

@@ -14,6 +14,7 @@ A repo can now update the kit by itself, even an older one, and tell SpecGate wh
 - New `board report` and a `kit-feedback` skill open an issue on SpecGate.
 - Sync puts every new issue in Backlog.
 - Release notes need a lead and bullets, and link the full changelog.
+- Estimate, Actual and Ratio are filled by code and required to move on.
 
 ## 0.22.0
 
