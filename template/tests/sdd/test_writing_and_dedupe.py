@@ -220,3 +220,8 @@ def test_consistency_finds_a_command_missing_from_the_help(tmp_path: Path) -> No
     found = cc.problems(tmp_path)
     assert any("'secret'" in p and "not in the help" in p for p in found)
     assert any("'ghost'" in p for p in found)
+
+
+def test_changelog_headings_in_any_common_style() -> None:
+    """`## 1.2.0`, `## 1.2.0 - date` and Keep a Changelog `## [1.2.0] - date` all name version 1.2.0."""
+    assert {cw.heading_version(h) for h in ("## 1.2.0", "## 1.2.0 - 2026-01-01", "## [1.2.0] - 2026-01-01")} == {"1.2.0"}

@@ -48,7 +48,7 @@ def key(version: str) -> tuple[int, ...]:
 
 def changelog_versions(text: str) -> list[str]:
     """Return the versions in a CHANGELOG, newest first."""
-    return re.findall(r"^## (\d+\.\d+\.\d+) ", text, re.M)
+    return re.findall(r"^## \[?v?(\d+\.\d+\.\d+)\]?(?: |$)", text, re.M)
 
 
 def first_commit(version: str, history: Iterable[tuple[str, str]]) -> str:
@@ -295,7 +295,7 @@ def release_tags() -> list[str]:
 def changelog_parts(version: str) -> tuple[str, str]:
     """(leading paragraph, bullet list) of a version in CHANGELOG.md."""
     text = (ROOT / "CHANGELOG.md").read_text()
-    m = re.search(rf"## {re.escape(version)} - [\d-]+\n(.*?)(?=\n## |\Z)", text, re.S)
+    m = re.search(rf"## \[?{re.escape(version)}\]?(?: - [\d-]+)?\n(.*?)(?=\n## |\Z)", text, re.S)
     lines = m.group(1).strip().splitlines() if m else []
     lead = " ".join(x.strip() for x in lines if x.strip() and not x.startswith(("- ", "**")))
     bullets = "\n".join(x for x in lines if x.startswith("- "))
@@ -305,7 +305,7 @@ def changelog_parts(version: str) -> tuple[str, str]:
 def changelog_body(version: str) -> str:
     """Changelog body."""
     text = (ROOT / "CHANGELOG.md").read_text()
-    m = re.search(rf"## {re.escape(version)} - [\d-]+\n(.*?)(?=\n## |\Z)", text, re.S)
+    m = re.search(rf"## \[?{re.escape(version)}\]?(?: - [\d-]+)?\n(.*?)(?=\n## |\Z)", text, re.S)
     return m.group(1).strip() if m else ""
 
 

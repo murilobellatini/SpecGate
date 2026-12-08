@@ -9,3 +9,4 @@ if python3 scripts/board/sync_board.py >/dev/null 2>&1; then ok "board synced"; 
 if scripts/board/clean_branches.sh; then ok "branch cleanup"; else warn "branch cleanup skipped"; fi
 summary
 exit 0
+legacy_chain post-merge "$@" || true

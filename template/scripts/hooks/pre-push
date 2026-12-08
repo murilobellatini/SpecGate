@@ -7,6 +7,7 @@ hook_enabled pre-push || exit 0
 cd "$(git rev-parse --show-toplevel)" || exit 1
 stop() { fail "$1"; summary; exit 1; }
 step pre-push
+REFS="$(cat)"  # the refs git sends on standard input, kept for the earlier hook too
 # docs_only <local sha> <remote sha>: true when the push changes only *.md, specs/ and docs/ (CI still runs everything).
 docs_only() {
   local base="$2" files
@@ -23,12 +24,12 @@ while read -r _ local_sha remote_ref remote_sha; do
       warn "push to main allowed by ALLOW_MAIN_PUSH" ;;
     refs/heads/*)
       b="${remote_ref#refs/heads/}"
-      echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$' || stop "branch '$b' must look like feat/<topic> or fix/<topic>"
+      echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test|perf)/[a-z0-9][a-z0-9._-]*$' || stop "branch '$b' must look like feat/<topic> or fix/<topic>"
       ok "branch name $b"
       git rev-parse -q --verify origin/main >/dev/null \
         && { scripts/dev.sh python scripts/checks/check_semver.py --branch "$b" || stop "VERSION bump does not match the branch type (SemVer), push blocked"; } ;;
   esac
-done
+done <<<"$REFS"
 scripts/dev.sh check lint >/dev/null || { scripts/dev.sh check lint; stop "lint, docstrings, nesting or old names failed, push blocked"; }
 ok "lint, docstrings, nesting, old names"
 scripts/dev.sh check types >/dev/null || stop "mypy failed, push blocked"
@@ -76,4 +77,6 @@ if [ -n "$body" ]; then
 else
   warn "no pull request for this branch, PR gates skipped"
 fi
+printf '%s\n' "$REFS" | legacy_chain pre-push "$@" || stop "the repo's earlier pre-push hook failed, push blocked"
+ok "earlier pre-push hook (if any)"
 summary

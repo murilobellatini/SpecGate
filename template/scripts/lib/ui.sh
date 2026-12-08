@@ -31,3 +31,12 @@ hook_enabled() {
 }
 # config_on <KEY>: true when KEY=true in .sdd/config.env.
 config_on() { [ "$(sed -n "s/^$1=//p" "$(git rev-parse --show-toplevel)/.sdd/config.env" 2>/dev/null | tr -d '"')" = true ]; }
+
+# legacy_chain <hook> [args]: run the hook the repo had before specgate (folder saved in .git/sdd-legacy-hooks-path, local to this clone), if there was one.
+# Specgate checks run first; the earlier hook then runs unchanged, with the same arguments and standard input.
+legacy_chain() {
+  local dir hook="$1"; shift
+  dir="$(cat "$(git rev-parse --git-dir)/sdd-legacy-hooks-path" 2>/dev/null)"
+  [ -n "$dir" ] && [ -x "$dir/$hook" ] || return 0
+  "$dir/$hook" "$@"
+}

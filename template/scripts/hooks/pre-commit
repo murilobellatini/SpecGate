@@ -24,4 +24,5 @@ if [ -n "$gl" ]; then
 else
   warn "gitleaks not installed, secret scan skipped"
 fi
+legacy_chain pre-commit "$@" || stop "the repo's earlier pre-commit hook failed"
 summary

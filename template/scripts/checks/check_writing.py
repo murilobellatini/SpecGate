@@ -12,6 +12,7 @@ ends with a PRD line. Security reports and secrets never go in an issue or comme
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -66,13 +67,25 @@ def problems(kind: str, text: str, title: str = "") -> list[str]:
     return found
 
 
+def heading_version(line: str) -> str:
+    """Return the version of a changelog heading: `## 1.2.0`, `## 1.2.0 - 2026-01-01` and Keep a Changelog `## [1.2.0] - 2026-01-01`."""
+    found = re.match(r"##\s+\[?v?(\d+\.\d+\.\d+)\]?", line)
+    return found.group(1) if found else line[3:].strip()
+
+
+def already_released(version: str, root: Path = ROOT) -> bool:
+    """Return True when a git tag for the version exists: released notes are history, not judged."""
+    done = subprocess.run(["git", "tag", "--list", f"v{version}", version], cwd=root, capture_output=True, text=True)
+    return bool(done.stdout.strip())
+
+
 def release_text(version: str = "", root: Path = ROOT) -> str:
     """Return the CHANGELOG entry of the version (default: VERSION), without its heading."""
     version = version or (root / "VERSION").read_text().strip()
     lines, keep = [], False
     for line in (root / "CHANGELOG.md").read_text().splitlines():
         if line.startswith("## "):
-            keep = line[3:].strip() == version
+            keep = heading_version(line) == version
             continue
         if keep:
             lines.append(line)
@@ -91,7 +104,11 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     if kind == "release":
-        text, title = release_text(arg(argv, "--version")), ""
+        version = arg(argv, "--version") or (ROOT / "VERSION").read_text().strip()
+        if already_released(version):
+            print(f"writing (release): ok, {version} is already tagged")
+            return 0
+        text, title = release_text(version), ""
     else:
         text, title = arg(argv, "--body") or arg(argv, "--text") or sys.stdin.read(), arg(argv, "--title")
     found = problems(kind, text, title)

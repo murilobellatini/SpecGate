@@ -12,13 +12,13 @@ fails until you remove it (`--shrink` does), so the list only gets shorter. Firs
 from __future__ import annotations
 
 import ast
-import os
 import sys
-from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from baseline import compare, gate  # noqa: E402,F401
+
 ROOT = Path.cwd() if (Path.cwd() / ".sdd").exists() else Path(__file__).resolve().parents[2]
-BASELINE = ROOT / ".sdd" / "shapes-baseline.txt"
 DICT_ANY = "dict[str,Any]"
 
 
@@ -66,34 +66,11 @@ def scan(paths: list[Path], root: Path = ROOT) -> list[str]:
     return found
 
 
-def compare(found: list[str], baseline: list[str]) -> tuple[list[str], list[str]]:
-    """Return (new uses, stale baseline entries), counting repeats."""
-    now, old = Counter(found), Counter(baseline)
-    return sorted((now - old).elements()), sorted((old - now).elements())
-
-
 def main(argv: list[str]) -> int:
-    """Check the paths against the baseline; write it on the first local run."""
+    """Check the paths against the baseline (see baseline.py)."""
     paths = [Path(a) for a in argv if not a.startswith("--")] or [ROOT / "src"]
     found = scan([p for p in paths if p.exists()])
-    if not BASELINE.exists():
-        if os.environ.get("CI"):
-            print("shapes: .sdd/shapes-baseline.txt is missing: run scripts/checks/check_shapes.py locally and commit it")
-            return 1
-        BASELINE.write_text("\n".join(sorted(found)) + ("\n" if found else ""))
-        print(f"shapes: baseline written with {len(found)} old use(s): commit .sdd/shapes-baseline.txt")
-        return 0
-    baseline = [x for x in BASELINE.read_text().splitlines() if x.strip()]
-    new, stale = compare(found, baseline)
-    if "--shrink" in argv and stale:
-        BASELINE.write_text("\n".join(sorted(x for x in baseline if x not in stale or found.count(x) >= baseline.count(x))) + "\n")
-        stale = []
-    for use in new:
-        print(f"shapes: new loose shape {use}: use a data class, a tuple or a Literal")
-    for use in stale:
-        print(f"shapes: {use} is fixed: remove it from .sdd/shapes-baseline.txt (--shrink) so the list only gets shorter")
-    print(f"shapes: {'failed' if new or stale else 'ok'} ({len(found)} old use(s) left)")
-    return 1 if new or stale else 0
+    return gate("shapes", found, "--shrink" in argv, "use a data class, a tuple or a Literal")
 
 
 if __name__ == "__main__":

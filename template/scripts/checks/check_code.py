@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The code rules of the constitution in one file: docstrings, nesting and legacy names.
 
-Usage: python scripts/checks/check_code.py docstrings [path ...]   every function, method and class has a docstring
+Usage: python scripts/checks/check_code.py docstrings [--shrink] [path ...]   every function, method and class has a docstring
        python scripts/checks/check_code.py nesting [path ...]      no function nests blocks deeper than 2 levels
        python scripts/checks/check_code.py legacy                  no old board or column name is left in tracked files
 Paths default to src scripts tests run.py. History (changelog, runs, old PRDs) is skipped by `legacy`.
@@ -14,6 +14,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from baseline import gate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DIRS = ("src", "scripts", "tests", "run.py")
@@ -45,13 +48,11 @@ def missing_in_paths(paths: list[Path]) -> list[str]:
 
 def docstrings_main(argv: list[str]) -> int:
     """Print each missing docstring and return 1 when there is any."""
-    paths = [Path(a) for a in argv] or [Path(d) for d in DEFAULT_DIRS if Path(d).exists()]
+    args = [a for a in argv if not a.startswith("--")]
+    paths = [Path(a) for a in args] or [Path(d) for d in DEFAULT_DIRS if Path(d).exists()]
     found = missing_in_paths(paths)
-    for line in found:
-        print(line)
-    if found:
-        print(f"{len(found)} definition(s) without a docstring.")
-    return 1 if found else 0
+    keys = [re.sub(r":\d+: ", "::", line, count=1) for line in found]
+    return gate("docstrings", keys, "--shrink" in argv, "add a docstring that says what it does")
 
 
 # ---- nesting
@@ -95,14 +96,13 @@ def python_files(paths: list[Path]) -> list[Path]:
 
 def nesting_main(argv: list[str]) -> int:
     """Print each offender and a summary line; return 1 when there is any."""
-    paths = [Path(a) for a in argv] or [Path(p) for p in DEFAULT_PATHS if Path(p).exists()]
+    args = [a for a in argv if not a.startswith("--")]
+    paths = [Path(a) for a in args] or [Path(p) for p in DEFAULT_PATHS if Path(p).exists()]
     found: list[str] = []
     for file in python_files(paths):
         found += over_limit(file.read_text(encoding="utf-8"), str(file))
-    for line in found:
-        print(line)
-    print(f"nesting: {'failed' if found else 'ok'}, {len(found)} over the limit")
-    return 1 if found else 0
+    keys = [re.sub(r":\d+: (\w+) depth.*", r"::\1", line) for line in found]
+    return gate("nesting", keys, "--shrink" in argv, "extract a named method")
 
 
 # ---- legacy names
