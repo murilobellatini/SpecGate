@@ -19,6 +19,7 @@ TEMPLATE = ROOT / "template"
 MANIFEST = TEMPLATE / ".sdd" / "kit-files.txt"
 OWNED = {"README.md", "CHANGELOG.md", "VERSION", ".sdd/config.env", ".sdd/kit-files.txt", ".copier-answers.yml"}
 OWNED_DIRS = ("docs/", "specs/")
+CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"}  # tool leftovers, never kit files
 
 
 def copier_list(key: str) -> list[str]:
@@ -56,7 +57,7 @@ def is_kit_file(rel: str, skipped: set[str], conditional: set[str]) -> bool:
 def build() -> str:
     """Return the manifest text for the current template."""
     skipped, conditional = set(copier_list("_skip_if_exists")), conditional_names()
-    files = (rendered(p) for p in TEMPLATE.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    files = (rendered(p) for p in TEMPLATE.rglob("*") if p.is_file() and not CACHES.intersection(p.parts))
     kept = sorted(f for f in files if is_kit_file(f, skipped, conditional))
     return "\n".join(kept) + "\n"
 
