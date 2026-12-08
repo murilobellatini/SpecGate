@@ -1,11 +1,11 @@
 ---
 type: Guide
 title: Honest limits and FAQ
-description: What specgate proves and what it does not.
+description: What SpecGate proves and what it does not.
 ---
 ![faq](assets/banners/faq.svg)
 
-Short answers on what specgate proves and what it does not.
+Short answers on what SpecGate proves and what it does not.
 
 <details>
 <summary><b>Can the agent fake my approval?</b></summary>

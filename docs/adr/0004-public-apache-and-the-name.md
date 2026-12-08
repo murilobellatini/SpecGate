@@ -1,8 +1,8 @@
 ---
 type: ADR
-title: 0004 Public, Apache-2.0, named specgate
+title: 0004 Public, Apache-2.0, named SpecGate
 ---
-# 0004 Public, Apache-2.0, named specgate
+# 0004 Public, Apache-2.0, named SpecGate
 
 **Status:** Accepted | **Date:** 2026-12-03
 

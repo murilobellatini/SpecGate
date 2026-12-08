@@ -3,7 +3,7 @@ type: Guide
 title: Contributing
 description: How to change the template and test it.
 ---
-# Contributing to specgate
+# Contributing to SpecGate
 
 One change per pull request, tested locally with one script. The rules are short.
 

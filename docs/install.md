@@ -10,10 +10,10 @@ One command copies the template, creates the board and installs the hooks. It ch
 ![install](assets/diagrams/install.svg)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/murilobellatini/specgate/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
 ```
 
-The installer needs `git`, `python3` and `gh`. It signs you in with the project scope, installs Copier (pipx, uv or pip), copies the template and sets up your packages. It never uses `sudo`. Add `--dry-run` to see every step, or read [install.sh ↗](https://github.com/murilobellatini/specgate/blob/main/install.sh) first.
+The installer needs `git`, `python3` and `gh`. It signs you in with the project scope, installs Copier (pipx, uv or pip), copies the template and sets up your packages. It never uses `sudo`. Add `--dry-run` to see every step, or read [install.sh ↗](https://github.com/murilobellatini/SpecGate/blob/main/install.sh) first.
 
 Then add the repo secret `BOARD_TOKEN` (repo and project scopes) so CI can read and move the board.
 
@@ -39,7 +39,7 @@ Onboarding copies a template board into your account. It has a **Backlog** table
 gh auth refresh -s project
 pipx install copier
 git switch -c chore/specgate
-copier copy --trust gh:murilobellatini/specgate .
+copier copy --trust gh:murilobellatini/SpecGate .
 python3 scripts/setup/onboard.py
 ```
 
@@ -49,7 +49,7 @@ python3 scripts/setup/onboard.py
 <summary><b>Answer the questions without a prompt</b></summary>
 
 ```bash
-copier copy --trust gh:murilobellatini/specgate . \
+copier copy --trust gh:murilobellatini/SpecGate . \
   -d project_name="My App" -d repo=my-app -d owner=your-login -d owner_name=You \
   -d language=typescript -d test_cmd="npm test" -d gate_mode=chat \
   -d traceability=true -d hooks=pre-push -d hooks=commit-msg

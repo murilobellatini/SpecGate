@@ -23,7 +23,7 @@ row() { printf '  %s%-36s%s %s\n' "$C_G" "$1" "$C_0" "$2"; }
 group() { printf '\n%s%s%s\n' "$C_B" "$1" "$C_0"; }
 
 usage() {
-  printf '%s%s%s  spec-driven development, one command\n' "$C_B" "${SDD_PROJECT_TITLE:-specgate}" "$C_0"
+  printf '%s%s%s  spec-driven development, one command\n' "$C_B" "${SDD_PROJECT_TITLE:-SpecGate}" "$C_0"
   printf 'Usage: scripts/dev.sh <command> [args]\n'
   group "Start"
   row "setup" "install the project packages"

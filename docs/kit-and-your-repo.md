@@ -1,11 +1,11 @@
 ---
 type: Guide
 title: Kit and your repo
-description: What specgate ships to every repo, what stays yours, and what stays in specgate itself.
+description: What SpecGate ships to every repo, what stays yours, and what stays in SpecGate itself.
 ---
 ![split](assets/banners/split.svg)
 
-The kit is shipped and updated for you. Your repo keeps its own identity. specgate itself keeps the things that only make sense here.
+The kit is shipped and updated for you. Your repo keeps its own identity. SpecGate itself keeps the things that only make sense here.
 
 ## 1. Shipped to every repo, kept current by `copier update`
 
@@ -33,15 +33,15 @@ The kit is shipped and updated for you. Your repo keeps its own identity. specga
 | `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md` | edit freely, Copier skips them |
 | Your README, code, tests, ADRs, PRDs and SPECs | yours |
 
-## 3. Stays in specgate, not shipped
+## 3. Stays in SpecGate, not shipped
 
 | Part | Why |
 |---|---|
-| This README, hero, logo and social card | specgate's own identity |
+| This README, hero, logo and social card | SpecGate's own identity |
 | `install.sh` | the way in, not part of a project |
 | `tests/test_template.sh` | tests the template itself |
-| specgate's own ADRs, PRDs and SPECs | `docs/adr/` and `specs/` here decide specgate; your repo writes its own |
-| specgate's own boards, issues and releases | its own delivery |
+| SpecGate's own ADRs, PRDs and SPECs | `docs/adr/` and `specs/` here decide SpecGate; your repo writes its own |
+| SpecGate's own boards, issues and releases | its own delivery |
 
 The diagrams use the default colours for now. Banner colours follow your config.
 

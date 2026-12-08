@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write specgate's logo, social card and diagrams (docs/assets/) as adaptive SVG. No dependencies.
+"""Write SpecGate's logo, social card and diagrams (docs/assets/) as adaptive SVG. No dependencies.
 
 Usage: python scripts/generators/make_visuals.py [--check]
 Light and dark GitHub themes are handled inside each SVG by a media query.
@@ -90,7 +90,7 @@ MARK = (
 def logo() -> str:
     """The icon: the mark on a dark tile (for avatars and favicons)."""
     body = DEFS + '<rect width="256" height="256" rx="56" fill="url(#bg)"/><g transform="translate(34 34) scale(.73)">' + MARK + "</g>"
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="specgate logo">{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="SpecGate logo">{body}</svg>\n'
 
 
 def social() -> str:
@@ -99,7 +99,7 @@ def social() -> str:
         DEFS + '<rect width="1280" height="640" fill="url(#bg)"/><rect width="1280" height="640" fill="url(#bgA)"/>'
         '<rect width="1280" height="640" fill="url(#bgB)"/>'
         '<g transform="translate(110 170) scale(1.2)">' + MARK + "</g>"
-        '<text x="500" y="320" font-size="112" font-weight="700" fill="#ffffff" letter-spacing="-2">specgate</text>'
+        '<text x="500" y="320" font-size="112" font-weight="700" fill="#ffffff" letter-spacing="-2">SpecGate</text>'
         '<text x="504" y="392" font-size="36" fill="#a9c1e0">Your agent does the work. You hold the gate.</text>'
         f'<text x="504" y="456" font-size="24" fill="{MUTE}" letter-spacing="3">BOARD  ·  RULES  ·  GATES  ·  RELEASES</text>'
     )
@@ -121,11 +121,11 @@ def hero(version: str) -> str:
         '<rect width="1280" height="340" rx="22" fill="url(#bgB)"/>'
         f'<g stroke="#ffffff" stroke-opacity=".04">{grid}</g>'
         '<g transform="translate(70 40) scale(.98)">' + MARK + "</g>"
-        '<text x="338" y="160" font-size="92" font-weight="700" fill="#ffffff" letter-spacing="-2">specgate</text>'
+        '<text x="338" y="160" font-size="92" font-weight="700" fill="#ffffff" letter-spacing="-2">SpecGate</text>'
         '<text x="342" y="214" font-size="28" fill="#a9c1e0">Your agent does the work. You hold the gate.</text>' + pills +
         f'<text x="1236" y="312" font-size="14" fill="{MUTE}" text-anchor="end" letter-spacing="3">AI-NATIVE  ·  SPEC-DRIVEN  ·  v{escape(version)}</text>'
     )
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-label="specgate: your agent does the work, you hold the gate" font-family="{FONT}">{body}</svg>\n'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-label="SpecGate: your agent does the work, you hold the gate" font-family="{FONT}">{body}</svg>\n'
 
 
 def lifecycle() -> str:
@@ -201,17 +201,17 @@ def mark(cx: float, cy: float, kind: str) -> str:
 
 
 def compare() -> str:
-    """Matrix of specgate against Spec Kit and OpenSpec, with ticks, half marks and crosses."""
+    """Matrix of SpecGate against Spec Kit and OpenSpec, with ticks, half marks and crosses."""
     cols = ["Spec writing", "Project board", "Gates in hooks + CI", "Approval recorded", "Releases + tags", "Updatable"]
     rows = [("Spec Kit", ["yes", "no", "partly", "no", "no", "no"]), ("OpenSpec", ["yes", "no", "no", "no", "no", "no"]),
-            ("specgate", ["yes"] * 6)]
+            ("SpecGate", ["yes"] * 6)]
     x0, label_w, cell = 40, 190, 170
     body = text(40, 40, "WHAT EACH TOOL COVERS", 14, "m", 700, "start")
     for i, name in enumerate(cols):
         body += text(x0 + label_w + i * cell + cell / 2, 86, name, 14, "m", 700)
     for r, (name, marks) in enumerate(rows):
         y = 110 + r * 84
-        ours = name == "specgate"
+        ours = name == "SpecGate"
         edge = f'stroke="url(#gr)" stroke-width="2.4"' if ours else 'stroke="#7f9bbf" stroke-opacity=".35" stroke-width="1.5"'
         body += f'<rect x="{x0}" y="{y}" width="{label_w + cell * 6 - 20}" height="70" rx="16" class="f" fill-opacity=".92" {edge}/>'
         body += text(x0 + 28, y + 42, name, 19, "t", 700, "start")
@@ -222,7 +222,7 @@ def compare() -> str:
                  "no": f'<circle cx="{lx + 8}" cy="388" r="7" fill="none" stroke="{MUTE}" stroke-width="2"/>'}[kind]
         body += text(lx + 28, 393, label, 14, "m", 400, "start")
     body += text(1240, 393, "Our reading of their public docs", 13, "m", 400, "end")
-    return svg(420, body, "Comparison: specgate covers spec writing, board, gates, approval, releases and updates; Spec Kit and OpenSpec cover spec writing")
+    return svg(420, body, "Comparison: SpecGate covers spec writing, board, gates, approval, releases and updates; Spec Kit and OpenSpec cover spec writing")
 
 
 def main(argv: list[str]) -> int:

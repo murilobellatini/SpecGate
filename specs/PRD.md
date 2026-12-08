@@ -1,11 +1,11 @@
 ---
 type: PRD
-title: specgate product requirements
-description: Why specgate exists, who it is for and what done looks like.
+title: SpecGate product requirements
+description: Why SpecGate exists, who it is for and what done looks like.
 ---
-# specgate product requirements
+# SpecGate product requirements
 
-specgate makes any GitHub repo spec-driven in one command: a board, agent rules, gates and releases, all checked by code.
+SpecGate makes any GitHub repo spec-driven in one command: a board, agent rules, gates and releases, all checked by code.
 
 **Problem:** AI agents build fast and skip the spec, the approval and the paper trail.
 **Users:** an owner who directs AI agents on one or more repos.

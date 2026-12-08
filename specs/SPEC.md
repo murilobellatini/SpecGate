@@ -1,11 +1,11 @@
 ---
 type: Index
-title: specgate spec index
+title: SpecGate spec index
 description: One SPEC per release, listed here.
 ---
 # Spec index
 
-specgate's own specs. They stay here and are not shipped. New work gets a PRD and a SPEC under `specs/releases/` before it is built, in a draft PR.
+SpecGate's own specs. They stay here and are not shipped. New work gets a PRD and a SPEC under `specs/releases/` before it is built, in a draft PR.
 
 | Release | PRD | SPEC |
 |---|---|---|

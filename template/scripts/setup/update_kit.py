@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bring a newer specgate version into this repo on a branch, and open a Critical issue when your edits clash. No AI needed.
+"""Bring a newer SpecGate version into this repo on a branch, and open a Critical issue when your edits clash. No AI needed.
 
 Usage: python scripts/setup/update_kit.py [--vcs-ref TAG]       (also: scripts/dev.sh update)
 1. Needs a clean working tree. Creates branch `chore/specgate-update-<date>`.
@@ -98,7 +98,7 @@ def main(argv: list[str]) -> int:
     files = conflict_files()
     if not files:
         run("git", "add", "-A")
-        run("git", "commit", "-qm", f"chore(kit): update specgate to {after}", "--no-verify")
+        run("git", "commit", "-qm", f"chore(kit): update SpecGate to {after}", "--no-verify")
         print(f"update: clean, committed on {branch}. Review the diff, then push.")
         return 0
     print(f"update: {len(files)} file(s) clash. Left uncommitted on {branch}:\n  " + "\n  ".join(files))

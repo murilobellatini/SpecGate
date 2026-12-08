@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.15.0
+
+Tried live on FitGo, and fixed what broke. Old code is adopted with baselines that only shrink, an earlier git hook keeps running after the SpecGate checks, and any changelog style works. Files a repo already has are never overwritten.
+
+The name is now SpecGate, checked by code. The FAQ explains GitHub rate limits, `board limits` shows what is left, and the comparison with other tools is on the first screen.
+
 ## 0.14.0
 
 Every card gets an Estimate before it is built and an Actual before Acceptance, with a ratio per card (`board effort`). A change to `src/` logic needs a sequence diagram in its SPEC, in one colour code.
@@ -27,7 +33,7 @@ Typed data is now a constitution rule: data classes, `Literal` types and tuple c
 
 Decisions are enforced. `check_adr.py` checks ADRs, and `board new` refuses an issue that ignores a related ADR, PRD or SPEC. Agents run `dev.sh context` before they advise.
 
-The Skipped field now shows in every board view. specgate has its own ADRs, PRD and SPEC, which stay here.
+The Skipped field now shows in every board view. SpecGate has its own ADRs, PRD and SPEC, which stay here.
 
 ## 0.10.0
 
@@ -45,7 +51,7 @@ Every markdown file starts with OKF front matter, and outside links end with the
 
 Every pushed commit must name an issue (`Refs #n`) whose card is in a working column, or the push stops. A `Skipped:` line passes with a flag.
 
-specgate now has a `SECURITY.md` and private vulnerability reports turned on.
+SpecGate now has a `SECURITY.md` and private vulnerability reports turned on.
 
 ## 0.7.0
 

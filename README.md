@@ -1,10 +1,10 @@
 <div align="center">
 
-![specgate](docs/assets/banners/hero.svg?v=0.14.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.15.0)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/specgate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/specgate/releases)
-[![License](https://img.shields.io/github/license/murilobellatini/specgate)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
+[![License](https://img.shields.io/github/license/murilobellatini/SpecGate)](LICENSE)
 [![Copier](https://img.shields.io/badge/template-Copier-blue)](https://copier.readthedocs.io)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Copilot%20%C2%B7%20Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini-informational)](template/AGENTS.md.jinja)
 
@@ -20,13 +20,13 @@ The agent does the work. You say yes.
 
 ## What sets it apart
 
-![What each tool covers: specgate covers spec writing, board, gates, approval, releases and updates](docs/assets/diagrams/compare.svg)
+![What each tool covers: SpecGate covers spec writing, board, gates, approval, releases and updates](docs/assets/diagrams/compare.svg)
 
-Other tools help you write the spec. specgate keeps the agent inside it, and proves it with code. [The details](docs/compare.md)
+Other tools help you write the spec. SpecGate keeps the agent inside it, and proves it with code. [The details](docs/compare.md)
 
-## Why specgate
+## Why SpecGate
 
-AI coding agents are fast and sure of themselves. Without a process they build the wrong thing quickly, skip the spec, and close their own tickets. specgate puts a small, strict process around them, and checks it with code, not with promises.
+AI coding agents are fast and sure of themselves. Without a process they build the wrong thing quickly, skip the spec, and close their own tickets. SpecGate puts a small, strict process around them, and checks it with code, not with promises.
 
 - **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed in a draft PR first.
 - **Three gates, decided by you.** Idea, spec, done. A build without a recorded yes fails in the git hook and in CI.
@@ -47,7 +47,7 @@ Ask, specify, approve, build, accept. You say yes at three gates and code checks
 Inside the repo you want to make spec-driven:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/murilobellatini/specgate/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
 ```
 
 It installs what is missing, copies the template, creates the board and installs the hooks. It never uses `sudo`. Then tell your AI tool:
@@ -65,7 +65,7 @@ It installs what is missing, copies the template, creates the board and installs
 | [Traceability](docs/traceability.md) | Criterion, test and release in one matrix |
 | [One command](docs/cli.md) | The grouped CLI |
 | [What is inside](docs/inside.md) | Files you get |
-| [Kit and your repo](docs/kit-and-your-repo.md) | What specgate ships, what you own, what you can restyle |
+| [Kit and your repo](docs/kit-and-your-repo.md) | What SpecGate ships, what you own, what you can restyle |
 | [Other tools](docs/compare.md) | How it differs from Spec Kit and OpenSpec |
 | [FAQ](docs/faq.md) | Honest limits |
 

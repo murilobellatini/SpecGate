@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# specgate installer: checks the tools, installs what it can, copies the template into the current repo, onboards it.
-# Usage: curl -fsSL https://raw.githubusercontent.com/murilobellatini/specgate/main/install.sh | bash
+# SpecGate installer: checks the tools, installs what it can, copies the template into the current repo, onboards it.
+# Usage: curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
 #        bash install.sh [--no-onboard] [--dry-run] [copier answers, e.g. -d language=python]
 # Run it inside the git repo you want to make spec-driven. It never uses sudo.
 set -euo pipefail
-SRC="${SPECGATE_SRC:-gh:murilobellatini/specgate}"
+SRC="${SPECGATE_SRC:-gh:murilobellatini/SpecGate}"
 if [ -t 1 ]; then B=$'\e[34m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'; else B="" G="" Y="" R="" N=""; fi
 say() { printf '%s==%s %s\n' "$B" "$N" "$*"; }
 ok() { printf '  %sok%s     %s\n' "$G" "$N" "$*"; }
@@ -15,7 +15,7 @@ dry=0 onboard=1 pass=()
 for a in "$@"; do case "$a" in --dry-run) dry=1 ;; --no-onboard) onboard=0 ;; *) pass+=("$a") ;; esac; done
 run() { if [ "$dry" = 1 ]; then echo "  + $*"; else "$@"; fi; }
 
-say "specgate: checking your tools"
+say "SpecGate: checking your tools"
 command -v git >/dev/null || die "git is missing: install it from https://git-scm.com"
 ok "git $(git --version | cut -d' ' -f3)"
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "run this inside a git repo (git init first)"
@@ -50,5 +50,5 @@ fi
 
 say "Done"
 echo "  1. add the repo secret BOARD_TOKEN (repo + project scopes) so CI can move cards"
-echo "  2. commit on a branch:  git switch -c chore/specgate && git add -A && git commit -m 'chore: add specgate'"
+echo "  2. commit on a branch:  git switch -c chore/specgate && git add -A && git commit -m 'chore: add SpecGate'"
 echo "  3. tell your AI tool:   read AGENTS.md and open my first issue"

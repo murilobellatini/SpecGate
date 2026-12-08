@@ -1,5 +1,5 @@
-# specgate: spec-driven development for any GitHub repo (board, agent rules, gates, banner, releases).
-# Use:     copier copy gh:murilobellatini/specgate .       (in your repo)
+# SpecGate: spec-driven development for any GitHub repo (board, agent rules, gates, banner, releases).
+# Use:     copier copy gh:murilobellatini/SpecGate .       (in your repo)
 # Update:  copier update                              (brings new template versions, keeps your edits)
 _subdirectory: template
 _templates_suffix: .jinja
