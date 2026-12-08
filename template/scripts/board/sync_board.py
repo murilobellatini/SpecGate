@@ -26,6 +26,7 @@ from pathlib import Path as _Path
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
 from ghfriendly import explain  # noqa: E402
+from boardcache import field_list, forget, item_list, project_id  # noqa: E402
 from sddconfig import GATE_MODE, OWNER, PROJECT, PROJECT_TITLE, REPO  # noqa: E402
 
 # ---- board and column names: the one source (the constitution says what they mean)
@@ -208,6 +209,7 @@ def move_item(item_id: str, project_id: str, field_id: str, option_id: str) -> N
     subprocess.run(
         [*cmd, "--field-id", field_id, "--single-select-option-id", option_id], check=True, capture_output=True
     )
+    forget()
 
 
 def rest_issues() -> dict[int, dict]:
@@ -224,7 +226,7 @@ def rest_issues() -> dict[int, dict]:
 
 def board_cards() -> list[dict]:
     """Return one dict per board card that is an issue: number, status, state, comments, body."""
-    items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+    items = item_list()
     issues = rest_issues()
     cards = [
         {
@@ -247,17 +249,17 @@ def board_cards() -> list[dict]:
 def main(argv: list[str]) -> int:
     """Read the board, apply the moves, print one line per change."""
     dry = "--dry-run" in argv
-    items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+    items = item_list()
     issues = rest_issues()
     prs = gh_json("pr", "list", "--state", "all", "--limit", "200", "--json", "state,body,mergedAt,url,isDraft")
     closing: dict[int, list[dict]] = {}
     for pr in prs:  # type: ignore[union-attr]
         for number in re.findall(r"(?i)\bcloses #(\d+)", pr["body"] or ""):
             closing.setdefault(int(number), []).append(pr)
-    fields = gh_json("project", "field-list", str(PROJECT), "--owner", OWNER, "--format", "json")
+    fields = field_list()
     status_field = next(f for f in fields["fields"] if f["name"] == "Status")  # type: ignore[index]
     options = {o["name"]: o["id"] for o in status_field["options"]}
-    project_id = gh_json("project", "view", str(PROJECT), "--owner", OWNER, "--format", "json")["id"]  # type: ignore[index]
+    project_id = project_id()
     for item in items["items"]:  # type: ignore[index]
         number = item["content"].get("number")
         if number not in issues:

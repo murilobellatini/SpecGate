@@ -79,14 +79,12 @@ def violations(issues: list[int], statuses: dict[int, str], draft: bool = False)
 
 def board_statuses() -> dict[int, str]:
     """Read issue number -> card status for the whole board through gh."""
-    done = subprocess.run(
-        ["gh", "project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200"],
-        capture_output=True,
-        text=True,
-    )
-    if done.returncode != 0:
-        raise GhError(f"gh failed (exit {done.returncode}): {done.stderr.strip()}")
-    items = json.loads(done.stdout)["items"]
+    from boardcache import item_list  # noqa: PLC0415
+
+    try:
+        items = item_list()["items"]
+    except RuntimeError as error:
+        raise GhError(f"gh failed: {error}") from error
     return {i["content"]["number"]: i.get("status", "") for i in items if i.get("content", {}).get("number")}
 
 

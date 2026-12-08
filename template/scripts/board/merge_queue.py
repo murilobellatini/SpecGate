@@ -23,6 +23,7 @@ from pathlib import Path as _Path
 from sync_board import DONE, IN_DEVELOPMENT  # noqa: E402
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
+from boardcache import forget, item_list, project_id  # noqa: E402
 from sddconfig import GATE_MODE, OWNER, PROJECT  # noqa: E402
 
 FIELD = "Queue"
@@ -209,7 +210,7 @@ class RealGh:
 
     def cards_by_issue(self) -> dict:
         """Return {issue: (status, queue number or None)}; also remembers the item ids."""
-        raw = self.gh("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+        raw = json.dumps(item_list())
         self.items = {}
         out = {}
         for item in json.loads(raw)["items"]:
@@ -222,7 +223,8 @@ class RealGh:
 
     def set_queue(self, issue: int, number: int | None) -> None:
         """Write the Queue number on a card."""
-        project = json.loads(self.gh("project", "view", str(PROJECT), "--owner", OWNER, "--format", "json"))["id"]
+        project = project_id()
+        forget()
         args = [
             "project",
             "item-edit",

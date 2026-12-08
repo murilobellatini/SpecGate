@@ -237,11 +237,10 @@ def test_rate_limit_errors_get_a_plain_hint() -> None:
 
 
 def test_pr_enforcement_files_ship_together() -> None:
-    """The ruleset needs a PR and `ci`, and a workflow opens the draft PR."""
+    """The ruleset needs a PR and `ci`, and the pre-push hook opens the draft PR."""
     root = Path(__file__).resolve().parents[2]
-    flow = (root / ".github" / "workflows" / "open-pr.yml").read_text()
     rules = (root / ".github" / "main-ruleset.json").read_text()
-    assert "gh pr create --draft" in flow and "branches-ignore: [main]" in flow
+    assert "open_pr.py" in (root / "scripts" / "hooks" / "pre-push").read_text()
     assert '"pull_request"' in rules and '"context": "ci"' in rules
 
 
@@ -290,3 +289,26 @@ def test_required_fields_grow_with_the_column() -> None:
     assert fl.missing("In Development", 5, card) == ["PRD", "Spec model", "Build model"]
     full = {**card, "prd": "x", "spec model": "a", "build model": "b"}
     assert fl.missing("Acceptance", 5, full) == []
+
+
+def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -> None:
+    """A second read inside the minute makes no gh call; limit texts are told apart from other errors."""
+    import boardcache as bc  # noqa: PLC0415
+
+    calls: list[tuple[str, ...]] = []
+
+    def fake(*args: str) -> str:
+        calls.append(args)
+        return '{"items": []}'
+
+    bc.forget()
+    monkeypatch.setattr(bc, "run_gh", fake)  # type: ignore[attr-defined]
+    bc.item_list()
+    bc.item_list()
+    assert len(calls) == 1
+    bc.forget()
+    bc.item_list()
+    assert len(calls) == 2
+    assert bc.limited("GraphQL: API rate limit exceeded") and bc.limited("unknown owner type")
+    assert not bc.limited("not found")
+    bc.forget()

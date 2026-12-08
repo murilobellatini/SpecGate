@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.19.0
+
+Fewer GitHub calls: one cached board read shared by every script, and a wait on the rate limit. The open-pr Action is gone, the pre-push hook opens the draft PR. A new visual-docs skill carries the README look to any repo.
+
 ## 0.18.0
 
 Every release needs a PR. CI fails a main commit that did not come by a PR, and the pre-push hook opens the draft PR itself, so no Actions setting is needed. A card moves on only with its board fields filled.

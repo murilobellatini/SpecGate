@@ -187,16 +187,6 @@ def ruleset(disable: bool) -> None:
     print("ruleset " + ("disabled" if disable else "applied"))
 
 
-def allow_actions_prs() -> None:
-    """Let the open-pr workflow create pull requests (repo setting, REST)."""
-    done = subprocess.run(
-        ["gh", "api", f"repos/{REPO}/actions/permissions/workflow", "-X", "PUT",
-         "-F", "can_approve_pull_request_reviews=true", "-f", "default_workflow_permissions=read"],
-        capture_output=True, text=True,
-    )
-    print("Actions may open PRs" if done.returncode == 0 else f"warning: could not allow Actions to open PRs ({done.stderr.strip()}). Turn on Settings, Actions, General, Allow GitHub Actions to create pull requests; until then the pre-push hook opens the draft PR")
-
-
 def main(argv: list[str]) -> int:
     """Run the onboarding steps."""
     if not OWNER or not REPO_NAME:
@@ -208,7 +198,6 @@ def main(argv: list[str]) -> int:
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
-    allow_actions_prs()
     language_issue()
     try:
         from show_field import show  # noqa: PLC0415
