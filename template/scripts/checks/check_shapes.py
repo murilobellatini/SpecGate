@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Readable, typed data in Python: data classes instead of loose dicts and tuples, tuples for fixed lists.
 
-Usage: python scripts/checks/check_shapes.py [--shrink] [path ...]       default path: src
+Usage: python scripts/checks/check_shapes.py [--shrink] [path ...]       default paths: SDD_CODE_DIRS without tests
 Rules (constitution, Typed data): (1) no `dict[str, Any]` in an annotation: use a data class (or TypedDict);
 (2) no `tuple[A, B]` return type: return a data class; (3) a module constant written in CAPITALS is a `tuple` or `frozenset`,
 not a `list`. Fixed words (status, severity, action) are `Literal` types or enums; review enforces that part.
@@ -17,6 +17,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from baseline import compare, gate  # noqa: E402,F401
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from sddconfig import CODE_DIRS  # noqa: E402
 
 ROOT = Path.cwd() if (Path.cwd() / ".sdd").exists() else Path(__file__).resolve().parents[2]
 DICT_ANY = "dict[str,Any]"
@@ -68,7 +71,7 @@ def scan(paths: list[Path], root: Path = ROOT) -> list[str]:
 
 def main(argv: list[str]) -> int:
     """Check the paths against the baseline (see baseline.py)."""
-    paths = [Path(a) for a in argv if not a.startswith("--")] or [ROOT / "src"]
+    paths = [Path(a) for a in argv if not a.startswith("--")] or [ROOT / d for d in CODE_DIRS if d != "tests"]
     found = scan([p for p in paths if p.exists()])
     return gate("shapes", found, "--shrink" in argv, "use a data class, a tuple or a Literal")
 

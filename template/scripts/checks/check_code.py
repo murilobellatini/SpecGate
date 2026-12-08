@@ -4,7 +4,7 @@
 Usage: python scripts/checks/check_code.py docstrings [--shrink] [path ...]   every function, method and class has a docstring
        python scripts/checks/check_code.py nesting [path ...]      no function nests blocks deeper than 2 levels
        python scripts/checks/check_code.py legacy                  no old board or column name is left in tracked files
-Paths default to src scripts tests run.py. History (changelog, runs, old PRDs) is skipped by `legacy`.
+Paths default to SDD_CODE_DIRS in .sdd/config.env (src and tests). History (changelog, runs, old PRDs) is skipped by `legacy`.
 """
 
 from __future__ import annotations
@@ -19,7 +19,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from baseline import gate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DIRS = ("src", "scripts", "tests", "run.py")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from sddconfig import CODE_DIRS  # noqa: E402
+
+DEFAULT_DIRS = CODE_DIRS
 DEFAULT_PATHS = DEFAULT_DIRS
 
 # ---- docstrings

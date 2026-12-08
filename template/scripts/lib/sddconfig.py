@@ -28,6 +28,7 @@ PROJECT = int(_CFG.get("SDD_PROJECT_NUMBER", "1"))
 PROJECT_TITLE = _CFG.get("SDD_PROJECT_TITLE", "Delivery Tracker")
 # chat: the agent moves cards after the owner says yes in chat. manual: only the owner moves them. off: no approval check.
 EFFORT_FROM = int(_CFG.get("SDD_EFFORT_FROM", "0"))
+CODE_DIRS = tuple(_CFG.get("SDD_CODE_DIRS", "src tests").split())
 LANGUAGE = _CFG.get("SDD_LANGUAGE", "python")
 GATE_MODE = _CFG.get("SDD_GATE_MODE", "chat")
 # manual mode: GitHub logins of agents or bots that must never be the one who moved a card (comma separated, optional).
