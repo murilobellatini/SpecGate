@@ -1,3 +1,8 @@
+---
+type: Guide
+title: How it works
+description: The flow from ask to done, with a sequence diagram.
+---
 ![how](assets/banners/how.svg)
 
 Every ask becomes a card that moves through six columns. You say yes at three gates, and code checks each one.

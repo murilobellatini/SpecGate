@@ -1,9 +1,9 @@
 <div align="center">
 
-![specgate](docs/assets/banners/hero.svg)
+![specgate](docs/assets/banners/hero.svg?v=0.9.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/specgate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver&logo=github)](https://github.com/murilobellatini/specgate/releases)
+[![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/specgate/releases)
 [![License](https://img.shields.io/github/license/murilobellatini/specgate)](LICENSE)
 [![Copier](https://img.shields.io/badge/template-Copier-blue)](https://copier.readthedocs.io)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Copilot%20%C2%B7%20Cursor%20%C2%B7%20Codex%20%C2%B7%20Gemini-informational)](template/AGENTS.md.jinja)

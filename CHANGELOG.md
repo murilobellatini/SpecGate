@@ -1,4 +1,15 @@
+---
+type: Changelog
+title: Changelog
+description: One entry per release; the newest entry is the release notes.
+---
 # Changelog
+
+## 0.9.0
+
+Every version mention in the README, banners and docs must equal `VERSION`, or the push and CI fail. `version --fix` rewrites them.
+
+Every markdown file starts with OKF front matter, outside links end with the arrow, and agents read headers first (`dev.sh headers`).
 
 ## 0.8.0
 

@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Gate modes
+description: Who moves the cards: chat, manual or off.
+---
 ![modes](assets/banners/modes.svg)
 
 You choose who moves the cards at the three gates. Set `gate_mode` at onboarding and change it any time in `.sdd/config.env`.

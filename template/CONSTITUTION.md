@@ -14,6 +14,9 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never a paid API.
 - **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risk.
+- **Read headers first:** every markdown file starts with [OKF ↗](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md) front matter (`type`, `title`, `description`). When you scan the repo, run `scripts/dev.sh headers` or read only the first lines of a file, and open the whole file only when the header says it matters.
+- **One version:** every visible version mention (README, banners, docs) equals `VERSION`. Bump it, then run `scripts/dev.sh version --fix`.
+- **Outside links carry ↗:** a link that leaves the project ends its text with the arrow.
 - **No hidden work:** every change has an issue in In Development, batched only when the issues are similar. A skipped step is flagged, never silent.
 - **Security reports stay private:** never in an issue, PR or comment. Private advisory only.
 - **No secrets:** never in code, git or output. `.env` is git-ignored.
@@ -46,6 +49,8 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Rule | Check |
 |---|---|
 | Methods under 70 lines, docstrings, nesting | `scripts/checks/check_code.py`, CI and pre-push (Python) |
+| Version mentions match `VERSION` | `check_versions.py` |
+| Every markdown file has OKF front matter; outside links end with ↗ | `check_okf.py`, `check_external.py` |
 | Work always has an issue in In Development; skipped steps flagged | `gates.py go` (no issue never passes; `Skipped:` line passes loudly), label `skipped-step` |
 | Security reports and secrets never in issues or comments | `check_writing.py` security rule, `SECURITY.md`, issue config link |
 | No secrets in code or git | gitleaks in pre-commit and CI, `.gitignore` for `.env` |

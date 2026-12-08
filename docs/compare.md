@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Other tools
+description: How specgate differs from Spec Kit and OpenSpec.
+---
 ![compare](assets/banners/compare.svg)
 
 As far as we know, the other tools focus on writing the spec. specgate focuses on the process around it, and works next to them.

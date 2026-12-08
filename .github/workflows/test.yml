@@ -32,6 +32,9 @@ jobs:
         run: |
           python3 template/scripts/checks/check_writing.py release
           python3 template/scripts/checks/check_docs.py
+          python3 template/scripts/checks/check_versions.py
+          python3 template/scripts/checks/check_okf.py
+          python3 template/scripts/checks/check_external.py
       - name: "Banners and visuals are current"
         run: |
           python3 scripts/generators/make_banners.py --check

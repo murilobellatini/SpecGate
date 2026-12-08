@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Traceability
+description: Criterion, test and release in one matrix.
+---
 ![traceability](assets/banners/traceability.svg)
 
 `scripts/dev.sh trace` writes `docs/traceability.md`. It lists every acceptance criterion with its test and its release.

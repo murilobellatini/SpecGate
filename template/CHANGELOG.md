@@ -1,3 +1,8 @@
+---
+type: Changelog
+title: Changelog
+description: One entry per release; the newest entry is the release notes.
+---
 # Changelog
 
 ## 0.1.0

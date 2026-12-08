@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Honest limits and FAQ
+description: What specgate proves and what it does not.
+---
 ![faq](assets/banners/faq.svg)
 
 Short answers on what specgate proves and what it does not.

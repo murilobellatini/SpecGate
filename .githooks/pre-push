@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # specgate's own pre-push: the same no-hidden-work, docs and release-notes checks the template ships.
 set -e
+python3 template/scripts/checks/check_versions.py
+python3 template/scripts/checks/check_okf.py
+python3 template/scripts/checks/check_external.py
 python3 template/scripts/checks/check_docs.py
 python3 template/scripts/checks/check_writing.py release
 python3 template/scripts/checks/gates.py track

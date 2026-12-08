@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Enforced by code
+description: Every rule and the check behind it.
+---
 ![enforced](assets/banners/enforced.svg)
 
 A rule that nothing enforces is only a wish. Each rule below has a check that fails the push or the build.
@@ -14,6 +19,9 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues, comments |
 | Every commit names an issue whose card is in a working column; skipped steps are flagged | `gates.py track`, `gates.py go`, label `skipped-step` | pre-push, CI |
 | Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
+| Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
+| Every markdown file starts with [OKF ↗](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md) front matter | `check_okf.py` | pre-push, CI |
+| Every link that leaves the project ends with ↗ | `check_external.py` | pre-push, CI |
 | Docs stay small and in your style: line caps and a lead paragraph | `check_docs.py` | pre-push, CI |
 | No duplicate issues: search open and closed, then reopen, extend or explain | `new_issue.py` (`board new`) | every new issue |
 

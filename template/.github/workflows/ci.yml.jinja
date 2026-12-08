@@ -88,7 +88,11 @@ jobs:
             echo "::warning::A step was skipped on purpose. See the Skipped line in the PR text."
           fi
       - name: "Docs are small and follow the writing style"
-        run: python3 scripts/checks/check_docs.py
+        run: |
+          python3 scripts/checks/check_docs.py
+          python3 scripts/checks/check_versions.py
+          python3 scripts/checks/check_okf.py
+          python3 scripts/checks/check_external.py
       - name: "Title reads at a glance"
         if: github.event_name == 'pull_request'
         env:

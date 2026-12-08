@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Install
+description: Install, onboarding choices and updates.
+---
 ![install](assets/banners/install.svg)
 
 One command copies the template, creates the board and installs the hooks. It checks your tools first and installs what is missing.

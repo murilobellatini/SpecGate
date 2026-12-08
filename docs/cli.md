@@ -1,3 +1,8 @@
+---
+type: Guide
+title: One command
+description: The grouped dev.sh command line.
+---
 ![cli](assets/banners/cli.svg)
 
 `scripts/dev.sh` is the one entry point. Output is grouped, timestamped and coloured on a terminal, with a one-line summary per run.

@@ -34,6 +34,8 @@ usage() {
   row "test [args]" "run the SDD script tests and your project tests"
   group "Specs and docs"
   row "trace [--check]" "write docs/traceability.md; --check fails on a criterion with no test"
+  row "version [--fix]" "check every version mention matches VERSION; --fix rewrites them"
+  row "headers" "list every markdown file with its type and title (read this before opening files)"
   row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners, or fail when one is stale"
   group "Board"
@@ -78,6 +80,9 @@ check() {
     sr "legacy names" "$PY" scripts/checks/check_code.py legacy
     sr banners "$PY" scripts/generators/make_banners.py --check
     sr docs "$PY" scripts/checks/check_docs.py
+    sr versions "$PY" scripts/checks/check_versions.py
+    sr "okf headers" "$PY" scripts/checks/check_okf.py
+    sr "outside links" "$PY" scripts/checks/check_external.py
   fi
   if [ "$what" = all ] || [ "$what" = types ]; then shell_cmd types "${SDD_TYPES_CMD:-}"; fi
   if [ "$what" = trace ] || { [ "$what" = all ] && [ "${SDD_TRACEABILITY:-}" = true ]; }; then
@@ -125,6 +130,8 @@ case "$cmd" in
   banners) go "$PY" scripts/generators/make_banners.py "$@" ;;
   board) board "$@" ;;
   gate) gate "$@" ;;
+  version) go "$PY" scripts/checks/check_versions.py "$@" ;;
+  headers) go "$PY" scripts/checks/check_okf.py --list ;;
   docs) go "$PY" scripts/checks/check_docs.py "$@" ;;
   write) go "$PY" scripts/checks/check_writing.py "$@" ;;
   python) exec "$PY" "$@" ;;

@@ -1,3 +1,8 @@
+---
+type: Index
+title: Spec index
+description: One SPEC per release.
+---
 # Specs index
 
 | Version | Issue | PRD | SPEC | Criteria |

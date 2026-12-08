@@ -81,3 +81,27 @@ def test_docs_check_caps_size_and_lead(tmp_path: Path) -> None:
     assert any("lines" in p for p in cd.problems("a.md", "Short lead.\n" + "x\n" * 150))
     assert any("lead" in p for p in cd.problems("a.md", "Word " * 70 + "."))
     assert any("sub-bullets" in p for p in cd.problems("a.md", "Lead here.\n\n- a\n  - b\n"))
+
+
+def test_okf_and_outside_links() -> None:
+    """Front matter needs a type and a title; an outside link needs the arrow, an image or own-repo link does not."""
+    import check_external as ce  # noqa: PLC0415
+    import check_okf as co  # noqa: PLC0415
+
+    assert co.problem(co.front_matter("---\ntype: Guide\ntitle: A\n---\nbody")) == ""
+    assert co.problem(co.front_matter("no header")).startswith("no front matter")
+    assert co.problem(co.front_matter("---\ntitle: A\n---\n")) == "front matter has no `type`"
+    assert ce.problems("See [Copier](https://copier.readthedocs.io).")
+    assert not ce.problems("See [Copier ↗](https://copier.readthedocs.io).")
+    assert not ce.problems("[![CI](https://img.shields.io/x)](https://github.com/o/r/actions)")
+    assert not ce.problems("[issues](https://github.com/o/r/issues)", "o/r")
+
+
+def test_stale_version_is_found_and_fixed() -> None:
+    """A mention of an old version is reported and rewritten; history lines and plain numbers are left alone."""
+    import check_versions as cv  # noqa: PLC0415
+
+    assert cv.scan("badge v0.7.0 and Python 3.12 and ?v=0.8.0", "0.8.0") == [(1, "v0.7.0")]
+    assert cv.fix("tag v0.7.0 img.svg?v=0.7.0", "0.8.0") == "tag v0.8.0 img.svg?v=0.8.0"
+    assert not cv.scan("old v0.1.0 version-ok", "0.8.0")
+    assert cv.scan("![h](hero.svg?v=0.7.0)", "0.8.0") == [(1, "?v=0.7.0")]

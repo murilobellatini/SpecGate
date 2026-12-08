@@ -39,6 +39,9 @@ else
   scripts/dev.sh test || stop "tests failed, push blocked"
   ok "tests"
 fi
+scripts/dev.sh python scripts/checks/check_versions.py || stop "a version mention is stale (run scripts/dev.sh version --fix), push blocked"
+scripts/dev.sh python scripts/checks/check_okf.py || stop "a markdown file has no OKF front matter, push blocked"
+scripts/dev.sh python scripts/checks/check_external.py || stop "a link that leaves the project has no arrow, push blocked"
 scripts/dev.sh python scripts/checks/check_docs.py || stop "docs are too long or break the writing style, push blocked"
 scripts/dev.sh python scripts/checks/check_writing.py release || stop "the CHANGELOG entry breaks the writing style, push blocked"
 ok "release notes style"

@@ -25,6 +25,11 @@ def strip_code(text: str) -> str:
     return re.sub(r"```.*?```", "", text, flags=re.S)
 
 
+def strip_front_matter(text: str) -> str:
+    """Remove the leading OKF front matter block."""
+    return re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+
+
 def strip_hero(text: str) -> str:
     """Remove a leading centred hero block (<div align=...> ... </div>): badges and a tagline are not prose."""
     return re.sub(r"\A\s*<div[^>]*>.*?</div>", "", text, count=1, flags=re.S)
@@ -32,7 +37,7 @@ def strip_hero(text: str) -> str:
 
 def lead_of(text: str) -> str:
     """Return the first prose paragraph: skip headings, images, html, rules, blank lines and details blocks."""
-    body = re.sub(r"<details>.*?</details>", "", strip_hero(strip_code(text)), flags=re.S)
+    body = re.sub(r"<details>.*?</details>", "", strip_hero(strip_front_matter(strip_code(text))), flags=re.S)
     for para in re.split(r"\n\s*\n", body):
         lines = [x for x in para.strip().split("\n") if x.strip()]
         lines = [x for x in lines if not re.match(r"\s*(#|!\[|\[!\[|<|---|<!--)", x)]

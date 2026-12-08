@@ -11,6 +11,7 @@ This repo is spec-driven: [[ owner_name ]] decides what ships, the AI drafts spe
 
 Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
 
+00. **Scan cheaply.** Run `scripts/dev.sh headers` (type and title of every markdown file) or read only the first 10 lines of a file. Open the whole file only when its header says it matters.
 0. **No hidden work.** Never change anything without an issue whose card is in In Development. Batch issues only when similar, else one each. Skipping a step (spec, approval)? Tell the owner now and put `Skipped: <steps, why>` in the PR; CI labels it `skipped-step`.
 1. New ask: skill `issue`. Build only cards the owner approved into In Development: skill `board`.
 2. Read `CONSTITUTION.md` and the SPEC of your issue (`specs/releases/`; `specs/SPEC.md` is the index).
