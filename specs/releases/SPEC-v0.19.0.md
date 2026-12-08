@@ -10,7 +10,28 @@ prd: PRD-v0.19.0.md
 
 **Issue:** #24. **PRD:** [PRD-v0.19.0](PRD-v0.19.0.md).
 
-No diagram: the change is in checks and scripts that the criteria below name.
+## Flow
+
+Green is new, yellow is changed.
+
+```mermaid
+sequenceDiagram
+    participant Script
+    participant Cache as boardcache
+    participant GitHub
+    rect rgb(210, 245, 220)
+    Script->>Cache: item_list()
+    alt fresh (under 60 s)
+    Cache-->>Script: saved board
+    else old
+    Cache->>GitHub: one read
+    GitHub-->>Cache: board
+    Cache-->>Script: board
+    end
+    Script->>Cache: forget() after a write
+    Cache->>GitHub: rate limit? wait for the reset
+    end
+```
 
 - **AC1** One cached board read is shared by every script and a rate limit is waited out (*Test: `test_board_read_is_cached_and_the_limit_is_recognised`*)
 - **AC2** Finished branches are deleted, local and remote (*Test: manual*)
