@@ -26,3 +26,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0016 | [Editing sub-agents need a worktree](0016-editing-sub-agents-need-a-worktree.md) | Accepted |
 | 0017 | [Overlapping work goes to the running agent](0017-overlapping-work-goes-to-the-running-agent.md) | Accepted |
 | 0018 | [Plan agents by files before starting](0018-plan-agents-by-files-before-starting.md) | Accepted |
+| 0019 | [Cards list their files](0019-cards-list-their-files.md) | Accepted |

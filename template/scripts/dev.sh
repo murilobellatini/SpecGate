@@ -30,7 +30,7 @@ usage() {
   row "onboard [--ruleset]" "create the board, columns, fields, labels, hooks"
   row "update [--vcs-ref TAG]" "bring a new kit version in on a branch; a clash opens a Critical issue"
   row "hooks" "install the git hooks you chose"
-  row "agents \"task: files\" ..." "plan sub-agents: tasks that share files become one agent"
+  row "agents [\"task: files\" ...]" "plan sub-agents from the In Development cards: cards that share files become one agent"
   row "postmerge [--no-issue]" "check the post-merge steps work; a failure opens one Critical issue"
   group "Quality"
   row "check [lint|types|trace]" "lint, types, code rules, banners, traceability"

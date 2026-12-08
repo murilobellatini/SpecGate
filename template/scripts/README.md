@@ -7,7 +7,7 @@ description: "Tooling: checks, generators, hooks, board."
 
 Run through `scripts/dev.sh` where available.
 
-- `agent/`: the guards: an editing sub-agent gets its own worktree, and a plan groups tasks by files, overlapping work goes to the agent already there
+- `agent/`: the guards: an editing sub-agent gets its own worktree, and `plan_agents.py` groups cards by files, the hook sends overlapping work to the agent already there
 - `board/`: merge queue, board sync, model fields and branch cleanup
 - `checks/`: code rules, delivery gates, owner approvals, links and specs
 - `ci/`: releases, tags and version checks

@@ -100,6 +100,7 @@ def main(argv: list[str]) -> int:
         print("update: copier failed without conflicts; the branch is left for you to inspect")
         return 1
     after = kit_version()
+    run(sys.executable, "scripts/setup/onboard.py", "--fields")  # a newer kit may need new board fields
     run(sys.executable, "scripts/setup/onboard.py", "--adopt")  # an older repo: set aside what the newer checks would reject
     files = conflict_files()
     print(run(sys.executable, "scripts/setup/check_post_merge.py").stdout.strip())  # proactive: the post-merge steps still work

@@ -2,6 +2,7 @@
 """Onboard this repo to the SDD workflow on GitHub: board, columns, fields, labels, hooks. Safe to run again.
 
 Usage: python scripts/setup/onboard.py            create what is missing
+       python scripts/setup/onboard.py --fields   only add the board fields that are missing (runs after a kit update)
        python scripts/setup/onboard.py --adopt    only set old docs, releases and commits aside (runs after a kit update)
        python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
        python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
@@ -22,7 +23,7 @@ from ghfriendly import explain  # noqa: E402
 from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # noqa: E402
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
-TEXT_FIELDS = ["Waiting on", "PRD", "Package"]
+TEXT_FIELDS = ["Waiting on", "PRD", "Package", "Files"]
 NUMBER_FIELDS = ["Estimate (k tokens)", "Actual (k tokens)", "Ratio"]
 SELECT_FIELDS = {
     "Priority": ["1 Critical", "2 High", "3 Medium", "4 Low"],
@@ -217,6 +218,9 @@ def main(argv: list[str]) -> int:
         sys.exit("fill SDD_OWNER and SDD_REPO in .sdd/config.env first")
     if "--disable-ruleset" in argv:
         ruleset(True)
+        return 0
+    if "--fields" in argv:  # after a kit update: add the board fields a newer kit needs
+        ensure_fields(ensure_project())
         return 0
     if "--adopt" in argv:  # after a kit update: only set aside what an older repo cannot satisfy
         adopt_old_work()
