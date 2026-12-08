@@ -45,6 +45,7 @@ usage() {
   row "board effort estimate|actual N T | report" "estimate before, actual after, and the ratio per card"
   row "board field N \"Field\" \"value\"" "fill one board field; a card moves on only with its fields filled"
   row "board clean [--dry-run]" "delete finished branches, local and on GitHub"
+  row "board report \"Title\" --body T" "tell SpecGate about a kit problem or idea (skill kit-feedback)"
   row "board pr" "open the draft pull request of this branch if it has none"
   row "board limits" "GitHub API calls left and when they reset (see the FAQ on rate limits)"
   row "board skipped" "how many cards skipped a step (the Skipped field), and which"
@@ -115,6 +116,7 @@ board() {
   case "$sub" in
     sync) go "$PY" scripts/board/sync_board.py "$@" ;;
     field) go "$PY" scripts/board/fields.py set "$@" ;;
+    report) go "$PY" scripts/board/report_kit.py "$@" ;;
     clean) go "$PY" scripts/board/clean_branches.py "$@" ;;
     pr) go "$PY" scripts/board/open_pr.py ;;
     queue) go "$PY" scripts/board/merge_queue.py "$@" ;;

@@ -325,7 +325,7 @@ def refs_section(prev: str | None, tag: str) -> str:
 def notes(tag: str) -> str:
     """Notes."""
     lead, bullets = changelog_parts(tag.lstrip("v"))
-    body = f"{lead}\n\n### What changed\n\n{bullets}" if bullets else "See CHANGELOG.md."
+    body = f"{lead}\n\n### What's new\n\n{bullets}" if bullets else "See CHANGELOG.md."
     link = lambda label, path: f"- [{label}]({REPO}/blob/{tag}/{path})" if exists(tag, path) else ""  # noqa: E731
     rp = f"specs/releases/PRD-{tag}.md"
     rows = [
@@ -349,7 +349,8 @@ def notes(tag: str) -> str:
         else f"- [Source at {tag}]({REPO}/tree/{tag})"
     )
     prev = ts[i - 1] if i else None
-    return f"{body}\n\n{refs_section(prev, tag)}### Traceability at this release\n\n" + "\n".join(r for r in rows if r) + "\n"
+    full = f"[Full changelog]({REPO}/blob/{tag}/CHANGELOG.md)"
+    return f"{body}\n\n{full}\n\n{refs_section(prev, tag)}### Traceability at this release\n\n" + "\n".join(r for r in rows if r) + "\n"
 
 
 def notes_main(argv: list[str]) -> int:

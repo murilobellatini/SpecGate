@@ -2,6 +2,7 @@
 """Onboard this repo to the SDD workflow on GitHub: board, columns, fields, labels, hooks. Safe to run again.
 
 Usage: python scripts/setup/onboard.py            create what is missing
+       python scripts/setup/onboard.py --adopt    only set old docs, releases and commits aside (runs after a kit update)
        python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
        python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
 Needs: gh signed in with the `project` scope (gh auth refresh -s project). Settings come from .sdd/config.env.
@@ -145,16 +146,24 @@ def ensure_fields(project: dict) -> None:
 
 
 def adopt_old_work() -> None:
-    """An existing repo: old docs findings, old releases and old commits are set aside once, so only new work is judged."""
-    subprocess.run([sys.executable, str(ROOT / "scripts/checks/check_docs.py"), "--adopt"], cwd=ROOT, check=False)
+    """An existing repo: old docs findings, old releases and old commits are set aside once, so only new work is judged.
+
+    Safe to run again, also after a kit update: the docs baseline is written only when missing, and config keys the
+    newer kit added are appended.
+    """
+    if not (ROOT / ".sdd" / "docs-baseline.txt").exists():
+        subprocess.run([sys.executable, str(ROOT / "scripts/checks/check_docs.py"), "--adopt"], cwd=ROOT, check=False)
     config = ROOT / ".sdd" / "config.env"
     text = config.read_text()
     version = (ROOT / "VERSION").read_text().strip() if (ROOT / "VERSION").exists() else "0.0.0"
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    if re.search(r"(?m)^SDD_RELEASES_FROM=0\.0\.0$", text):
-        text = text.replace("SDD_RELEASES_FROM=0.0.0", f"SDD_RELEASES_FROM={version}")
+    for key, value in (("SDD_RELEASES_FROM", version), ("SDD_TRACK_FROM", head)):
+        if not re.search(rf"(?m)^{key}=", text):
+            text = text.rstrip("\n") + f"\n{key}=\n"
+    if re.search(r"(?m)^SDD_RELEASES_FROM=(0\.0\.0)?$", text):
+        text = re.sub(r"(?m)^SDD_RELEASES_FROM=(0\.0\.0)?$", f"SDD_RELEASES_FROM={version}", text)
     if head and re.search(r"(?m)^SDD_TRACK_FROM=$", text):
-        text = text.replace("SDD_TRACK_FROM=", f"SDD_TRACK_FROM={head}")
+        text = text.replace("SDD_TRACK_FROM=", f"SDD_TRACK_FROM={head}", 1)
     config.write_text(text)
 
 
@@ -208,6 +217,9 @@ def main(argv: list[str]) -> int:
         sys.exit("fill SDD_OWNER and SDD_REPO in .sdd/config.env first")
     if "--disable-ruleset" in argv:
         ruleset(True)
+        return 0
+    if "--adopt" in argv:  # after a kit update: only set aside what an older repo cannot satisfy
+        adopt_old_work()
         return 0
     project = ensure_project()
     set_columns(project)

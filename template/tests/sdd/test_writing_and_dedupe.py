@@ -412,6 +412,38 @@ def test_merge_moves_the_card_to_done_when_gated() -> None:
     assert sb.next_move("In Development", True, ["MERGED"], gated=False) == ("Acceptance", False)
 
 
+def test_update_and_feedback(tmp_path: Path, monkeypatch: object) -> None:
+    """Update uses the GitHub source, adopting appends config keys, and a report refuses secrets."""
+    import onboard  # noqa: PLC0415
+    import report_kit as rk  # noqa: PLC0415
+    import update_kit as uk  # noqa: PLC0415
+
+    (tmp_path / ".copier-answers.yml").write_text("_commit: v0.16.0\n_src_path: /home/me/specgate\n")
+    monkeypatch.setattr(uk, "ROOT", tmp_path)  # type: ignore[attr-defined]
+    uk.use_github_source()
+    assert f"_src_path: {uk.KIT_URL}" in (tmp_path / ".copier-answers.yml").read_text()
+    (tmp_path / ".sdd").mkdir()
+    (tmp_path / ".sdd" / "config.env").write_text("SDD_OWNER=o\n")
+    (tmp_path / ".sdd" / "docs-baseline.txt").write_text("")
+    (tmp_path / "VERSION").write_text("0.21.0\n")
+    monkeypatch.setattr(onboard, "ROOT", tmp_path)  # type: ignore[attr-defined]
+    onboard.adopt_old_work()
+    config = (tmp_path / ".sdd" / "config.env").read_text()
+    assert "SDD_RELEASES_FROM=0.21.0" in config and "SDD_TRACK_FROM=" in config
+    assert "secret" in rk.refusal("Bug", "my token is abc") or "secret" in rk.refusal("Bug", "my password is abc")
+    assert "private" in rk.refusal("A vulnerability in hooks", "details")
+    assert rk.refusal("Check fails", "scripts/dev.sh check prints x") == ""
+    assert "Kit:" in rk.build_body("It failed.")
+
+
+def test_release_notes_need_bullets() -> None:
+    """A release entry is a lead paragraph plus bullets; a bullet says one thing."""
+    lead = "It brings a thing. Readers see what changed."
+    assert cw.problems("release", lead) != []
+    assert cw.problems("release", lead + "\n\n- One thing it brings.\n- Another thing.") == []
+    assert cw.problems("release", lead + "\n\n- " + "word " * 30) != []
+
+
 def test_links_survive_the_merge() -> None:
     """File links name a commit, a tag or main, never a branch that is deleted after the merge."""
     import check_links as cl  # noqa: PLC0415
