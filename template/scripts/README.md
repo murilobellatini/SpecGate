@@ -7,6 +7,7 @@ description: "Tooling: checks, generators, hooks, board."
 
 Run through `scripts/dev.sh` where available.
 
+- `agent/`: the guard that puts an editing sub-agent in its own worktree
 - `board/`: merge queue, board sync, model fields and branch cleanup
 - `checks/`: code rules, delivery gates, owner approvals, links and specs
 - `ci/`: releases, tags and version checks
