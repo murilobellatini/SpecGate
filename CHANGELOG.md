@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.16.0
+
+Every branch gets a pull request: a workflow opens a draft at the first push. Release notes list the issues and PRs as links. The README gains a Built on GitHub table.
+
 ## 0.15.1
 
 Baselines for old code are written at onboarding, so a fresh repo's CI passes and an adopting repo keeps its old findings on a list that only shrinks.

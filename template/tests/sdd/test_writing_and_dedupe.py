@@ -225,3 +225,21 @@ def test_consistency_finds_a_command_missing_from_the_help(tmp_path: Path) -> No
 def test_changelog_headings_in_any_common_style() -> None:
     """`## 1.2.0`, `## 1.2.0 - date` and Keep a Changelog `## [1.2.0] - date` all name version 1.2.0."""
     assert {cw.heading_version(h) for h in ("## 1.2.0", "## 1.2.0 - 2026-01-01", "## [1.2.0] - 2026-01-01")} == {"1.2.0"}
+
+
+def test_rate_limit_errors_get_a_plain_hint() -> None:
+    """A gh rate limit, even one gh words as `unknown owner type`, comes back with a hint; other errors stay as they are."""
+    import ghfriendly as gf  # noqa: PLC0415
+
+    assert "limiting" in gf.explain("API rate limit already exceeded for user ID 1")
+    assert "limiting" in gf.explain("unknown owner type")
+    assert gf.explain("not found") == "not found"
+
+
+def test_pr_enforcement_files_ship_together() -> None:
+    """The ruleset needs a PR and `ci`, and a workflow opens the draft PR."""
+    root = Path(__file__).resolve().parents[2]
+    flow = (root / ".github" / "workflows" / "open-pr.yml").read_text()
+    rules = (root / ".github" / "main-ruleset.json").read_text()
+    assert "gh pr create --draft" in flow and "branches-ignore: [main]" in flow
+    assert '"pull_request"' in rules and '"context": "ci"' in rules

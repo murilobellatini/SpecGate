@@ -24,6 +24,7 @@ from collections.abc import Callable
 from pathlib import Path as _Path
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
+from ghfriendly import explain  # noqa: E402
 from sddconfig import OWNER, PROJECT, PROJECT_TITLE, REPO  # noqa: E402
 
 # ---- board and column names: the one source (the constitution says what they mean)
@@ -160,7 +161,9 @@ def next_move(
 
 def gh_json(*args: str) -> object:
     """Run a gh command and return its JSON output."""
-    done = subprocess.run(["gh", *args], capture_output=True, text=True, check=True)
+    done = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if done.returncode != 0:
+        raise SystemExit(f"gh {' '.join(args[:3])} failed: {explain(done.stderr)}")
     return json.loads(done.stdout)
 
 

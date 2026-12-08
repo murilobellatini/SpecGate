@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.15.1)
+![SpecGate](docs/assets/banners/hero.svg?v=0.16.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -26,15 +26,31 @@ Other tools help you write the spec. SpecGate keeps the agent inside it, and pro
 
 ## Why SpecGate
 
-AI coding agents are fast and sure of themselves. Without a process they build the wrong thing quickly, skip the spec, and close their own tickets. SpecGate puts a small, strict process around them, and checks it with code, not with promises.
+AI agents are fast and sure of themselves. Without a process they build the wrong thing, skip the spec, and close their own tickets. SpecGate checks a small, strict process with code, not promises.
 
-- **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed in a draft PR first.
-- **Three gates, decided by you.** Idea, spec, done. A build without a recorded yes fails in the git hook and in CI.
-- **Every rule has a check.** A rule that nothing enforces is only a wish, so the constitution lists the check next to each rule.
-- **Works with your tool.** One `AGENTS.md` that Claude Code, Copilot, Cursor, Codex and Gemini all read.
-- **Updatable.** Built on [Copier ↗](https://copier.readthedocs.io): `copier update` brings new versions and keeps your edits.
+- **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed before any build.
+- **Three gates, decided by you.** Idea, spec, done. A build without your recorded yes fails in the git hook and in CI.
+- **Nothing hidden.** Work starts only on a card in In Development. A skipped step is flagged, so you can step in.
+- **Every rule has a check.** The constitution lists the check next to each rule.
+- **Works with your tool.** One `AGENTS.md` for Claude Code, Copilot, Cursor, Codex and Gemini.
+- **Updatable.** `copier update` brings new versions and keeps your edits. A clash opens a Critical issue.
 
-It started as the working method of a real project, and was then scrubbed into a template that is tested on every change.
+## Built on GitHub
+
+No new tool to learn. SpecGate wires together what GitHub already has.
+
+| GitHub | What SpecGate does with it |
+|---|---|
+| Issues | One per ask, with a comment on every move and links to the PRD, SPEC and PR |
+| Projects | The board: Backlog to Done, with Priority, Effort and a Skipped pill |
+| Pull requests | A draft PR opens on every first push; nothing merges without one |
+| Actions | One `ci` job runs the tests and every gate, then tags and syncs the board |
+| Rulesets | `main` accepts squash merges of green PRs only |
+| Releases | Notes built from the changelog, with every issue and PR of the release |
+| Security | Private reports, never public issues |
+| Labels | Set by code, such as `needs-fix` |
+
+The board, PRs and releases tell the story. [See every rule](docs/enforced-by-code.md)
 
 ## How it works
 
@@ -50,7 +66,7 @@ Inside the repo you want to make spec-driven:
 curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
 ```
 
-It installs what is missing, copies the template, creates the board and installs the hooks. It never uses `sudo`. Then tell your AI tool:
+It copies the template, creates the board and installs the hooks, without `sudo`. About two minutes. Then tell your AI tool:
 
 > Read AGENTS.md and open my first issue.
 
@@ -58,20 +74,20 @@ It installs what is missing, copies the template, creates the board and installs
 
 | Page | What you get |
 |---|---|
-| [Install](docs/install.md) | By hand, without prompts, updates, what onboarding asks |
-| [How it works](docs/how-it-works.md) | The flow, a sequence diagram, what the agent may never do |
+| [Install](docs/install.md) | By hand, updates, onboarding |
+| [How it works](docs/how-it-works.md) | The flow and what the agent may never do |
 | [Gate modes](docs/gate-modes.md) | `chat`, `manual` or `off`: who moves the cards |
 | [Enforced by code](docs/enforced-by-code.md) | Every rule and the check behind it |
-| [Traceability](docs/traceability.md) | Criterion, test and release in one matrix |
+| [Traceability](docs/traceability.md) | Criterion, test, release |
 | [One command](docs/cli.md) | The grouped CLI |
 | [What is inside](docs/inside.md) | Files you get |
-| [Kit and your repo](docs/kit-and-your-repo.md) | What SpecGate ships, what you own, what you can restyle |
+| [Kit and your repo](docs/kit-and-your-repo.md) | What it ships, what you own |
 | [Other tools](docs/compare.md) | How it differs from Spec Kit and OpenSpec |
 | [FAQ](docs/faq.md) | Honest limits |
 
 ## Contribute
 
-The template tests itself: CI generates a sample project for each language and gate mode and runs its checks. Read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue, or send a pull request with a Conventional Commit title.
+CI builds a sample project for each language and gate mode. Read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue, or send a PR.
 
 ## License
 

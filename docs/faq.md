@@ -36,9 +36,9 @@ One CI job per pull request. Tests never call a paid API. The board and merge qu
 </details>
 
 <details>
-<summary><b>GitHub says "API rate limit exceeded". What now?</b></summary>
+<summary><b>GitHub says "API rate limit exceeded", or "unknown owner type". What now?</b></summary>
 
-GitHub allows 5,000 GraphQL points an hour per user, shared by every tool and agent you run. Board commands (`board move`, `board sync`, `onboard`) read the whole board, so a busy hour can use it up. Wait for the reset and try again. `scripts/dev.sh board limits` shows what is left and when it resets. Fewer parallel agents and fewer `board sync` runs keep you under it.
+Both can mean the same thing: gh words a limit as "unknown owner type" at times. GitHub allows 5,000 GraphQL points an hour per user, shared by every tool and agent you run. Board commands (`board move`, `board sync`, `onboard`) read the whole board, so a busy hour can use it up. Wait for the reset and try again. `scripts/dev.sh board limits` shows what is left and when it resets. Fewer parallel agents and fewer `board sync` runs keep you under it.
 
 </details>
 

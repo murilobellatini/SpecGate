@@ -309,6 +309,17 @@ def changelog_body(version: str) -> str:
     return m.group(1).strip() if m else ""
 
 
+def refs_section(prev: str | None, tag: str) -> str:
+    """List the issues and PRs named by the commits of this release, as links, so readers see what is new."""
+    span = f"{prev}..{tag}" if prev else tag
+    done = subprocess.run(["git", "log", span, "--format=%s%n%b"], cwd=ROOT, capture_output=True, text=True)
+    nums = sorted({int(n) for n in re.findall(r"#(\d+)", done.stdout)})
+    if not nums:
+        return ""
+    links = ", ".join(f"[#{n}]({REPO}/issues/{n})" for n in nums)
+    return f"### Issues and pull requests\n\n{links}\n\n"
+
+
 def notes(tag: str) -> str:
     """Notes."""
     lead, bullets = changelog_parts(tag.lstrip("v"))
@@ -335,7 +346,8 @@ def notes(tag: str) -> str:
         if i
         else f"- [Source at {tag}]({REPO}/tree/{tag})"
     )
-    return f"{body}\n\n### Traceability at this release\n\n" + "\n".join(r for r in rows if r) + "\n"
+    prev = ts[i - 1] if i else None
+    return f"{body}\n\n{refs_section(prev, tag)}### Traceability at this release\n\n" + "\n".join(r for r in rows if r) + "\n"
 
 
 def notes_main(argv: list[str]) -> int:

@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from ghfriendly import explain  # noqa: E402
 from sddconfig import EFFORT_FROM, OWNER, PROJECT, REPO  # noqa: E402
 
 LINE = re.compile(r"(?im)^(Estimate|Actual):\s*(.+)$")
@@ -63,7 +64,7 @@ def gh(*args: str) -> str:
     """Run gh and return stdout."""
     done = subprocess.run(["gh", *args], capture_output=True, text=True)
     if done.returncode != 0:
-        raise RuntimeError(done.stderr.strip())
+        raise RuntimeError(explain(done.stderr))
     return done.stdout
 
 

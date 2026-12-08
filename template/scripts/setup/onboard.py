@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from ghfriendly import explain  # noqa: E402
 from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # noqa: E402
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
@@ -35,7 +36,7 @@ def gh(*args: str, check: bool = True) -> str:
     """Run gh and return its stdout; a failure stops with its message."""
     done = subprocess.run(["gh", *args], capture_output=True, text=True)
     if check and done.returncode != 0:
-        sys.exit(f"gh {' '.join(args[:3])} failed: {done.stderr.strip()}")
+        sys.exit(f"gh {' '.join(args[:3])} failed: {explain(done.stderr)}")
     return done.stdout
 
 
@@ -186,6 +187,16 @@ def ruleset(disable: bool) -> None:
     print("ruleset " + ("disabled" if disable else "applied"))
 
 
+def allow_actions_prs() -> None:
+    """Let the open-pr workflow create pull requests (repo setting, REST)."""
+    done = subprocess.run(
+        ["gh", "api", f"repos/{REPO}/actions/permissions/workflow", "-X", "PUT",
+         "-F", "can_approve_pull_request_reviews=true", "-f", "default_workflow_permissions=read"],
+        capture_output=True, text=True,
+    )
+    print("Actions may open PRs" if done.returncode == 0 else f"warning: could not allow Actions to open PRs ({done.stderr.strip()})")
+
+
 def main(argv: list[str]) -> int:
     """Run the onboarding steps."""
     if not OWNER or not REPO_NAME:
@@ -197,6 +208,7 @@ def main(argv: list[str]) -> int:
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
+    allow_actions_prs()
     language_issue()
     try:
         from show_field import show  # noqa: PLC0415
