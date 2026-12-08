@@ -5,6 +5,16 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.26.0
+
+A card now lists the files it touches before work starts, and sub-agents are planned from those lists. Any AI tool can use this; only the automatic blocking needs Claude Code.
+
+- New board field `Files`, required for In Development. It comes from the SPEC's `Files:` line.
+- `dev.sh agents` reads the In Development cards and groups cards that share files into one agent.
+- A card with no files is estimated first, before any agent starts.
+- `dev.sh update` adds the field to an older board.
+- Claude Code only: a hook blocks an agent outside the plan. Other tools follow the written rule.
+
 ## 0.25.1
 
 Sub-agents are now planned before they start. Tasks that share files become one agent, and the rest run in parallel.

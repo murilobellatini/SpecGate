@@ -288,8 +288,8 @@ def test_required_fields_grow_with_the_column() -> None:
     card = {"package": "Delivery", "priority": "1 High"}
     assert fl.missing("Backlog", 5, {}) == []
     assert fl.missing("Specification", 5, card) == []
-    assert fl.missing("In Development", 5, card) == ["PRD", "Spec model", "Build model", "Estimate (k tokens)"]
-    full = {**card, "prd": "x", "spec model": "a", "build model": "b", "estimate (k tokens)": 120}
+    assert fl.missing("In Development", 5, card) == ["PRD", "Spec model", "Build model", "Files", "Estimate (k tokens)"]
+    full = {**card, "prd": "x", "spec model": "a", "build model": "b", "files": "a/", "estimate (k tokens)": 120}
     assert fl.missing("In Development", 5, full) == []
     assert fl.missing("Acceptance", 5, full) == ["Actual (k tokens)", "Ratio"]
     assert fl.missing("Done", 5, {**full, "actual (k tokens)": 150, "ratio": 1.2}) == []

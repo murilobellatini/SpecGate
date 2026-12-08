@@ -59,3 +59,19 @@ def test_agent_outside_the_plan_is_blocked(tmp_path: Path) -> None:
     assert "not one group" in ao.pre(call("scripts/a.py, docs/y.md"), state, now, PLAN)
     assert "not one group" in ao.pre(call("other/z.py"), state, now, PLAN)
     assert ao.pre(call("scripts/a.py"), state, now, PLAN) == ""
+
+
+def test_cards_are_planned_from_their_files(tmp_path: Path) -> None:
+    """Cards with Files are grouped; a card with none takes the SPEC's Files line; one with neither must be estimated."""
+    import plan_agents as pa  # noqa: PLC0415
+
+    (tmp_path / "specs" / "releases").mkdir(parents=True)
+    (tmp_path / "specs" / "releases" / "SPEC-v1.0.0.md").write_text("---\nissue: 7\n---\n**Files:** `docs/b.md`, `x`\n")
+    cards = [
+        {"number": 5, "title": "one", "files": "x/a.py, y"},
+        {"number": 7, "title": "two", "files": ""},
+        {"number": 9, "title": "three", "files": ""},
+    ]
+    tasks, empty, fill = pa.card_tasks(cards, tmp_path)
+    assert empty == ["#9 three"] and fill == {7: "docs/b.md, x"}
+    assert len(pa.group(tasks)) == 1  # #5 and #7 share the folder x

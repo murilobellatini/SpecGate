@@ -3,7 +3,7 @@
 
 Usage: python scripts/board/fields.py check <issue> "<Column>"     list the fields still empty for that column
        python scripts/board/fields.py set <issue> "<Field>" "<value>"   fill one field (text, number or option)
-Rule: a field is required from the column where the work needs it, and stays optional before. Always optional:
+Rule: a field is required from the column where the work needs it, and stays optional before. Files lists the files and folders the work touches (`a/b.py, docs/`): `dev.sh agents` groups cards by it. Always optional:
 Waiting on, Skipped (set only when a step is skipped). Set by code: Queue, and Estimate, Actual and Ratio when `board effort` records them
 (from issue SDD_EFFORT_FROM on they are required in the columns that need them). Needs gh with the project scope.
 """
@@ -23,19 +23,20 @@ from sddconfig import EFFORT_FROM, OWNER, PROJECT  # noqa: E402
 REQUIRED: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     ("Specification", ("Package", "Priority")),
     ("Spec Review", ("Package", "Priority", "PRD", "Spec model")),
-    ("In Development", ("Package", "Priority", "PRD", "Spec model", "Build model", "Estimate (k tokens)")),
-    ("Acceptance", ("Package", "Priority", "PRD", "Spec model", "Build model", "Estimate (k tokens)", "Actual (k tokens)", "Ratio")),
-    ("Done", ("Package", "Priority", "PRD", "Spec model", "Build model", "Estimate (k tokens)", "Actual (k tokens)", "Ratio")),
+    ("In Development", ("Package", "Priority", "PRD", "Spec model", "Build model", "Files", "Estimate (k tokens)")),
+    ("Acceptance", ("Package", "Priority", "PRD", "Spec model", "Build model", "Files", "Estimate (k tokens)", "Actual (k tokens)", "Ratio")),
+    ("Done", ("Package", "Priority", "PRD", "Spec model", "Build model", "Files", "Estimate (k tokens)", "Actual (k tokens)", "Ratio")),
 )
 
 
 NUMBER_FIELDS: Final[tuple[str, ...]] = ("Queue", "Ratio", "Estimate (k tokens)", "Actual (k tokens)")
 EFFORT_FIELDS: Final[tuple[str, ...]] = ("Estimate (k tokens)", "Actual (k tokens)", "Ratio")
+LATE_FIELDS: Final[tuple[str, ...]] = (*EFFORT_FIELDS, "Files")  # added after the first kits: required from issue SDD_EFFORT_FROM on
 
 
 def required_for(column: str, issue: int) -> tuple[str, ...]:
-    """Return the fields the column needs. Effort fields count from issue SDD_EFFORT_FROM on."""
-    return tuple(n for n in dict(REQUIRED).get(column, ()) if n not in EFFORT_FIELDS or issue >= EFFORT_FROM)
+    """Return the fields the column needs. Effort fields and Files count from issue SDD_EFFORT_FROM on."""
+    return tuple(n for n in dict(REQUIRED).get(column, ()) if n not in LATE_FIELDS or issue >= EFFORT_FROM)
 
 
 def missing(column: str, issue: int, card: dict) -> list[str]:

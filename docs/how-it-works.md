@@ -46,3 +46,5 @@ Each of these is a check in the pre-push hook and in CI, not only a line in a pr
 </details>
 
 [Back to the README](../README.md)
+
+Sub-agents: [plan by files, one worktree each](agents.md).
