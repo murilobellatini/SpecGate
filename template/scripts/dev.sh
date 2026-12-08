@@ -28,6 +28,7 @@ usage() {
   group "Start"
   row "setup" "install the project packages"
   row "onboard [--ruleset]" "create the board, columns, fields, labels, hooks"
+  row "update [--vcs-ref TAG]" "bring a new kit version in on a branch; a clash opens a Critical issue"
   row "hooks" "install the git hooks you chose"
   group "Quality"
   row "check [lint|types|trace]" "lint, types, code rules, banners, traceability"
@@ -79,6 +80,7 @@ check() {
     if [ "${SDD_LANGUAGE:-}" = python ]; then
       sr docstrings "$PY" scripts/checks/check_code.py docstrings
       sr nesting "$PY" scripts/checks/check_code.py nesting
+      sr shapes "$PY" scripts/checks/check_shapes.py
     fi
     sr "legacy names" "$PY" scripts/checks/check_code.py legacy
     sr banners "$PY" scripts/generators/make_banners.py --check
@@ -128,6 +130,7 @@ cmd="${1:-}"
 [ $# -gt 0 ] && shift
 case "$cmd" in
   setup) go bash -c "${SDD_SETUP_CMD:-true}" ;;
+  update) go "$PY" scripts/setup/update_kit.py "$@" ;;
   onboard) go "$PY" scripts/setup/onboard.py "$@" ;;
   hooks) go bash scripts/hooks/install-hooks.sh ;;
   test) test_all "$@" ;;

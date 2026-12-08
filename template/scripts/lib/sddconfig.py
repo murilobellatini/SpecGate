@@ -27,6 +27,7 @@ REPO = f"{OWNER}/{REPO_NAME}"
 PROJECT = int(_CFG.get("SDD_PROJECT_NUMBER", "1"))
 PROJECT_TITLE = _CFG.get("SDD_PROJECT_TITLE", "Delivery Tracker")
 # chat: the agent moves cards after the owner says yes in chat. manual: only the owner moves them. off: no approval check.
+LANGUAGE = _CFG.get("SDD_LANGUAGE", "python")
 GATE_MODE = _CFG.get("SDD_GATE_MODE", "chat")
 # manual mode: GitHub logins of agents or bots that must never be the one who moved a card (comma separated, optional).
 AGENT_LOGINS = [a.strip() for a in _CFG.get("SDD_AGENT_LOGINS", "").split(",") if a.strip()]

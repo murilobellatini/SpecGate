@@ -39,6 +39,7 @@ else
   scripts/dev.sh test || stop "tests failed, push blocked"
   ok "tests"
 fi
+if git grep -nq -e "^<<<<<<< " -- . ":!*.md.jinja" 2>/dev/null || [ -n "$(git ls-files "*.rej")" ]; then stop "a conflict marker or .rej file is left (kit update?), resolve it, push blocked"; fi
 scripts/dev.sh python scripts/checks/check_adr.py || stop "an ADR is malformed or unlisted, push blocked"
 scripts/dev.sh python scripts/checks/check_versions.py || stop "a version mention is stale (run scripts/dev.sh version --fix), push blocked"
 scripts/dev.sh python scripts/checks/check_okf.py || stop "a markdown file has no OKF front matter, push blocked"

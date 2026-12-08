@@ -1,6 +1,6 @@
 <div align="center">
 
-![specgate](docs/assets/banners/hero.svg?v=0.11.0)
+![specgate](docs/assets/banners/hero.svg?v=0.12.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/specgate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/specgate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/specgate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/specgate/releases)

@@ -11,6 +11,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 
 - **Quality:** independently testable features, explicit and tested business logic, simple over abstract, strict types, methods under 70 lines.
 - **Readable code:** at most 2 levels of nesting, early returns, one job per function, no repeated logic; extract a named method.
+- **Typed data, not loose shapes:** data classes instead of `dict[str, Any]` and tuple returns, `Literal` types or enums for fixed words (status, severity, action), and `tuple` or `frozenset` for constants that never change. The code reads like its domain. Python: enforced by `check_shapes.py`, old uses on a baseline that only shrinks. Other languages: onboarding opens an issue to add the same check.
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never a paid API.
 - **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risk.
@@ -20,7 +21,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **No hidden work:** every change has an issue in In Development, batched only when the issues are similar. Building starts only in In Development, even when the spec review is skipped. Every move of a card leaves a comment. A skipped step is flagged, never silent.
 - **Security reports stay private:** never in an issue, PR or comment. Private advisory only.
 - **No secrets:** never in code, git or output. `.env` is git-ignored.
-- **Low token use:** small one-job files, no dead code.
+- **Low token use:** small one-job files, no dead code, NEW KIT WORDS.
 
 ## Docs
 
@@ -62,6 +63,8 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Gate 2, close only via Acceptance | `scripts/checks/gates.py close`, `sync_board.py` |
 | Owner approval (modes chat, manual, off) | `scripts/checks/approvals.py`, `tests/sdd/test_approvals.py` |
 | Banners current | `scripts/generators/make_banners.py --check`, CI and pre-push |
+| Kit updates land on a branch; a clash opens a Critical issue; no marker is pushed | `update_kit.py`, pre-push marker check |
+| Typed data: no `dict[str, Any]`, no tuple returns, constants as tuples (Python) | `check_shapes.py` and `.sdd/shapes-baseline.txt` |
 | Decisions as ADRs, numbered, with a status and in the index | `check_adr.py`, skill `decide` |
 | New issues cite related ADRs, PRDs and SPECs | `new_issue.py` with `context.py` |
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |

@@ -15,6 +15,7 @@ The kit is shipped and updated for you. Your repo keeps its own identity. specga
 | 13 skills | `.claude/skills/` |
 | Gates, approvals, no hidden work, the move trail, the `Skipped` pill | `scripts/checks/`, `scripts/board/` |
 | Style, docs, OKF, outside link and version checks | `scripts/checks/` |
+| Typed data check (Python), kit update flow | `scripts/checks/check_shapes.py`, `scripts/setup/update_kit.py` |
 | Decision record: `context`, `check_adr`, ADR, PRD and SPEC templates | `scripts/checks/`, `docs/adr/`, `specs/` |
 | Hooks, CI, merge queue, release workflow | `scripts/hooks/`, `.github/workflows/` |
 | Board setup: columns, fields (incl. `Skipped`), labels | `scripts/setup/onboard.py` |

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # noqa: E402
+from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # noqa: E402
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
 TEXT_FIELDS = ["Waiting on", "PRD", "Package"]
@@ -27,7 +27,7 @@ SELECT_FIELDS = {
     "Skipped": ["Spec", "Approval", "Spec + approval", "Other"],
 }
 LABELS = {
-    "needs-rewrite": ("fbca04", "Text breaks the writing style: shorten it (skill write-short)"),"skipped-step": ("b60205", "A step (spec, approval) was skipped on purpose: the owner can step in"), "needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}
+    "needs-rewrite": ("fbca04", "Text breaks the writing style: shorten it (skill write-short)"),"kit-update": ("d93f0b", "A kit update clashed with local edits: resolve it first"), "skipped-step": ("b60205", "A step (spec, approval) was skipped on purpose: the owner can step in"), "needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}
 
 
 def gh(*args: str, check: bool = True) -> str:
@@ -137,6 +137,21 @@ def ensure_fields(project: dict) -> None:
             print(f"field created: {name}")
 
 
+def language_issue() -> None:
+    """Python gets the typed-data check (check_shapes.py). Any other language gets an issue to write one, created by code."""
+    if LANGUAGE == "python":
+        subprocess.run([sys.executable, str(ROOT / "scripts/checks/check_shapes.py")], cwd=ROOT, check=False)
+        return
+    body = (
+        f"The constitution asks for data classes, literal types and constants that never change. Python has `check_shapes.py`; {LANGUAGE} "
+        "has no such check yet. Add one in `scripts/checks/`, run it from `scripts/dev.sh check lint`, and keep a list of old uses that only shrinks.\n\n"
+        "**Check before closing**\n- [ ] A new loose shape makes `scripts/dev.sh check` fail: [check script](scripts/checks) (owner)\n\n"
+        "Related: none, created at onboarding.\n\nPRD: No PRD: a small check, the constitution is the spec"
+    )
+    done = subprocess.run([sys.executable, str(ROOT / "scripts/board/new_issue.py"), f"Typed data check for {LANGUAGE}", "--body", body, "--priority", "3"], cwd=ROOT, capture_output=True, text=True)
+    print("typed-data issue: " + (done.stdout.strip() or done.stderr.strip())[-200:])
+
+
 def ensure_labels() -> None:
     """Create the repo labels the merge queue uses."""
     for name, (color, text) in LABELS.items():
@@ -176,6 +191,7 @@ def main(argv: list[str]) -> int:
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
+    language_issue()
     try:
         from show_field import show  # noqa: PLC0415
 

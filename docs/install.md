@@ -63,10 +63,10 @@ copier copy --trust gh:murilobellatini/specgate . \
 <summary><b>Update later</b></summary>
 
 ```bash
-copier update --trust
+scripts/dev.sh update
 ```
 
-Copier merges the new version and keeps your edits. Files you own are never rewritten: `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md`. Review the diff and commit it on a branch.
+It works on a branch. Copier merges the new version and keeps your edits. If an edit clashes, a Critical issue is created on the board for your agent, with no AI involved. Files you own are never rewritten: `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md`. Review the diff and commit it on a branch.
 
 </details>
 

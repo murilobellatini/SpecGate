@@ -14,3 +14,4 @@ specgate's own decisions. They stay here and are not shipped to repos that use t
 | 0004 | [Public, Apache-2.0, named specgate](0004-public-apache-and-the-name.md) | Accepted |
 | 0005 | [Generated SVG visuals in one palette](0005-generated-svg-visuals.md) | Accepted |
 | 0006 | [The kit ships, each repo keeps its identity](0006-kit-ships-identity-stays.md) | Accepted |
+| 0007 | [Updates on a branch, a clash opens a Critical issue](0007-updates-on-a-branch-with-a-critical-issue.md) | Accepted |

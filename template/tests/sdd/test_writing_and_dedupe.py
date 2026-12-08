@@ -144,3 +144,29 @@ def test_context_finds_decisions_and_issue_must_cite(tmp_path: Path) -> None:
     assert not ca.problems(tmp_path)
     (adr / "0003-x.md").write_text("no header")
     assert any("gaps" in p or "Status" in p for p in ca.problems(tmp_path))
+
+
+def test_shapes_flags_loose_data_and_baseline_only_shrinks() -> None:
+    """Dict-any annotations, fixed tuple returns and list constants are found; the baseline blocks new ones and stale ones."""
+    import check_shapes as cs  # noqa: PLC0415
+
+    source = (
+        "from typing import Any\nNAMES = ['a', 'b']\nLIMITS = ('a', 'b')\n"
+        "def f(x: dict[str, Any]) -> tuple[str, int]:\n    return 'a', 1\n"
+        "def g(x: int) -> tuple[int, ...]:\n    return (x,)\n"
+    )
+    found = cs.scan_source(source, "src/m.py")
+    assert sorted(found) == ["src/m.py::NAMES::list-constant", "src/m.py::f::dict-any", "src/m.py::f::tuple-return"]
+    assert cs.compare(found, found) == ([], [])
+    assert cs.compare(found, found[1:])[0] == [found[0]]
+    assert cs.compare(found[1:], found)[1] == [found[0]]
+
+
+def test_update_conflict_issue_is_in_the_owners_style() -> None:
+    """The automatic Critical issue lists the files and passes the writing check, so no AI is needed to open it."""
+    sys.path.insert(0, str(root / "scripts" / "setup"))
+    import update_kit as uk  # noqa: PLC0415
+
+    body = uk.issue_body(["CONSTITUTION.md", "AGENTS.md"], "chore/specgate-update-20261208", "v0.10.0", "v0.11.0")
+    assert "`CONSTITUTION.md`" in body and "chore/specgate-update-20261208" in body
+    assert not cw.problems("issue", body, uk.TITLE)

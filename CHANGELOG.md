@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.12.0
+
+Typed data is now a constitution rule: data classes, `Literal` types and tuple constants. For Python, `check_shapes.py` enforces it with a baseline that only shrinks. Other languages get an issue at onboarding.
+
+`dev.sh update` brings a new kit version in on a branch. If your edits clash, a Critical issue is created by code, and your agent picks it up first.
+
 ## 0.11.0
 
 Decisions are enforced. `check_adr.py` checks ADRs, and `board new` refuses an issue that ignores a related ADR, PRD or SPEC. Agents run `dev.sh context` before they advise.
