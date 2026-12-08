@@ -86,7 +86,9 @@ def write_fields(number: int, lines: dict[str, str]) -> None:
     from fields import set_field  # noqa: PLC0415
 
     est, act = thousands(lines.get("estimate", "")), thousands(lines.get("actual", ""))
-    for name, value in (("Estimate (k tokens)", est), ("Actual (k tokens)", act), ("Ratio", ratio(est, act))):
+    ratio_now = ratio(est, act)
+    quarter = None if ratio_now is None else round(ratio_now * 4) / 4  # GitHub stores a float32: quarters are exact, 1.2 is not
+    for name, value in (("Estimate (k tokens)", est), ("Actual (k tokens)", act), ("Ratio", quarter)):
         if value is not None:
             try:
                 set_field(number, name, f"{value:g}")
