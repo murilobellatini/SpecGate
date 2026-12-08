@@ -5,6 +5,13 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.29.0
+
+Onboarding was run live on a private scratch repo, and the template board became a setting.
+
+- Onboarding saves the real board number in `.sdd/config.env`; before, scripts read board 1.
+- `SDD_TEMPLATE_BOARD` or `onboard.py --template-board OWNER/NUMBER` picks the board to copy, public or private. Board visibility stays the owner's choice.
+
 ## 0.28.0
 
 Two new skills come from the owner's own work, and two checks come from what FitGo met. Pushes get faster and kit edits leave a reason.

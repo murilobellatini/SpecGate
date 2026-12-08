@@ -114,5 +114,6 @@ tests/sdd/test_approvals.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py
+tests/sdd/test_onboard.py
 tests/sdd/test_semver.py
 tests/sdd/test_writing_and_dedupe.py
