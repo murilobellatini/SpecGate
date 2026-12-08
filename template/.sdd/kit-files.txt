@@ -77,7 +77,9 @@ scripts/ci/releases.py
 scripts/ci/version_clash.py
 scripts/dev.sh
 scripts/generators/banners.json
+scripts/generators/brand.py
 scripts/generators/make_banners.py
+scripts/generators/make_brand_hero.py
 scripts/hooks/commit-msg
 scripts/hooks/install-hooks.sh
 scripts/hooks/post-merge
@@ -95,6 +97,7 @@ src/__init__.py
 tests/sdd/test_agent_overlap.py
 tests/sdd/test_agent_worktree.py
 tests/sdd/test_approvals.py
+tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py

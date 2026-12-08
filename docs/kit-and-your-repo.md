@@ -28,7 +28,7 @@ The kit is shipped and updated for you. Your repo keeps its own identity. SpecGa
 |---|---|
 | Name, tagline, owner, repo, board number | `.sdd/config.env` |
 | Gate mode, hooks, traceability, language commands | `.sdd/config.env` |
-| Banner colours | `SDD_BRAND_FROM`, `SDD_BRAND_TO` in `.sdd/config.env`, then `dev.sh banners` |
+| Brand look: colours, icon, app name | `SDD_BRAND_*` in `.sdd/config.env`, then `dev.sh banners` ([brand look](brand-look.md)) |
 | Banner icons and titles | `scripts/generators/banners.json` |
 | `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md` | edit freely, Copier skips them |
 | Your README, code, tests, ADRs, PRDs and SPECs | yours |
@@ -43,6 +43,6 @@ The kit is shipped and updated for you. Your repo keeps its own identity. SpecGa
 | SpecGate's own ADRs, PRDs and SPECs | `docs/adr/` and `specs/` here decide SpecGate; your repo writes its own |
 | SpecGate's own boards, issues and releases | its own delivery |
 
-The diagrams use the default colours for now. Banner colours follow your config.
+Banners, the brand hero and diagram generators read your brand colours.
 
 [Back to the README](../README.md)

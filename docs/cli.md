@@ -22,7 +22,7 @@ Quality
 
 Specs and docs
   trace [--check]            write docs/traceability.md
-  banners [--check]          write the README banners, or fail when one is stale
+  banners [--check]          write the README banners and brand hero, or fail when one is stale
 
 Board
   board sync | queue | models | new

@@ -8,10 +8,11 @@ Usage: python scripts/generators/make_banners.py [--check]
 from __future__ import annotations
 
 import json
-import re
 import sys
 from html import escape
 from pathlib import Path
+
+from brand import resolve
 
 ROOT = Path(__file__).resolve().parents[2]
 BANNER_OUT = ROOT / "docs" / "assets" / "banners"
@@ -65,10 +66,8 @@ def mark(icon: str, size: float) -> str:
 
 
 def brand() -> tuple[str, str]:
-    """Return the banner gradient colours from .sdd/config.env (SDD_BRAND_FROM, SDD_BRAND_TO), else the default pair."""
-    cfg = ROOT / ".sdd" / "config.env"
-    values = dict(re.findall(r'^(SDD_BRAND_\w+)="?([^"\n]*)"?$', cfg.read_text(), re.M)) if cfg.exists() else {}
-    return values.get("SDD_BRAND_FROM") or CYAN, values.get("SDD_BRAND_TO") or VIOLET
+    """Return the banner gradient colours: the palette in .sdd/config.env, else picked from the app icon, else the kit pair."""
+    return resolve(ROOT).pair
 
 
 def banner_svg(b: dict, version: str) -> str:

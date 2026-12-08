@@ -42,7 +42,7 @@ usage() {
   row "headers" "list every markdown file with its type and title (read this before opening files)"
   row "kitfiles [--base REF]" "fail when a commit edits a kit file with no chore(kit) update or Kit-edit: reason"
   row "docs" "check docs are small and in the owner's style"
-  row "banners [--check]" "write the README banners, or fail when one is stale"
+  row "banners [--check]" "write the README banners and brand hero, or fail when one is stale"
   group "Board"
   row "board move N \"Column\" --note T --prd P --spec S --pr N --file F" "move a card and comment why, with links high to low; --skipped T flags it"
   row "board effort estimate|actual N T | report" "estimate before, actual after, and the ratio per card"
@@ -93,6 +93,7 @@ check() {
     fi
     sr "legacy names" "$PY" scripts/checks/check_code.py legacy
     sr banners "$PY" scripts/generators/make_banners.py --check
+    sr "brand hero" "$PY" scripts/generators/make_brand_hero.py --check
     sr docs "$PY" scripts/checks/check_docs.py
     sr versions "$PY" scripts/checks/check_versions.py
     sr adr "$PY" scripts/checks/check_adr.py
@@ -159,7 +160,7 @@ case "$cmd" in
   test) test_all "$@" ;;
   check) check "$@" ;;
   trace) go "$PY" scripts/checks/trace_report.py "$@" ;;
-  banners) go "$PY" scripts/generators/make_banners.py "$@" ;;
+  banners) go "$PY" scripts/generators/make_banners.py "$@" && go "$PY" scripts/generators/make_brand_hero.py "$@" ;;
   board) board "$@" ;;
   gate) gate "$@" ;;
   version) go "$PY" scripts/checks/check_versions.py "$@" ;;

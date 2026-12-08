@@ -3,11 +3,14 @@
 
 Usage: python scripts/setup/onboard.py            create what is missing
        python scripts/setup/onboard.py --template-board OWNER/NUMBER   copy this board instead of the public one ("none": build from scratch)
+       python scripts/setup/onboard.py --brand   only the look: asks about the app icon and palette (a terminal), then saves them
+         flags: --icon PATH  --brand-from HEX  --brand-to HEX  --app-name TEXT  --tagline TEXT  (no flag and no terminal: nothing changes)
        python scripts/setup/onboard.py --fields   only add the board fields that are missing (runs after a kit update)
        python scripts/setup/onboard.py --adopt    only set old docs, releases and commits aside (runs after a kit update)
        python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
        python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
 Template board: --template-board, else SDD_TEMPLATE_BOARD in .sdd/config.env, else the public kit board. A private one works when gh can read it.
+Look: colours come from --brand-from/--brand-to, else are picked from the icon (.svg or .png), else the kit pair; saved as SDD_BRAND_* in .sdd/config.env.
 Needs: gh signed in with the `project` scope (gh auth refresh -s project). Settings come from .sdd/config.env.
 After it: add the repo secret BOARD_TOKEN (a token with repo and project scopes) so CI can read and move the board.
 """
@@ -21,7 +24,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "generators"))
 from ghfriendly import explain  # noqa: E402
+import brand  # noqa: E402
+from brand import clean_hex, resolve  # noqa: E402
 from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT, TEMPLATE_BOARD  # noqa: E402
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
@@ -233,10 +239,85 @@ def ruleset(disable: bool) -> None:
     print("ruleset " + ("disabled" if disable else "applied"))
 
 
+BRAND_FLAGS = {"--icon": "SDD_BRAND_ICON", "--brand-from": "SDD_BRAND_FROM", "--brand-to": "SDD_BRAND_TO", "--app-name": "SDD_APP_NAME", "--tagline": "SDD_TAGLINE"}
+BRAND_DOC = (
+    "# Your look. Palette: SDD_BRAND_FROM/TO (hex); empty means picked from SDD_BRAND_ICON (an .svg or .png path in the repo), else the kit pair.\n"
+    "# SDD_APP_NAME and SDD_TAGLINE feed the README hero (scripts/generators/make_brand_hero.py); SDD_BRAND_CHIPS is optional, \"one|two|three\".\n"
+    "# Change them, then run scripts/dev.sh banners.\n"
+)
+
+
+def brand_flags(argv: list[str]) -> dict[str, str]:
+    """Return the config key and value of every brand flag in argv (--icon PATH and so on)."""
+    found = {}
+    for flag, key in BRAND_FLAGS.items():
+        if flag in argv:
+            index = argv.index(flag) + 1
+            found[key] = argv[index] if index < len(argv) else ""
+    return found
+
+
+def ask_brand(ask=input) -> dict[str, str]:
+    """Ask the owner about the icon and palette; return the answers (an empty dict when the app has neither)."""
+    if ask("Does the app have an icon and a colour palette? [y/N] ").strip().lower() not in ("y", "yes"):
+        return {}
+    questions = (
+        ("SDD_BRAND_ICON", "Icon path in this repo (.svg or .png, Enter to skip): "),
+        ("SDD_BRAND_FROM", "Palette colour one, hex (Enter: picked from the icon): "),
+        ("SDD_BRAND_TO", "Palette colour two, hex (Enter: picked from the icon): "),
+        ("SDD_APP_NAME", "App name for the README hero (Enter to skip): "),
+        ("SDD_TAGLINE", "Tagline (Enter to skip): "),
+    )
+    answers = {key: ask(text).strip() for key, text in questions}
+    return {k: v for k, v in answers.items() if v}
+
+
+def save_config(root: Path, values: dict[str, str]) -> None:
+    """Write KEY="value" lines into root/.sdd/config.env: replace a key that is there, append the rest with their docs."""
+    config = root / ".sdd" / "config.env"
+    text = config.read_text()
+    new = [k for k in values if not re.search(rf"(?m)^{k}=", text)]
+    for key, value in values.items():
+        line = f'{key}="{value}"'
+        text = re.sub(rf"(?m)^{key}=.*$", lambda _: line, text) if key not in new else text
+    if new:
+        text = text.rstrip("\n") + "\n" + ("" if "SDD_BRAND_ICON" in text else BRAND_DOC)
+        text += "".join(f'{k}="{values[k]}"\n' for k in new)
+    config.write_text(text)
+
+
+def setup_brand(argv: list[str], root: Path = ROOT, interactive: bool | None = None, ask=input) -> dict[str, str]:
+    """Save the app's look. Flags win; with none and a terminal, ask; otherwise change nothing. Returns what was saved."""
+    answers = brand_flags(argv)
+    cfg = brand.config_values(root)
+    asked_before = bool(cfg.get("SDD_BRAND_ICON") or cfg.get("SDD_APP_NAME"))
+    if not answers and not asked_before and (sys.stdin.isatty() and sys.stdout.isatty() if interactive is None else interactive):
+        answers = ask_brand(ask)
+    for key in ("SDD_BRAND_FROM", "SDD_BRAND_TO"):
+        if key in answers and not clean_hex(answers[key]):
+            sys.exit(f"{key} must be a hex colour like #22d3ee, got: {answers[key]}")
+        if key in answers:
+            answers[key] = clean_hex(answers[key])
+    if not answers:
+        return {}
+    found = resolve(root, answers.get("SDD_BRAND_FROM", ""), answers.get("SDD_BRAND_TO", ""), answers.get("SDD_BRAND_ICON", ""))
+    if found.source == "icon":
+        answers.setdefault("SDD_BRAND_FROM", found.start)
+        answers.setdefault("SDD_BRAND_TO", found.end)
+    save_config(root, answers)
+    print(f"look saved in .sdd/config.env (colours {found.start} to {found.end}, from the {found.source}): run scripts/dev.sh banners")
+    if found.note:
+        print("note:", found.note)
+    return answers
+
+
 def main(argv: list[str]) -> int:
     """Run the onboarding steps."""
     if not OWNER or not REPO_NAME:
         sys.exit("fill SDD_OWNER and SDD_REPO in .sdd/config.env first")
+    if "--brand" in argv:  # only the look
+        setup_brand(argv, interactive=True if not brand_flags(argv) else None)
+        return 0
     if "--disable-ruleset" in argv:
         ruleset(True)
         return 0
@@ -246,6 +327,7 @@ def main(argv: list[str]) -> int:
     if "--adopt" in argv:  # after a kit update: only set aside what an older repo cannot satisfy
         adopt_old_work()
         return 0
+    setup_brand(argv)
     project = ensure_project(pick_template(argv))
     save_project_number(int(project["number"]))
     set_columns(project)

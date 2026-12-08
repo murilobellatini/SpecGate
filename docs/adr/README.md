@@ -33,3 +33,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0023 | [Kit files change only in a kit update](0023-kit-files-change-only-in-a-kit-update.md) | Accepted |
 | 0024 | [Skip tests for code that already passed](0024-skip-tests-for-code-that-already-passed.md) | Accepted |
 | 0025 | [The template board is a setting](0025-template-board-is-a-setting.md) | Accepted |
+| 0026 | [Brand look from the app icon](0026-brand-look-from-the-app-icon.md) | Accepted |
