@@ -14,7 +14,7 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Commit and PR titles: `type(scope): plain words`, 60 characters at most | `check_commit_msg.py` | commit-msg hook, CI |
 | A card moves only with its fields filled | `fields.py` | `board move` |
 | PRD, SPEC and `feat` ADR exist, even if approval is skipped | `check_spec_pair.py`, `releases.py` | pre-push, CI |
-| Finished branches go | `board clean` | pre-push, CI |
+| Finished and obsolete branches go | `board clean` | pre-push, CI |
 | Every release has a PR, merged on your yes | pre-push, CI, ruleset, `merge_queue.py` | pre-push, CI, GitHub |
 | No direct push to `main`, squash only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
 | Version, changelog and tag agree | `releases.py` | pre-push, CI |
