@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.27.2
+
+The branch cleanup now also removes a branch that has no pull request once its work is in main.
+
+- A branch whose files match main is deleted, locally and on GitHub.
+- A branch in use, with an open PR or in a worktree is kept.
+- The pre-push and post-merge hooks and CI apply the rule.
+
 ## 0.27.1
 
 The new visuals now come with a sentence that says what they show.
