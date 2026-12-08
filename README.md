@@ -18,6 +18,12 @@ The agent does the work. You say yes.
 
 ---
 
+## What sets it apart
+
+![What each tool covers: specgate covers spec writing, board, gates, approval, releases and updates](docs/assets/diagrams/compare.svg)
+
+Other tools help you write the spec. specgate keeps the agent inside it, and proves it with code. [The details](docs/compare.md)
+
 ## Why specgate
 
 AI coding agents are fast and sure of themselves. Without a process they build the wrong thing quickly, skip the spec, and close their own tickets. specgate puts a small, strict process around them, and checks it with code, not with promises.

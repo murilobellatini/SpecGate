@@ -43,6 +43,7 @@ usage() {
   group "Board"
   row "board move N \"Column\" --note T --prd P --spec S --pr N --file F" "move a card and comment why, with links high to low; --skipped T flags it"
   row "board effort estimate|actual N T | report" "estimate before, actual after, and the ratio per card"
+  row "board limits" "GitHub API calls left and when they reset (see the FAQ on rate limits)"
   row "board skipped" "how many cards skipped a step (the Skipped field), and which"
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
   row "board queue [--enqueue N]" "merge the next green pull request, in order"
@@ -114,6 +115,7 @@ board() {
     models) go "$PY" scripts/board/set_models.py "$@" ;;
     new) go "$PY" scripts/board/new_issue.py "$@" ;;
     effort) go "$PY" scripts/board/effort.py "$@" ;;
+    limits) go gh api rate_limit --jq '.resources|"graphql: \(.graphql.remaining) of \(.graphql.limit) left, resets \(.graphql.reset|strftime("%H:%M:%S")) UTC\ncore:    \(.core.remaining) of \(.core.limit) left"' ;;
     move) go "$PY" scripts/board/transition.py "$@" ;;
     skipped) go "$PY" scripts/board/flag_skipped.py report ;;
     *) usage >&2; exit 2 ;;

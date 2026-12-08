@@ -36,6 +36,13 @@ One CI job per pull request. Tests never call a paid API. The board and merge qu
 </details>
 
 <details>
+<summary><b>GitHub says "API rate limit exceeded". What now?</b></summary>
+
+GitHub allows 5,000 GraphQL points an hour per user, shared by every tool and agent you run. Board commands (`board move`, `board sync`, `onboard`) read the whole board, so a busy hour can use it up. Wait for the reset and try again. `scripts/dev.sh board limits` shows what is left and when it resets. Fewer parallel agents and fewer `board sync` runs keep you under it.
+
+</details>
+
+<details>
 <summary><b>The board setup failed. What now?</b></summary>
 
 `onboard.py` sets the six columns through GitHub's GraphQL API. If that changes, create the columns by hand (Backlog, Specification, Spec Review, In Development, Acceptance, Done) and run the script again for fields and labels.
