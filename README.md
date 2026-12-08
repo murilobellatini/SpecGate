@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.29.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.30.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -26,7 +26,7 @@ Other tools help you write the spec. SpecGate keeps the agent inside it, and pro
 
 ## Why SpecGate
 
-AI agents are fast and sure of themselves. Without a process they build the wrong thing, skip the spec, and close their own tickets. SpecGate checks a small, strict process with code, not promises.
+AI agents are fast and sure of themselves. Without a process they build the wrong thing and close their own tickets. SpecGate checks a small, strict process with code.
 
 - **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed before any build.
 - **Three gates, decided by you.** Idea, spec, done. A build without your recorded yes fails in the git hook and in CI.
@@ -37,7 +37,7 @@ AI agents are fast and sure of themselves. Without a process they build the wron
 
 ## Built on GitHub
 
-No new tool to learn. SpecGate wires together what GitHub already has.
+SpecGate wires together what GitHub already has.
 
 <details>
 <summary><b>What it uses on GitHub</b></summary>
@@ -94,6 +94,7 @@ No AI? Run the `curl` command yourself. It copies the template, creates the boar
 | [One command](docs/cli.md) | The grouped CLI |
 | [What is inside](docs/inside.md) | Files you get |
 | [Kit and your repo](docs/kit-and-your-repo.md) | What it ships, what you own |
+| [Brand look](docs/brand-look.md) | Icon and colours |
 | [Other tools](docs/compare.md) | How it differs from Spec Kit and OpenSpec |
 | [FAQ](docs/faq.md) | Honest limits |
 

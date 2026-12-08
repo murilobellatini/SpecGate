@@ -5,6 +5,16 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.30.0
+
+Your app's icon and colours now set the look of the README hero, banners and diagrams.
+
+- Onboarding asks if the app has an icon and a palette, and saves the answers in `.sdd/config.env`.
+- New onboarding flags: `--icon`, `--brand-from`, `--brand-to`, `--app-name`, `--tagline`.
+- Colours come from your palette, else the icon (SVG or PNG, no new packages), else the kit pair.
+- New `make_brand_hero.py` writes `brand-hero.svg`; `dev.sh banners` and `check` run it.
+- Copier's palette questions default to empty, so an explicit palette is a real choice.
+
 ## 0.29.0
 
 Onboarding was run live on a private scratch repo, and the template board became a setting.

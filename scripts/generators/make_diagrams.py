@@ -12,12 +12,15 @@ import sys
 from html import escape
 from pathlib import Path
 
+from brand import resolve
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "assets" / "diagrams"
 
 FONT = "'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = "'JetBrains Mono','DejaVu Sans Mono','Liberation Mono',monospace"
-VIOLET, CYAN, GREEN, LIGHT, AMBER = "#8b5cf6", "#22d3ee", "#4cd08a", "#a9c1e0", "#f5b942"
+GREEN, LIGHT, AMBER = "#4cd08a", "#a9c1e0", "#f5b942"
+CYAN, VIOLET = resolve(ROOT).pair  # the brand pair: .sdd/config.env, else the app icon, else the kit's cyan and violet
 NEUTRAL = "#6b7a96"  # about 4.3:1 on both white and #0d1117
 BORDER = "#7f9bbf"
 GRADIENT_BOX = (300, 200, 860, 700)  # the default x1, y1, x2, y2 of the edge gradient

@@ -27,6 +27,13 @@ Docs that evoke trust and professionalism, and make people want to start. Same l
 - Diagram: a small generator script beside `make_banners.py`, output in `docs/assets/diagrams/`. Put one plain sentence before it saying what it shows and how to read it; a picture alone is never enough. Put a mermaid version in `<details>` as a fallback.
 - Numbers come from the repo (counted by the script), never typed by hand.
 
+## Brand look (at onboarding)
+- Ask the owner: "Does the app have an icon and a colour palette?" Any AI tool that reads AGENTS.md can do it; no terminal prompt needed.
+- Yes: get the icon path (`.svg` or `.png`) and the colours if they have them. Run `python3 scripts/setup/onboard.py --brand --icon PATH --brand-from HEX --brand-to HEX --app-name NAME --tagline LINE`. Colours left out are picked from the icon.
+- No palette and no icon: offer three colour pairs that fit the app, let the owner choose, pass the pair with `--brand-from` and `--brand-to`.
+- Then `scripts/dev.sh banners`: banners and the hero (`brand-hero.svg`) take the colours. Show the hero in the README start. A diagram generator uses `brand.resolve(ROOT).pair` from `scripts/generators/brand.py`.
+- Details: `docs/brand-look.md` in SpecGate.
+
 ## Check
 Render the SVG with `chromium --headless --no-sandbox --screenshot=out.png --window-size=1280,500 page.html` and look: no overlaps, no cut text. Run `scripts/dev.sh docs` and `scripts/dev.sh headers`.
 

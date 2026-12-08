@@ -47,6 +47,6 @@ One job per skill. Each ends with a **See also** line that names its neighbours,
 | Skill | When to use it | Folder |
 |---|---|---|
 | write-short | Any issue, PR, doc or reply: lead paragraph, bullets only if needed, as short as possible | [.claude/skills/write-short](../.claude/skills/write-short/SKILL.md) |
-| visual-docs | Banners and diagrams for repo docs | [.claude/skills/visual-docs](../.claude/skills/visual-docs/SKILL.md) |
+| visual-docs | Banners and diagrams for repo docs, in the app icon and palette look (asked at onboarding) | [.claude/skills/visual-docs](../.claude/skills/visual-docs/SKILL.md) |
 | tidy-up | Group code, folders and docs so the repo reads at a glance | [.claude/skills/tidy-up](../.claude/skills/tidy-up/SKILL.md) |
 | cli-design | Write a CLI with grouped commands that humans can scan | [.claude/skills/cli-design](../.claude/skills/cli-design/SKILL.md) |

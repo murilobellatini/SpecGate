@@ -8,5 +8,6 @@
   {"id": "split", "icon": "layers", "title": "Kit and your repo", "subtitle": "What SpecGate ships, what you own, what stays here"},
   {"id": "inside", "icon": "layers", "title": "What is inside", "subtitle": "Rules, skills, gates, hooks, CI, releases"},
   {"id": "compare", "icon": "clipboard", "title": "Other tools", "subtitle": "They write the spec. We run the process."},
+  {"id": "brand", "icon": "bell", "title": "Your brand look", "subtitle": "Icon and palette in the hero, banners and diagrams"},
   {"id": "faq", "icon": "file", "title": "Honest limits and FAQ", "subtitle": "What it proves, and what it does not"}
 ]
