@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# After a pull on main: move the cards of merged PRs and delete finished branches.
+[ "$(git branch --show-current)" = main ] || exit 0
+python3 template/scripts/board/sync_board.py >/dev/null 2>&1 || echo "post-merge: board sync skipped"
+python3 template/scripts/board/clean_branches.py >/dev/null 2>&1 || true
+exit 0

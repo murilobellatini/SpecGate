@@ -394,6 +394,24 @@ def test_skills_are_disambiguated() -> None:
     assert problems == []
 
 
+def test_sub_agents_rule_and_worktree_skill() -> None:
+    """The constitution says sub-agents first, AGENTS.md points to it, and the worktree skill ships."""
+    root = Path(__file__).resolve().parents[2]
+    assert "**Sub-agents first:**" in (root / "CONSTITUTION.md").read_text()
+    assert "Sub-agents first" in next(root.glob("AGENTS.md*")).read_text()
+    assert (root / ".claude" / "skills" / "worktree" / "SKILL.md").exists()
+    assert "worktree" in (root / "docs" / "skills.md").read_text()
+
+
+def test_merge_moves_the_card_to_done_when_gated() -> None:
+    """With gates on, a merged PR is the owner's yes: Done and close. With gates off it still goes to Acceptance."""
+    import sync_board as sb  # noqa: PLC0415
+
+    assert sb.next_move("In Development", True, ["MERGED"], gated=True) == ("Done", True)
+    assert sb.next_move("Acceptance", True, ["MERGED"], gated=True) == ("Done", True)
+    assert sb.next_move("In Development", True, ["MERGED"], gated=False) == ("Acceptance", False)
+
+
 def test_links_survive_the_merge() -> None:
     """File links name a commit, a tag or main, never a branch that is deleted after the merge."""
     import check_links as cl  # noqa: PLC0415

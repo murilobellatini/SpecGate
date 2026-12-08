@@ -1,0 +1,29 @@
+---
+name: worktree
+type: Skill
+description: "Work in parallel without collisions: one git worktree per agent or card, the merge queue lands the PRs in order. Use when a sub-agent or another agent works on the same repo, or a card needs its own folder."
+---
+# worktree: one folder per card
+
+A worktree is a second checkout of the repo on its own branch. Two agents never share a folder, so they never overwrite each other. Rule: `CONSTITUTION.md` (Sub-agents first, Small PRs).
+
+## When
+- A sub-agent builds a card while you work on another.
+- Another agent already runs on the repo (`git worktree list`, `tmux ls`).
+- A long task must not disturb your working folder.
+
+Working alone on one card: stay in the main folder, no worktree.
+
+## Steps
+1. **Create.** `git worktree add ../<repo>-<card> -b <type>/<topic> origin/main`. One worktree, one branch, one card.
+2. **Hand over.** Give the sub-agent the path and a brief (goal, files, rules, "answer in 5 lines max"). It commits with `Refs #n` and pushes; the pre-push hook opens the draft PR.
+3. **Land.** A green PR goes to the merge queue (skill `close`). Never force push, never merge by hand.
+4. **Clean up.** `git worktree remove ../<repo>-<card>`, then `scripts/dev.sh board clean`. GitHub deletes the remote branch.
+
+## Watch
+- Hooks run in each worktree: it needs the same tools as the main folder.
+- A conflict names its files: fix them on the branch (merge `main` in), push, and the queue retries.
+- Never leave a worktree behind: `git worktree prune` lists stale ones.
+
+## See also
+One job per skill: `board` (which card next), `close` (landing), `bundle-release` (many cards at once), `pick-model` (the model per sub-agent).

@@ -35,6 +35,7 @@ One job per skill. Each ends with a **See also** line that names its neighbours,
 | deliver | After approval: small releases, tests, tags, status updates | [.claude/skills/deliver](../.claude/skills/deliver/SKILL.md) |
 | bundle-release | Many cards at once: one compatible release, strict merge order, night retries | [.claude/skills/bundle-release](../.claude/skills/bundle-release/SKILL.md) |
 | hooks | Install or debug the pre-push test gate | [.claude/skills/hooks](../.claude/skills/hooks/SKILL.md) |
+| worktree | One folder per card for parallel agents; the merge queue lands the PRs | [.claude/skills/worktree](../.claude/skills/worktree/SKILL.md) |
 | board | Run the work board: build what the owner approved into In Development, open PRs, merge green ones, keep cards current | [.claude/skills/board](../.claude/skills/board/SKILL.md) |
 | close | Land a PR: merge on green, close the issue with links, move the card, clean up | [.claude/skills/close](../.claude/skills/close/SKILL.md) |
 

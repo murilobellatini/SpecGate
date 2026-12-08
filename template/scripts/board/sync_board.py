@@ -3,7 +3,8 @@
 
 Usage: python scripts/board/sync_board.py [--dry-run]
 Rules (the owner moves cards into Specification, In Development and Done; see the constitution):
-- In Development + a pull request is merged  ->  move the card to Acceptance, but only a pull request merged after
+- In Development or Acceptance + a pull request is merged, gates on  ->  Done, and close the issue (the merge is the owner's yes).
+- In Development + a pull request is merged, gates off  ->  move the card to Acceptance, but only a pull request merged after
   the card's last move into In Development counts (a card sent back for another round waits for a newer one).
 - In Development + only open pull requests   ->  stays when gates are off (Acceptance means merged); with gates on
   (chat or manual) a ready pull request moves the card to Acceptance: it waits there for your yes, then Done, then the queue merges.
@@ -167,6 +168,8 @@ def next_move(
         return None, True
     if agent_open:
         return None, False
+    if gated and status in (IN_DEVELOPMENT, ACCEPTANCE) and "MERGED" in pr_states:
+        return DONE, True  # gates on: the owner merged it, which is the yes, so the card is Done and the issue closes
     if status == IN_DEVELOPMENT and "MERGED" in pr_states:
         return ACCEPTANCE, False
     if gated and status == IN_DEVELOPMENT and "READY" in pr_states:

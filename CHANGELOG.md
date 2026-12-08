@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.22.0
+
+A merge now moves its card to Done and closes the issue, by code. Work goes to sub-agents first: a constitution rule sets the brief (goal, files, rules, a short answer), and a new worktree skill gives each agent its own folder.
+
 ## 0.21.0
 
 Links in comments and PRs now point to a commit, so they still open after the branch is deleted. Skills have one job each and point to their neighbours. A new cli-design skill shows how to write a command line that humans can scan, and SpecGate links the shared skills into its own folder.

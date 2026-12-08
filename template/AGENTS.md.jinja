@@ -9,13 +9,13 @@ This repo is spec-driven: [[ owner_name ]] decides what ships, the AI drafts spe
 
 ## Workflow
 
-Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `tidy-up`, `cli-design`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
+Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `tidy-up`, `cli-design`, `worktree`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
 
 1. **Kit update first.** An open issue labelled `kit-update` (Priority 1 Critical, made by `scripts/dev.sh update`) comes before any other work: tell the owner, move it to In Development, resolve every conflict marker on its branch keeping the repo's intent and the kit's rule, then push.
 2. **Decisions first.** Before you advise on a concept or open an issue, run `scripts/dev.sh context "<topic>"` and read the ADRs, PRDs and SPECs it lists (headers first). Cite them in the issue; a new decision becomes an ADR (skill `decide`). `board new` refuses an issue that ignores related ones.
 3. **Scan cheaply.** Run `scripts/dev.sh headers` (type and title of every markdown file) or read only the first 10 lines of a file. Open the whole file only when its header says it matters.
 4. **No hidden work.** Never change anything without an issue whose card is in In Development. Batch issues only when similar, else one each. Building starts only when the card is in In Development, even if the spec review was skipped. Skipping a step (spec, approval)? Tell the owner now and move with `scripts/dev.sh board move <n> "In Development" --note "..." --skipped "<steps, why>"`: it sets the Skipped pill. Every move of a card leaves a comment in the owner's style, with links high to low (`--prd`, `--spec`, `--pr`, `--file`; Acceptance needs the PR and a file to test), so use `board move`, never drag silently; pre-push fails when a column has no comment.
-5. New ask: skill `issue`. Build only cards the owner approved into In Development: skill `board`.
+5. New ask: skill `issue`. Build only cards the owner approved into In Development: skill `board`. Delegate the work to sub-agents (`CONSTITUTION.md`, Sub-agents first).
 6. Read `CONSTITUTION.md` and the SPEC of your issue (`specs/releases/`; `specs/SPEC.md` is the index).
 7. No PRD? In a draft PR, write `specs/releases/PRD-vX.Y.Z.md` and `SPEC-vX.Y.Z.md` from the templates (same issue and version), ask for review.
 8. Write the test that proves each criterion, then the code, ticking the tasks.

@@ -12,7 +12,7 @@ The kit is shipped and updated for you. Your repo keeps its own identity. SpecGa
 | Part | Where |
 |---|---|
 | Rules and the constitution, with a check per rule | `AGENTS.md`, `CONSTITUTION.md` |
-| 15 skills | `.claude/skills/` |
+| 16 skills | `.claude/skills/` |
 | Gates, approvals, no hidden work, the move trail, the `Skipped` pill | `scripts/checks/`, `scripts/board/` |
 | Style, docs, OKF, outside link and version checks | `scripts/checks/` |
 | Typed data check (Python), kit update flow | `scripts/checks/check_shapes.py`, `scripts/setup/update_kit.py` |
