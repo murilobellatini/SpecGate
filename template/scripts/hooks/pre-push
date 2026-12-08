@@ -56,6 +56,7 @@ fi
 scripts/dev.sh python scripts/ci/releases.py check || stop "releases not consistent, push blocked"
 ok "releases consistent"
 scripts/dev.sh python scripts/checks/check_sequence.py || stop "src/ logic changed without a sequence diagram in the SPEC, push blocked"
+scripts/dev.sh python scripts/checks/check_kit_files.py || stop "a kit file changed with no reason, push blocked"
 # No hidden work: every pushed commit names an issue whose card is in a working column.
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
   scripts/dev.sh python scripts/checks/gates.py track || stop "a commit hides work: name its issue (Refs #n) and move the card to In Development, push blocked"

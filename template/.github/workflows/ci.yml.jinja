@@ -126,6 +126,11 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.ref }}
         run: python3 scripts/checks/check_sequence.py --range "origin/$BASE...HEAD"
+      - name: "Kit files change only in a kit update, or with a Kit-edit reason"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/checks/check_kit_files.py --base "origin/$BASE"
       - name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
         if: github.event_name == 'pull_request'
         run: python3 scripts/ci/releases.py check --base "origin/${{ github.event.pull_request.base.ref }}"

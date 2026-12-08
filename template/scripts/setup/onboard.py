@@ -2,10 +2,12 @@
 """Onboard this repo to the SDD workflow on GitHub: board, columns, fields, labels, hooks. Safe to run again.
 
 Usage: python scripts/setup/onboard.py            create what is missing
+       python scripts/setup/onboard.py --template-board OWNER/NUMBER   copy this board instead of the public one ("none": build from scratch)
        python scripts/setup/onboard.py --fields   only add the board fields that are missing (runs after a kit update)
        python scripts/setup/onboard.py --adopt    only set old docs, releases and commits aside (runs after a kit update)
        python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
        python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
+Template board: --template-board, else SDD_TEMPLATE_BOARD in .sdd/config.env, else the public kit board. A private one works when gh can read it.
 Needs: gh signed in with the `project` scope (gh auth refresh -s project). Settings come from .sdd/config.env.
 After it: add the repo secret BOARD_TOKEN (a token with repo and project scopes) so CI can read and move the board.
 """
@@ -20,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from ghfriendly import explain  # noqa: E402
-from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # noqa: E402
+from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT, TEMPLATE_BOARD  # noqa: E402
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
 TEXT_FIELDS = ["Waiting on", "PRD", "Package", "Files"]
@@ -49,49 +51,68 @@ def find_project() -> dict | None:
     return next((p for p in rows if p["title"] == PROJECT_TITLE), None)
 
 
-TEMPLATE_BOARD = ("murilobellatini", "2")  # public template board with the Backlog table and Kanban board views
+PUBLIC_TEMPLATE_BOARD = "murilobellatini/2"  # the kit's public board with the Backlog table and Kanban board views
 
 
-def copy_template_board() -> bool:
+def parse_board(text: str) -> tuple[str, str] | None:
+    """Turn "owner/number" into (owner, number); "none" or an empty text means no template, anything else stops."""
+    text = text.strip()
+    if text.lower() in ("", "none"):
+        return None
+    owner, _, number = text.partition("/")
+    if not owner or not number.isdigit():
+        sys.exit(f"template board must read OWNER/NUMBER or none, got: {text}")
+    return owner, number
+
+
+def pick_template(argv: list[str]) -> tuple[str, str] | None:
+    """The board to copy: the --template-board flag, else SDD_TEMPLATE_BOARD, else the public kit board."""
+    if "--template-board" in argv:
+        index = argv.index("--template-board") + 1
+        return parse_board(argv[index] if index < len(argv) else "")
+    return parse_board(TEMPLATE_BOARD or PUBLIC_TEMPLATE_BOARD)
+
+
+def copy_template_board(template: tuple[str, str]) -> bool:
     """Copy the template board (both views, all fields) to the owner; return False when it cannot be read."""
     done = subprocess.run(
-        [
-            "gh",
-            "project",
-            "copy",
-            TEMPLATE_BOARD[1],
-            "--source-owner",
-            TEMPLATE_BOARD[0],
-            "--target-owner",
-            OWNER,
-            "--title",
-            PROJECT_TITLE,
-            "--format",
-            "json",
-        ],
+        ["gh", "project", "copy", template[1], "--source-owner", template[0], "--target-owner", OWNER, "--title", PROJECT_TITLE, "--format", "json"],
         capture_output=True,
         text=True,
     )
     return done.returncode == 0
 
 
-def ensure_project() -> dict:
+def ensure_project(template: tuple[str, str] | None = None) -> dict:
     """Create the board when missing (copy of the template board, else from scratch), link it, and return it."""
     project = find_project()
     if project:
         print(f"board exists: #{project['number']} {PROJECT_TITLE}")
         return project
-    if copy_template_board():
+    if template and copy_template_board(template):
         print("board copied from the template: Backlog table and Kanban board views")
     else:
         gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
         print(
-            "note: template board not readable, created from scratch: add two views by hand, Backlog (table) and Board (Kanban)"
+            "note: no readable template board, created from scratch: add two views by hand, Backlog (table) and Board (Kanban)"
         )
     project = find_project() or sys.exit("board was created but not found")
     gh("project", "link", str(project["number"]), "--owner", OWNER, "--repo", REPO, check=False)
     print(f"board created: #{project['number']} {PROJECT_TITLE}")
     return project
+
+
+def save_project_number(number: int) -> None:
+    """Write the real board number into .sdd/config.env, so every script reads the board that was just made."""
+    config = ROOT / ".sdd" / "config.env"
+    text = config.read_text()
+    if re.search(r"(?m)^SDD_PROJECT_NUMBER=", text):
+        text = re.sub(r"(?m)^SDD_PROJECT_NUMBER=.*$", f"SDD_PROJECT_NUMBER={number}", text)
+    else:
+        text = text.rstrip("\n") + f"\nSDD_PROJECT_NUMBER={number}\n"
+    if text != config.read_text():
+        config.write_text(text)
+        print(f"SDD_PROJECT_NUMBER set to {number} in .sdd/config.env: commit it")
 
 
 def set_columns(project: dict) -> None:
@@ -220,12 +241,13 @@ def main(argv: list[str]) -> int:
         ruleset(True)
         return 0
     if "--fields" in argv:  # after a kit update: add the board fields a newer kit needs
-        ensure_fields(ensure_project())
+        ensure_fields(ensure_project(pick_template(argv)))
         return 0
     if "--adopt" in argv:  # after a kit update: only set aside what an older repo cannot satisfy
         adopt_old_work()
         return 0
-    project = ensure_project()
+    project = ensure_project(pick_template(argv))
+    save_project_number(int(project["number"]))
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
@@ -245,9 +267,7 @@ def main(argv: list[str]) -> int:
     subprocess.run([sys.executable, "scripts/setup/check_post_merge.py"], cwd=ROOT, check=False)  # one issue when a post-merge step fails
     if "--ruleset" in argv:
         ruleset(False)
-    print(
-        f"\nboard number: {project['number']} (set SDD_PROJECT_NUMBER in .sdd/config.env if it is not {project['number']})"
-    )
+    print(f"\nboard number: {project['number']} (saved in .sdd/config.env)")
     print("next: add the repo secret BOARD_TOKEN, then ask me for gate 0 on your first issue")
     return 0
 

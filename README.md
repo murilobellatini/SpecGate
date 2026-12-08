@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.27.2)
+![SpecGate](docs/assets/banners/hero.svg?v=0.29.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -80,7 +80,7 @@ To update later, copy this:
 Update SpecGate here: run `scripts/dev.sh update`, fix any conflicts it lists, and tell me what is new.
 ```
 
-No AI? Run the `curl` command yourself. It copies the template, creates the board and installs the hooks, without `sudo`, in about two minutes.
+No AI? Run the `curl` command yourself. It copies the template, creates the board and installs the hooks, without `sudo`, in about two minutes. Verified live on a private scratch repo.
 
 ## Read more
 

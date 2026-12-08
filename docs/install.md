@@ -36,6 +36,8 @@ Every answer lives in `.sdd/config.env`. Change it any time, no re-install.
 
 Onboarding copies a template board into your account. It has a **Backlog** table view, a **Board** Kanban view, six columns and fields for priority, package, PRD, waiting on and models.
 
+The copy comes from the kit's public board by default. To use your own, public or private, run `onboard.py --template-board OWNER/NUMBER` or set `SDD_TEMPLATE_BOARD` in `.sdd/config.env`. `none` builds the board from scratch. A private template needs a `gh` login that can read it.
+
 <details>
 <summary><b>Install by hand</b></summary>
 

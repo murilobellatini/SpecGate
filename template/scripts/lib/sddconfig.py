@@ -25,6 +25,8 @@ OWNER = _CFG.get("SDD_OWNER", "")
 REPO_NAME = _CFG.get("SDD_REPO", "")
 REPO = f"{OWNER}/{REPO_NAME}"
 PROJECT = int(_CFG.get("SDD_PROJECT_NUMBER", "1"))
+# Board copied at onboarding, OWNER/NUMBER (public or private) or "none"; empty means the kit's public board.
+TEMPLATE_BOARD = _CFG.get("SDD_TEMPLATE_BOARD", "")
 PROJECT_TITLE = _CFG.get("SDD_PROJECT_TITLE", "Delivery Tracker")
 # chat: the agent moves cards after the owner says yes in chat. manual: only the owner moves them. off: no approval check.
 EFFORT_FROM = int(_CFG.get("SDD_EFFORT_FROM", "0"))

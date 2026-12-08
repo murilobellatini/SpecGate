@@ -9,7 +9,7 @@ This repo is spec-driven: [[ owner_name ]] decides what ships, the AI drafts spe
 
 ## Workflow
 
-Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `tidy-up`, `cli-design`, `worktree`, `kit-feedback`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
+Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `reverse-engineer`, `mock`, `decide`, `deliver`, `agile-delivery`, `close`, `hooks`, `visual-docs`, `tidy-up`, `cli-design`, `worktree`, `kit-feedback`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
 
 1. **Kit update first.** An open issue labelled `kit-update` (Priority 1 Critical, made by `scripts/dev.sh update`) comes before any other work: tell the owner, move it to In Development, resolve every conflict marker on its branch keeping the repo's intent and the kit's rule, then push.
 2. **Decisions first.** Before you advise on a concept or open an issue, run `scripts/dev.sh context "<topic>"` and read the ADRs, PRDs and SPECs it lists (headers first). Cite them in the issue; a new decision becomes an ADR (skill `decide`). `board new` refuses an issue that ignores related ones.

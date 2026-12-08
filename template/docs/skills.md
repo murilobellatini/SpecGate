@@ -25,6 +25,7 @@ One job per skill. Each ends with a **See also** line that names its neighbours,
 | Skill | When to use it | Folder |
 |---|---|---|
 | pick-model | Before specifying or building an issue: the cheapest model that does it well, and a double check; sets the card fields `Spec model`, `Build model` with `scripts/board/set_models.py` | [.claude/skills/pick-model](../.claude/skills/pick-model/SKILL.md) |
+| reverse-engineer | Code has tests but no specs: rebuild PRD, SPEC and traceability, marked reconstructed, no code changes | [.claude/skills/reverse-engineer](../.claude/skills/reverse-engineer/SKILL.md) |
 | spec | Before building: PRD, mock, acceptance criteria, test strategy | [.claude/skills/spec](../.claude/skills/spec/SKILL.md) |
 | mock | Show the result (output, screenshots, clickable HTML) before any code | [.claude/skills/mock](../.claude/skills/mock/SKILL.md) |
 | decide | The owner faces a choice: options, recommendation, trade-offs; then an ADR in `docs/adr/` | [.claude/skills/decide](../.claude/skills/decide/SKILL.md) |
@@ -34,6 +35,7 @@ One job per skill. Each ends with a **See also** line that names its neighbours,
 | Skill | When to use it | Folder |
 |---|---|---|
 | deliver | After approval: small releases, tests, tags, status updates | [.claude/skills/deliver](../.claude/skills/deliver/SKILL.md) |
+| agile-delivery | The owner says "agile delivery": small releases, each tested and sent on to production without asking again | [.claude/skills/agile-delivery](../.claude/skills/agile-delivery/SKILL.md) |
 | bundle-release | Many cards at once: one compatible release, strict merge order, night retries | [.claude/skills/bundle-release](../.claude/skills/bundle-release/SKILL.md) |
 | hooks | Install or debug the pre-push test gate | [.claude/skills/hooks](../.claude/skills/hooks/SKILL.md) |
 | worktree | One folder per card for parallel agents; the merge queue lands the PRs | [.claude/skills/worktree](../.claude/skills/worktree/SKILL.md) |
