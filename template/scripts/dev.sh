@@ -34,12 +34,13 @@ usage() {
   row "postmerge [--no-issue]" "check the post-merge steps work; a failure opens one Critical issue"
   group "Quality"
   row "check [lint|types|trace]" "lint, types, code rules, banners, traceability"
-  row "test [args]" "run the SDD script tests and your project tests"
+  row "test [args]" "run the SDD script tests and your project tests; code that already passed is skipped (SDD_FORCE_TESTS=1 runs them)"
   group "Specs and docs"
   row "trace [--check]" "write docs/traceability.md; --check fails on a criterion with no test"
   row "version [--fix]" "check every version mention matches VERSION; --fix rewrites them"
   row "context \"topic\"" "related ADRs, PRDs and SPECs: read before you advise or open an issue"
   row "headers" "list every markdown file with its type and title (read this before opening files)"
+  row "kitfiles [--base REF]" "fail when a commit edits a kit file with no chore(kit) update or Kit-edit: reason"
   row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners, or fail when one is stale"
   group "Board"
@@ -108,9 +109,14 @@ check() {
 
 test_all() {
   step test
-  SR_LAST=1 sr "sdd scripts" "$PY" -m pytest -q tests/sdd
+  if [ "${DEV_DRY:-0}" != 1 ] && "$PY" scripts/checks/green_cache.py hit; then
+    echo "tests: green for this code, skipped (SDD_FORCE_TESTS=1 runs them)"
+    return
+  fi
+  SR_LAST=1 sr "sdd scripts" "$PY" -m pytest -q --ff tests/sdd
   if [ -n "${SDD_TEST_CMD:-}" ]; then SR_LAST=1 sr tests bash -c "$SDD_TEST_CMD $*"; fi
-  summary
+  # Only a fully green run is cached; a red one never is.
+  if summary; then go "$PY" scripts/checks/green_cache.py mark; else return 1; fi
 }
 
 board() {
@@ -160,6 +166,7 @@ case "$cmd" in
   context) go "$PY" scripts/checks/context.py "$@" ;;
   headers) go "$PY" scripts/checks/check_okf.py --list ;;
   docs) go "$PY" scripts/checks/check_docs.py "$@" ;;
+  kitfiles) go "$PY" scripts/checks/check_kit_files.py "$@" ;;
   write) go "$PY" scripts/checks/check_writing.py "$@" ;;
   python) exec "$PY" "$@" ;;
   -h|--help|help|"") usage ;;

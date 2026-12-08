@@ -54,5 +54,6 @@ jobs:
           python3 scripts/generators/make_banners.py --check
           python3 scripts/generators/make_visuals.py --check
           python3 scripts/generators/make_diagrams.py --check
+          python3 scripts/generators/make_kit_manifest.py --check
       - name: "Generate a sample for python, typescript and other, run each one's checks"
         run: bash tests/test_template.sh
