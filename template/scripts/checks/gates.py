@@ -37,7 +37,7 @@ from sync_board import (  # noqa: E402
 from sync_board import problems as close_problems  # noqa: E402
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import OWNER, PROJECT, REPO  # noqa: E402
+from sddconfig import GATE_MODE, OWNER, PROJECT, REPO  # noqa: E402
 
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 CLOSES = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
@@ -69,8 +69,9 @@ def violations(issues: list[int], statuses: dict[int, str], draft: bool = False)
     """Return one message per closed issue whose card is not allowed (drafts: also Specification, Spec Review)."""
     if not issues:
         return ["the PR closes no issue: add `Closes #<n>` for a card in In Development"]
-    allowed = {SPECIFICATION, SPEC_REVIEW, IN_DEVELOPMENT} if draft else {IN_DEVELOPMENT}
-    want = f"one of {', '.join(sorted(allowed))}" if draft else f"'{IN_DEVELOPMENT}'"
+    later = {"Acceptance", "Done"} if GATE_MODE != "off" else set()  # gates on: a ready PR waits in Acceptance for the owner's yes
+    allowed = {SPECIFICATION, SPEC_REVIEW, IN_DEVELOPMENT} if draft else {IN_DEVELOPMENT} | later
+    want = f"one of {', '.join(sorted(allowed))}" if draft or later else f"'{IN_DEVELOPMENT}'"
     return [
         f"#{n} is '{statuses.get(n, 'not on the board')}', not {want}" for n in issues if statuses.get(n) not in allowed
     ]
@@ -91,7 +92,7 @@ def board_statuses() -> dict[int, str]:
 
 def approval_problems(issues: list[int]) -> list[str]:
     """Return one message per issue without a valid gate 1 approval comment."""
-    from approvals import GATE_MODE, check, issue_comments, last_mover, manual_problem, spec_hash  # noqa: PLC0415
+    from approvals import check, issue_comments, last_mover, manual_problem, spec_hash  # noqa: PLC0415
     from sddconfig import AGENT_LOGINS  # noqa: PLC0415
 
     if GATE_MODE == "off":

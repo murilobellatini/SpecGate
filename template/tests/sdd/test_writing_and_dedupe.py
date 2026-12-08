@@ -243,3 +243,21 @@ def test_pr_enforcement_files_ship_together() -> None:
     rules = (root / ".github" / "main-ruleset.json").read_text()
     assert "gh pr create --draft" in flow and "branches-ignore: [main]" in flow
     assert '"pull_request"' in rules and '"context": "ci"' in rules
+
+
+def test_gated_pr_waits_in_acceptance_then_merges_from_done() -> None:
+    """With gates on, a ready PR moves the card to Acceptance; the queue merges only a Done card."""
+    import merge_queue as mq  # noqa: PLC0415
+    import sync_board as sb  # noqa: PLC0415
+
+    assert sb.next_move("In Development", True, ["READY"], gated=True)[0] == "Acceptance"
+    assert sb.next_move("In Development", True, ["READY"], gated=False)[0] is None
+    assert sb.current_round_states([{"state": "OPEN", "isDraft": False}, {"state": "OPEN", "isDraft": True}], "") == [
+        "READY",
+        "OPEN",
+    ]
+    pr = {"number": 5, "isDraft": False, "labels": [], "body": "Closes #9"}
+    column = mq.merge_column()
+    assert column == ("In Development" if mq.GATE_MODE == "off" else "Done")
+    assert mq.eligible([pr], {9: (column, None)}) == [pr]
+    assert mq.eligible([pr], {9: ("Acceptance", None)}) == ([pr] if column == "Acceptance" else [])

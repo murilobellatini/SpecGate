@@ -27,7 +27,7 @@ jobs:
           issue=$(git log origin/main..HEAD --format=%B | grep -oE '#[0-9]+' | head -1 || true)
           title=$(git log -1 --format=%s)
           body="Opened by SpecGate: every branch needs a PR. Mark it ready when the work is done; CI runs on ready PRs."
-          [ -z "$issue" ] || body="Refs $issue
+          [ -z "$issue" ] || body="Closes $issue
 
           $body"
           gh pr create --draft --base main --head "$BRANCH" --title "$title" --body "$body"

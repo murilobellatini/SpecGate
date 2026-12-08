@@ -163,6 +163,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
         run: python3 scripts/board/sync_board.py
+      - name: "Sync the board (a ready PR moves its card to Acceptance when gates are on)"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/board/sync_board.py
       - name: "Merge queue: merge the next green PR"
         if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
         env:

@@ -5,7 +5,8 @@ Usage: python scripts/board/sync_board.py [--dry-run]
 Rules (the owner moves cards into Specification, In Development and Done; see the constitution):
 - In Development + a pull request is merged  ->  move the card to Acceptance, but only a pull request merged after
   the card's last move into In Development counts (a card sent back for another round waits for a newer one).
-- In Development + only open pull requests   ->  stays (Acceptance means merged).
+- In Development + only open pull requests   ->  stays when gates are off (Acceptance means merged); with gates on
+  (chat or manual) a ready pull request moves the card to Acceptance: it waits there for your yes, then Done, then the queue merges.
 - Done + the issue is still open             ->  close the issue as completed.
 - A closed issue outside Acceptance and Done ->  move the card to Acceptance (rule: Close only via Acceptance),
   unless the owner moved the card after the issue closed.
@@ -25,7 +26,7 @@ from pathlib import Path as _Path
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
 from ghfriendly import explain  # noqa: E402
-from sddconfig import OWNER, PROJECT, PROJECT_TITLE, REPO  # noqa: E402
+from sddconfig import GATE_MODE, OWNER, PROJECT, PROJECT_TITLE, REPO  # noqa: E402
 
 # ---- board and column names: the one source (the constitution says what they mean)
 
@@ -84,22 +85,28 @@ def comment_missing(last_comment: str, moved_at: str) -> bool:
     return bool(moved_at) and (not last_comment or last_comment < moved_at)
 
 
-def standard_comment(pr_urls: list[str]) -> str:
+def standard_comment(pr_urls: list[str], merged: bool = False) -> str:
     """Return the comment posted when a card moves to Acceptance: what was done, the PR, what the owner does."""
     prs = ", ".join(pr_urls) or "no pull request"
+    if merged:
+        return (
+            f"Done and merged: {prs}. The card moved to Acceptance.\n\n"
+            "To move to Done: tick the owner items under `Check before closing`.\n"
+            "To push back: move the card to In Development and comment a few remarks."
+        )
     return (
-        f"Done and merged: {prs}. The card moved to Acceptance.\n\n"
-        "To move to Done: tick the owner items under `Check before closing`.\n"
+        f"Ready for your yes: {prs}. The card moved to Acceptance.\n\n"
+        "To accept: tick the owner items under `Check before closing`, then move the card to Done. The queue merges the PR.\n"
         "To push back: move the card to In Development and comment a few remarks."
     )
 
 
 def comment_on_move(
-    gh: Callable[..., object], number: int, moved_at: str, last_comment: str, pr_urls: list[str]
+    gh: Callable[..., object], number: int, moved_at: str, last_comment: str, pr_urls: list[str], merged: bool = False
 ) -> None:
     """Post the standard comment after a move to Acceptance, unless a comment already came after the move."""
     if comment_missing(last_comment, moved_at):
-        gh("issue", "comment", str(number), "--body", standard_comment(pr_urls))
+        gh("issue", "comment", str(number), "--body", standard_comment(pr_urls, merged))
 
 
 def problems(card: dict) -> list[str]:
@@ -134,12 +141,19 @@ def current_round_states(prs: list[dict], moved_at: str) -> list[str]:
     earlier round and is skipped. Timestamps are GitHub UTC strings, so plain comparison orders them.
     """
     return [
-        p["state"] for p in prs if not (p["state"] == "MERGED" and moved_at and (p.get("mergedAt") or "") < moved_at)
+        "READY" if p["state"] == "OPEN" and not p.get("isDraft", True) else p["state"]
+        for p in prs
+        if not (p["state"] == "MERGED" and moved_at and (p.get("mergedAt") or "") < moved_at)
     ]
 
 
 def next_move(
-    status: str, issue_open: bool, pr_states: list[str], agent_open: int = 0, owner_moved_after_close: bool = False
+    status: str,
+    issue_open: bool,
+    pr_states: list[str],
+    agent_open: int = 0,
+    owner_moved_after_close: bool = False,
+    gated: bool = False,
 ) -> tuple[str | None, bool]:
     """Return (new status or None, close the issue?) for one card.
 
@@ -153,6 +167,8 @@ def next_move(
     if agent_open:
         return None, False
     if status == IN_DEVELOPMENT and "MERGED" in pr_states:
+        return ACCEPTANCE, False
+    if gated and status == IN_DEVELOPMENT and "READY" in pr_states:
         return ACCEPTANCE, False
     if status and not issue_open and not owner_moved_after_close and status not in (ACCEPTANCE, DONE):
         return ACCEPTANCE, False
@@ -233,7 +249,7 @@ def main(argv: list[str]) -> int:
     dry = "--dry-run" in argv
     items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
     issues = rest_issues()
-    prs = gh_json("pr", "list", "--state", "all", "--limit", "200", "--json", "state,body,mergedAt,url")
+    prs = gh_json("pr", "list", "--state", "all", "--limit", "200", "--json", "state,body,mergedAt,url,isDraft")
     closing: dict[int, list[dict]] = {}
     for pr in prs:  # type: ignore[union-attr]
         for number in re.findall(r"(?i)\bcloses #(\d+)", pr["body"] or ""):
@@ -258,14 +274,16 @@ def main(argv: list[str]) -> int:
             current_round_states(closing.get(number, []), moved_at if status == IN_DEVELOPMENT else ""),
             len(unticked(issue["body"])[0]),
             bool(moved_at and closed_at and moved_at > closed_at),
+            GATE_MODE != "off",
         )
         if new_status:
             print(f"#{number}: {item['status']} -> {new_status}")
         if new_status and not dry:
             move_item(item["id"], project_id, status_field["id"], options[new_status])
         if new_status == ACCEPTANCE and not dry:
-            urls = [p["url"] for p in closing.get(number, []) if p["state"] == "MERGED"]
-            comment_on_move(gh_run, number, moved_at, last_comment_time(number), urls)
+            urls = [p["url"] for p in closing.get(number, []) if p["state"] in ("MERGED", "OPEN")]
+            merged = any(p["state"] == "MERGED" for p in closing.get(number, []))
+            comment_on_move(gh_run, number, moved_at, last_comment_time(number), urls, merged)
         if close:
             print(f"#{number}: Done, closing the issue")
         if close and not dry:

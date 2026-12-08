@@ -40,11 +40,11 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Backlog first:** every ask becomes an issue on the board with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
 - **Columns:** Backlog, Specification, Spec Review, In Development, Acceptance, Done.
 - **Gates:** the owner decides at gate 0 (idea goes to Specification), gate 1 (spec approved, the only build trigger) and gate 2 (accepted, Done). How is set once in `.sdd/config.env` (`SDD_GATE_MODE`): `chat` (default): the agent asks one plain question in chat and on a yes records the owner's own words with `scripts/checks/approvals.py approve` and moves the card; an approval is tied to the spec files, so an edited spec needs a new yes, and no quote means no move. `manual`: only the owner moves those cards. `off`: no check. Before gate 1, agents write only specs, in a draft PR.
-- **Agent moves:** Backlog to Specification after gate 0; Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/board/sync_board.py`).
+- **Agent moves:** Backlog to Specification after gate 0; Specification to Spec Review when the draft is ready; In Development to Acceptance when the PR is ready (`scripts/board/sync_board.py`); after the owner's yes, Done.
 - **Small PRs:** one concern per PR, in its own worktree.
 - **Pre-push only:** tests and checks run only in the pre-push hook. Never run `scripts/dev.sh test` or `check` by hand before pushing; commit often, push once, fix and push again only if it fails.
 - **Pull request:** every branch gets a PR. The `open-pr` workflow opens a draft at the first push; mark it ready and CI (`ci`) runs. The ruleset blocks merges without a PR and a green `ci`.
-- **Merge queue:** an agent is done at a green, queued PR; it need not wait. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
+- **Merge queue:** the queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`. Gates on (`chat`, `manual`): a ready PR moves its card to Acceptance and waits for the owner's yes; Done merges it. Gates `off`: a green ready PR merges by itself.
 - **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, and gate 2 moves it to Done. Every close has a reason comment. The agent ticks `Check before closing` items with proof; open ones end `(owner)` with a link.
 - **Pushback:** Acceptance back to In Development.
 - **Clean up:** after the merge, delete the branch and worktree.

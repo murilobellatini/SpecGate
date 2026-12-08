@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.17.0
+
+A PR now waits for your yes. With gates on, a ready PR moves its card to Acceptance, Done merges it, and with gates off a green PR merges by itself. The draft PR now says `Closes #n`.
+
 ## 0.16.0
 
 Every branch gets a pull request: a workflow opens a draft at the first push. Release notes list the issues and PRs as links. The README gains a Built on GitHub table.

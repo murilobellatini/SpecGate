@@ -20,10 +20,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 import sys as _sys
 from pathlib import Path as _Path
 
-from sync_board import IN_DEVELOPMENT  # noqa: E402
+from sync_board import DONE, IN_DEVELOPMENT  # noqa: E402
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import OWNER, PROJECT  # noqa: E402
+from sddconfig import GATE_MODE, OWNER, PROJECT  # noqa: E402
 
 FIELD = "Queue"
 FIX = "needs-fix"
@@ -81,12 +81,17 @@ def has_label(pr: dict, name: str) -> bool:
     return any(label["name"] == name for label in pr.get("labels", []))
 
 
+def merge_column() -> str:
+    """Return the column a card must sit in before its PR merges: Done after the owner's yes, In Development when gates are off."""
+    return IN_DEVELOPMENT if GATE_MODE == "off" else DONE
+
+
 def eligible(prs: list[dict], cards: dict) -> list[dict]:
-    """Keep ready PRs whose card is In Development and that are not waiting for a fix (AC-Q1.1)."""
+    """Keep ready PRs whose card is in the merge column and that are not waiting for a fix (AC-Q1.1)."""
     out = []
     for pr in prs:
         card = cards.get(issue_of(pr) or -1)
-        if not pr["isDraft"] and card and card[0] == IN_DEVELOPMENT and not has_label(pr, FIX):
+        if not pr["isDraft"] and card and card[0] == merge_column() and not has_label(pr, FIX):
             out.append(pr)
     return out
 

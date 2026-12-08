@@ -97,6 +97,8 @@ def transition(issue: int, column: str, note: str, skipped: str = "", move: bool
         raise SystemExit("note breaks the writing style: " + "; ".join(bad))
     if move:
         move_card(issue, column)
+    if move and column == "Done":
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "merge_queue.py")], check=False)  # the owner's yes: merge now
     subprocess.run(["gh", "issue", "comment", str(issue), "--repo", REPO, "--body", comment_text(column, note, skipped, links)], check=True, capture_output=True)
     if skipped:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
