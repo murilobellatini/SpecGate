@@ -306,6 +306,27 @@ def test_sync_board_main_runs_with_an_empty_board(monkeypatch: object) -> None:
     assert sb.main(["--dry-run"]) == 0
 
 
+def test_sequence_check_follows_the_logic_folders(tmp_path: Path) -> None:
+    """Code in a logic folder needs a diagram in a changed spec; tests and non-code files do not."""
+    import check_sequence as cs  # noqa: PLC0415
+
+    folder = cs.CODE_DIRS[0]
+    assert cs.is_logic(folder + "engine.py") and not cs.is_logic(folder + "test_engine.py")
+    assert not cs.is_logic(folder + "notes.md")
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs" / "a.md").write_text("```mermaid\nsequenceDiagram\n```")
+    assert cs.problem([folder + "engine.py"], tmp_path) != ""
+    assert cs.problem([folder + "engine.py", "specs/a.md"], tmp_path) == ""
+
+
+def test_tidy_up_skill_ships() -> None:
+    """The tidy-up skill is in the kit and named in the agent rules and the skills page."""
+    root = Path(__file__).resolve().parents[2]
+    assert (root / ".claude" / "skills" / "tidy-up" / "SKILL.md").exists()
+    rules = next(root.glob("AGENTS.md*")).read_text()
+    assert "tidy-up" in rules and "tidy-up" in (root / "docs" / "skills.md").read_text()
+
+
 def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -> None:
     """A second read inside the minute makes no gh call; limit texts are told apart from other errors."""
     import boardcache as bc  # noqa: PLC0415

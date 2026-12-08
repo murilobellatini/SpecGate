@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.20.0
+
+The sequence-diagram check follows each repo's logic folders, so SpecGate's own flows are drawn in its specs. A new tidy-up skill groups code, folders and docs so a repo reads at a glance.
+
 ## 0.19.1
 
 The board sync runs again. A local name hid the cached project id, and a test now keeps it working.

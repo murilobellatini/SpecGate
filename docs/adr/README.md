@@ -18,3 +18,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0008 | [Always document, even when approval is skipped](0008-always-document-even-when-approval-is-skipped.md) | Accepted |
 | 0009 | [Every release needs a PR and the owner's yes](0009-every-release-needs-a-pr-and-the-owners-yes.md) | Accepted |
 | 0010 | [One cached board read](0010-one-cached-board-read.md) | Accepted |
+| 0011 | [The sequence check follows the logic folders](0011-sequence-check-follows-the-logic-folders.md) | Accepted |

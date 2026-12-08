@@ -25,3 +25,4 @@ Plain-markdown work-process skills any AI coding tool can follow. Each is one fo
 | close | Land a PR: merge on green, close the issue with links, move the card, clean up | [.claude/skills/close](../.claude/skills/close/SKILL.md) |
 | hooks | Install or debug the pre-push test gate | [.claude/skills/hooks](../.claude/skills/hooks/SKILL.md) |
 | visual-docs | Banners and diagrams for repo docs | [.claude/skills/visual-docs](../.claude/skills/visual-docs/SKILL.md) |
+| tidy-up | Group code, folders and docs so the repo reads at a glance | [.claude/skills/tidy-up](../.claude/skills/tidy-up/SKILL.md) |
