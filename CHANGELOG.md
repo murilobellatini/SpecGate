@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+Every pushed commit must name an issue (`Refs #n`) whose card is in a working column, or the push stops. A `Skipped:` line passes with a flag.
+
+specgate now has a `SECURITY.md` and private vulnerability reports turned on.
+
 ## 0.7.0
 
 Docs are small pages in the hero look, and diagrams read on light and dark. Docs size, your writing style and a private-security rule are enforced.

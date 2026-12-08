@@ -12,7 +12,7 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every criterion names an existing test | `trace_report.py` | pre-push, CI |
 | No secrets committed | gitleaks | pre-commit, CI |
 | Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues, comments |
-| Every change has an issue in In Development; skipped steps are flagged | `gates.py go`, label `skipped-step` | pre-push, CI |
+| Every commit names an issue whose card is in a working column; skipped steps are flagged | `gates.py track`, `gates.py go`, label `skipped-step` | pre-push, CI |
 | Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
 | Docs stay small and in your style: line caps and a lead paragraph | `check_docs.py` | pre-push, CI |
 | No duplicate issues: search open and closed, then reopen, extend or explain | `new_issue.py` (`board new`) | every new issue |

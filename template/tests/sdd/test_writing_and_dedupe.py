@@ -54,6 +54,18 @@ def test_skip_is_flagged_not_silent() -> None:
     assert gates.skip_reason("Closes #4") == ""
 
 
+def test_track_blocks_hidden_work_and_flags_skips() -> None:
+    """A commit with no issue, or a card in Backlog, blocks; Skipped: passes with a flag."""
+    import gates  # noqa: PLC0415
+
+    board = {4: "In Development", 5: "Backlog"}
+    assert not gates.track_problems(["feat: x\n\nRefs #4"], board)
+    assert any("names no issue" in p for p in gates.track_problems(["feat: x"], board))
+    assert any("Backlog" in p for p in gates.track_problems(["feat: x\n\nRefs #5"], board))
+    flagged = gates.track_problems(["feat: x\n\nRefs #5\nSkipped: spec, urgent"], board)
+    assert flagged and flagged[0].startswith("FLAGGED")
+
+
 def test_security_report_or_secret_is_refused() -> None:
     """A vulnerability report or a token-shaped string never goes in an issue or comment."""
     assert any("security" in p for p in cw.problems("issue", "We found a vulnerability in login.\n\nPRD: No PRD: x", "Login hole"))

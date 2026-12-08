@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The three board gates in one file: go, close and open.
 
-Usage: python scripts/checks/gates.py go [--draft] --text "<PR body>" | --issue 40
+Usage: python scripts/checks/gates.py track [--range origin/main..HEAD]
+         every commit names an issue (`Refs #n`) whose card is In Development, Acceptance or Done: no hidden work
+       python scripts/checks/gates.py go [--draft] --text "<PR body>" | --issue 40
          the card is in In Development and the owner approved it in chat (--draft: a spec PR, also Specification or Spec Review, no approval needed)
        python scripts/checks/gates.py close [--text "<PR body>"]
          closed issues sit in Acceptance, with a reason and ticked checks
@@ -132,6 +134,58 @@ def go_main(argv: list[str]) -> int:
     return 1 if bad else 0
 
 
+# ---- track: no hidden work
+
+
+COMMIT_REF = re.compile(r"#(\d+)")
+TRACKED = {IN_DEVELOPMENT, "Acceptance", "Done"}
+
+
+def track_problems(messages: list[str], statuses: dict[int, str]) -> list[str]:
+    """Return one message per commit that hides work: no issue reference, or a card not in a working column.
+
+    A commit message with a `Skipped: <why>` line may sit in an earlier column; it is flagged, not silent.
+    """
+    found: list[str] = []
+    for message in messages:
+        title = message.splitlines()[0] if message else ""
+        refs = [int(n) for n in COMMIT_REF.findall(message)]
+        if not refs:
+            found.append(f"'{title}' names no issue: open one (board new) and add `Refs #<n>`, or the work is hidden")
+            continue
+        for n in refs:
+            status = statuses.get(n, "not on the board")
+            if status in TRACKED:
+                continue
+            if skip_reason(message):
+                found.append(f"FLAGGED, skipped on purpose: #{n} is '{status}' ({skip_reason(message)})")
+            else:
+                found.append(f"'{title}' works on #{n}, which is '{status}': move it to {IN_DEVELOPMENT} first, or add `Skipped: <why>`")
+    return found
+
+
+def track_main(argv: list[str]) -> int:
+    """Check every commit in the push range (default origin/main..HEAD) against the board."""
+    rng = argv[argv.index("--range") + 1] if "--range" in argv else "origin/main..HEAD"
+    log = subprocess.run(["git", "log", "--format=%B%x00", rng], capture_output=True, text=True)
+    messages = [m.strip() for m in log.stdout.split("\x00") if m.strip()]
+    if not messages:
+        print("track: no new commits")
+        return 0
+    try:
+        statuses = board_statuses()
+    except GhError as error:
+        print(f"track: {error}")
+        return 1
+    found = track_problems(messages, statuses)
+    for message in found:
+        print(f"track: {message}")
+    hard = [m for m in found if not m.startswith("FLAGGED")]
+    if not found:
+        print(f"track: ok, {len(messages)} commit(s) tracked on the board")
+    return 1 if hard else 0
+
+
 # ---- close
 
 
@@ -197,7 +251,7 @@ def open_main(argv: list[str]) -> int:
     return 1 if bad else 0
 
 
-COMMANDS = {"go": go_main, "close": close_main, "open": open_main}
+COMMANDS = {"track": track_main, "go": go_main, "close": close_main, "open": open_main}
 
 
 def main(argv: list[str]) -> int:

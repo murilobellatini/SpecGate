@@ -48,6 +48,11 @@ if config_on SDD_TRACEABILITY; then
 fi
 scripts/dev.sh python scripts/ci/releases.py check || stop "releases not consistent, push blocked"
 ok "releases consistent"
+# No hidden work: every pushed commit names an issue whose card is in a working column.
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  scripts/dev.sh python scripts/checks/gates.py track || stop "a commit hides work: name its issue (Refs #n) and move the card to In Development, push blocked"
+  ok "every commit is tracked on the board"
+fi
 # Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped otherwise.
 body="$(gh pr view --json body -q .body 2>/dev/null)"
 if [ -n "$body" ]; then
