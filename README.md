@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.17.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.18.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -39,6 +39,9 @@ AI agents are fast and sure of themselves. Without a process they build the wron
 
 No new tool to learn. SpecGate wires together what GitHub already has.
 
+<details>
+<summary><b>What it uses on GitHub</b></summary>
+
 | GitHub | What SpecGate does with it |
 |---|---|
 | Issues | One per ask, with a comment on every move and links to the PRD, SPEC and PR |
@@ -50,7 +53,9 @@ No new tool to learn. SpecGate wires together what GitHub already has.
 | Security | Private reports, never public issues |
 | Labels | Set by code, such as `needs-fix` |
 
-The board, PRs and releases tell the story. [See every rule](docs/enforced-by-code.md)
+</details>
+
+[See every rule](docs/enforced-by-code.md)
 
 ## How it works
 

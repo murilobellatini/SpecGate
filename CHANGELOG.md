@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.18.0
+
+Every release needs a PR. CI fails a main commit that did not come by a PR, and SpecGate's own repo now follows the rule. The README folds its GitHub table.
+
 ## 0.17.0
 
 A PR now waits for your yes. With gates on, a ready PR moves its card to Acceptance, Done merges it, and with gates off a green PR merges by itself. The draft PR now says `Closes #n`.

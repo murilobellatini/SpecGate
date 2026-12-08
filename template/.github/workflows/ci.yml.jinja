@@ -148,6 +148,11 @@ jobs:
       - name: "Say when a board check is skipped"
         if: env.BOARD_TOKEN == ''
         run: 'echo "::notice::Build gate, close gate, merge queue and board sync skipped, add the secret BOARD_TOKEN (repo and project scopes)."'
+      - name: "Main changed by a pull request (every release needs a PR)"
+        if: github.event_name == 'push'
+        run: |
+          subject="$(git log -1 --format=%s)"
+          printf '%s' "$subject" | grep -Eq '\(#[0-9]+\)$' || { echo "::error::main changed without a pull request: '$subject' does not end with (#n). Use a branch and a PR."; exit 1; }
       - name: "Tag and release what is missing (main)"
         if: github.event_name == 'push'
         env:

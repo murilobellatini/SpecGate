@@ -14,6 +14,7 @@ import hashlib
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
@@ -75,8 +76,15 @@ def issue_comments(issue: int) -> list[str]:
 
 def move_card(issue: int, column: str) -> None:
     """Move the issue's board card to the column."""
-    items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
-    item = next(i for i in items["items"] if i["content"].get("number") == issue)  # type: ignore[index]
+    item = None
+    for attempt in range(4):  # a card added a moment ago can take a few seconds to show in the list
+        items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+        item = next((i for i in items["items"] if i["content"].get("number") == issue), None)  # type: ignore[index]
+        if item or attempt == 3:
+            break
+        time.sleep(5)
+    if item is None:
+        raise RuntimeError(f"issue #{issue} is not on the board: add it with `gh project item-add`")
     fields = gh_json("project", "field-list", str(PROJECT), "--owner", OWNER, "--format", "json")
     status = next(f for f in fields["fields"] if f["name"] == "Status")  # type: ignore[index]
     option = next(o["id"] for o in status["options"] if o["name"] == column)

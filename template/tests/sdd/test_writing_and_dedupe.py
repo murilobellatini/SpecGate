@@ -261,3 +261,10 @@ def test_gated_pr_waits_in_acceptance_then_merges_from_done() -> None:
     assert column == ("In Development" if mq.GATE_MODE == "off" else "Done")
     assert mq.eligible([pr], {9: (column, None)}) == [pr]
     assert mq.eligible([pr], {9: ("Acceptance", None)}) == ([pr] if column == "Acceptance" else [])
+
+
+def test_main_only_changes_by_pull_request() -> None:
+    """CI refuses a main commit that is not a squashed PR, and the pre-push hook refuses a push to main."""
+    root = Path(__file__).resolve().parents[2]
+    assert "does not end with (#n)" in (root / ".github" / "workflows" / "ci.yml.jinja").read_text()
+    assert "do not push to main" in (root / "scripts" / "hooks" / "pre-push").read_text()
