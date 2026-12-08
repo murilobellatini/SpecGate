@@ -20,6 +20,16 @@ _skip_if_exists:
   - specs/PRD.md
   - specs/SPEC.md
   - docs/adr/0001-own-merge-queue-not-githubs.md
+  # files a repo almost always has already: never overwritten, merge the kit lines in by hand
+  - CLAUDE.md
+  - GEMINI.md
+  - CONTRIBUTING.md
+  - .gitignore
+  - pytest.ini
+  - ruff.toml
+  - mypy.ini
+  - requirements-dev.txt
+  - SECURITY.md
 _tasks:
   - "python3 scripts/generators/make_banners.py"
 
