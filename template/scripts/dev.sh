@@ -44,6 +44,7 @@ usage() {
   row "board move N \"Column\" --note T --prd P --spec S --pr N --file F" "move a card and comment why, with links high to low; --skipped T flags it"
   row "board effort estimate|actual N T | report" "estimate before, actual after, and the ratio per card"
   row "board field N \"Field\" \"value\"" "fill one board field; a card moves on only with its fields filled"
+  row "board clean [--dry-run]" "delete finished branches, local and on GitHub"
   row "board pr" "open the draft pull request of this branch if it has none"
   row "board limits" "GitHub API calls left and when they reset (see the FAQ on rate limits)"
   row "board skipped" "how many cards skipped a step (the Skipped field), and which"
@@ -114,6 +115,7 @@ board() {
   case "$sub" in
     sync) go "$PY" scripts/board/sync_board.py "$@" ;;
     field) go "$PY" scripts/board/fields.py set "$@" ;;
+    clean) go "$PY" scripts/board/clean_branches.py "$@" ;;
     pr) go "$PY" scripts/board/open_pr.py ;;
     queue) go "$PY" scripts/board/merge_queue.py "$@" ;;
     models) go "$PY" scripts/board/set_models.py "$@" ;;

@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from boardcache import field_list, forget, item_list, project_id  # noqa: E402
 from sddconfig import OWNER, PROJECT  # noqa: E402
 
 REQUIRED: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
@@ -49,7 +50,7 @@ def gh(*args: str) -> str:
 
 def card_of(issue: int) -> tuple[dict, str]:
     """Return the board item of the issue and its id."""
-    items = json.loads(gh("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200"))
+    items = item_list()
     item = next((i for i in items["items"] if (i.get("content") or {}).get("number") == issue), None)
     if item is None:
         raise RuntimeError(f"issue #{issue} is not on the board")
@@ -69,8 +70,8 @@ def check_move(issue: int, column: str) -> str:
 def set_field(issue: int, name: str, value: str) -> str:
     """Write one field of the card."""
     _, item_id = card_of(issue)
-    project = json.loads(gh("project", "view", str(PROJECT), "--owner", OWNER, "--format", "json"))["id"]
-    fields = json.loads(gh("project", "field-list", str(PROJECT), "--owner", OWNER, "--format", "json"))["fields"]
+    project = project_id()
+    fields = field_list()["fields"]
     field = next((f for f in fields if f["name"] == name), None)
     if field is None:
         raise RuntimeError(f"no field named {name}")
@@ -84,6 +85,7 @@ def set_field(issue: int, name: str, value: str) -> str:
         gh(*base, "--number", value)
     else:
         gh(*base, "--text", value)
+    forget()
     return f"#{issue} {name} = {value}"
 
 

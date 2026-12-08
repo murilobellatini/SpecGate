@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from ghfriendly import explain  # noqa: E402
+from boardcache import field_list, forget, item_list, project_id  # noqa: E402
 from sddconfig import OWNER, PROJECT, REPO  # noqa: E402
 
 FIELD, LABEL, MARK = "Skipped", "skipped-step", "<!-- sdd-skipped -->"
@@ -44,13 +45,14 @@ def gh(*args: str) -> str:
 
 def flag(issue: int, reason: str) -> None:
     """Set the Skipped pill on the card, label the issue and comment once."""
-    fields = {f["name"]: f for f in json.loads(gh("project", "field-list", str(PROJECT), "--owner", OWNER, "--format", "json"))["fields"]}
+    fields = {f["name"]: f for f in field_list()["fields"]}
     if FIELD in fields:
         option = next(o["id"] for o in fields[FIELD]["options"] if o["name"] == classify(reason))
-        project = json.loads(gh("project", "view", str(PROJECT), "--owner", OWNER, "--format", "json"))["id"]
-        items = json.loads(gh("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200"))["items"]
+        project = project_id()
+        items = item_list()["items"]
         item = next(i["id"] for i in items if i.get("content", {}).get("number") == issue)
         gh("project", "item-edit", "--id", item, "--project-id", project, "--field-id", fields[FIELD]["id"], "--single-select-option-id", option)
+        forget()
     gh("issue", "edit", str(issue), "--repo", REPO, "--add-label", LABEL)
     comments = json.loads(gh("api", f"repos/{REPO}/issues/{issue}/comments?per_page=100"))
     if not any(MARK in c["body"] for c in comments):
@@ -61,7 +63,7 @@ def flag(issue: int, reason: str) -> None:
 
 def report() -> int:
     """Print how many board cards carry a Skipped value."""
-    items = json.loads(gh("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200"))["items"]
+    items = item_list()["items"]
     cards = [i for i in items if i.get("content", {}).get("number")]
     skipped = [i for i in cards if i.get(FIELD.lower())]
     print(share(len(skipped), len(cards)))

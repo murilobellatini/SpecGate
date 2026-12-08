@@ -1,0 +1,22 @@
+---
+type: Index
+title: Release index
+description: Every release with its PRD and SPEC.
+---
+# Releases
+
+Every release has a PRD and a SPEC, written even when approval is skipped.
+
+| Release | PRD | SPEC |
+|---|---|---|
+| [v0.19.0](PRD-v0.19.0.md) | [PRD](PRD-v0.19.0.md) | [SPEC](SPEC-v0.19.0.md) |
+| [v0.18.0](PRD-v0.18.0.md) | [PRD](PRD-v0.18.0.md) | [SPEC](SPEC-v0.18.0.md) |
+| [v0.17.0](PRD-v0.17.0.md) | [PRD](PRD-v0.17.0.md) | [SPEC](SPEC-v0.17.0.md) |
+| [v0.16.0](PRD-v0.16.0.md) | [PRD](PRD-v0.16.0.md) | [SPEC](SPEC-v0.16.0.md) |
+| [v0.15.1](PRD-v0.15.1.md) | [PRD](PRD-v0.15.1.md) | [SPEC](SPEC-v0.15.1.md) |
+| [v0.15.0](PRD-v0.15.0.md) | [PRD](PRD-v0.15.0.md) | [SPEC](SPEC-v0.15.0.md) |
+| [v0.14.0](PRD-v0.14.0.md) | [PRD](PRD-v0.14.0.md) | [SPEC](SPEC-v0.14.0.md) |
+| [v0.13.0](PRD-v0.13.0.md) | [PRD](PRD-v0.13.0.md) | [SPEC](SPEC-v0.13.0.md) |
+| [v0.12.0](PRD-v0.12.0.md) | [PRD](PRD-v0.12.0.md) | [SPEC](SPEC-v0.12.0.md) |
+| [v0.11.0](PRD-v0.11.0.md) | [PRD](PRD-v0.11.0.md) | [SPEC](SPEC-v0.11.0.md) |
+| [v0.10.0](PRD-v0.10.0.md) | [PRD](PRD-v0.10.0.md) | [SPEC](SPEC-v0.10.0.md) |

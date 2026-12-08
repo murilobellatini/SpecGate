@@ -84,16 +84,25 @@ def main(argv: list[str]) -> int:
     root = Path(argv[argv.index("--root") + 1]) if "--root" in argv else Path.cwd()
     named = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] != "--root")]
     files = [Path(a) for a in named] or default_files(root)
-    bad = 0
+    found: list[str] = []
     for path in files:
         text = path.read_text()
         if text.lstrip().startswith("<!-- generated"):
             continue
-        for msg in problems(path.name if path.parent == root else path.as_posix(), text):
-            print(f"{path}: {msg}")
-            bad += 1
-    print(f"docs: {len(files)} checked, {bad} problem(s)")
-    return 1 if bad else 0
+        found += [f"{path}: {msg}" for msg in problems(path.name if path.parent == root else path.as_posix(), text)]
+    base = root / ".sdd" / "docs-baseline.txt"
+    if "--adopt" in argv:  # an existing repo: old findings go on a list that only shrinks
+        base.parent.mkdir(exist_ok=True)
+        base.write_text("\n".join(sorted(found)) + ("\n" if found else ""))
+        print(f"docs: baseline written with {len(found)} old finding(s): commit .sdd/docs-baseline.txt")
+        return 0
+    if base.exists():
+        old = base.read_text().splitlines()
+        found = [m for m in found if m not in old]  # only new findings fail
+    for line in found:
+        print(line)
+    print(f"docs: {len(files)} checked, {len(found)} problem(s)")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":

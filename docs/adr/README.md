@@ -15,3 +15,6 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0005 | [Generated SVG visuals in one palette](0005-generated-svg-visuals.md) | Accepted |
 | 0006 | [The kit ships, each repo keeps its identity](0006-kit-ships-identity-stays.md) | Accepted |
 | 0007 | [Updates on a branch, a clash opens a Critical issue](0007-updates-on-a-branch-with-a-critical-issue.md) | Accepted |
+| 0008 | [Always document, even when approval is skipped](0008-always-document-even-when-approval-is-skipped.md) | Accepted |
+| 0009 | [Every release needs a PR and the owner's yes](0009-every-release-needs-a-pr-and-the-owners-yes.md) | Accepted |
+| 0010 | [One cached board read](0010-one-cached-board-read.md) | Accepted |

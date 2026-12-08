@@ -37,7 +37,7 @@ from sync_board import (  # noqa: E402
 from sync_board import problems as close_problems  # noqa: E402
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import GATE_MODE, OWNER, PROJECT, REPO  # noqa: E402
+from sddconfig import GATE_MODE, OWNER, PROJECT, REPO, TRACK_FROM  # noqa: E402
 
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 CLOSES = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
@@ -79,14 +79,12 @@ def violations(issues: list[int], statuses: dict[int, str], draft: bool = False)
 
 def board_statuses() -> dict[int, str]:
     """Read issue number -> card status for the whole board through gh."""
-    done = subprocess.run(
-        ["gh", "project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200"],
-        capture_output=True,
-        text=True,
-    )
-    if done.returncode != 0:
-        raise GhError(f"gh failed (exit {done.returncode}): {done.stderr.strip()}")
-    items = json.loads(done.stdout)["items"]
+    from boardcache import item_list  # noqa: PLC0415
+
+    try:
+        items = item_list()["items"]
+    except RuntimeError as error:
+        raise GhError(f"gh failed: {error}") from error
     return {i["content"]["number"]: i.get("status", "") for i in items if i.get("content", {}).get("number")}
 
 
@@ -198,7 +196,8 @@ def trail_all(messages: list[str], statuses: dict[int, str]) -> list[str]:
 def track_main(argv: list[str]) -> int:
     """Check every commit in the push range (default origin/main..HEAD) against the board."""
     rng = argv[argv.index("--range") + 1] if "--range" in argv else "origin/main..HEAD"
-    log = subprocess.run(["git", "log", "--format=%B%x00", rng], capture_output=True, text=True)
+    cmd = ["git", "log", "--format=%B%x00", rng] + ([f"^{TRACK_FROM}"] if TRACK_FROM else [])  # older commits predate the kit
+    log = subprocess.run(cmd, capture_output=True, text=True)
     messages = [m.strip() for m in log.stdout.split("\x00") if m.strip()]
     if not messages:
         print("track: no new commits")

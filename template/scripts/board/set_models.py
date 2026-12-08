@@ -17,6 +17,7 @@ from collections.abc import Callable
 from pathlib import Path as _Path
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
+from boardcache import forget, item_list  # noqa: E402
 from sddconfig import OWNER, PROJECT, REPO  # noqa: E402
 
 MODELS = ("Haiku", "Sonnet", "Opus")
@@ -86,6 +87,7 @@ def apply(
             "project", "item-edit", "--id", items[number], "--project-id", project,
             "--field-id", fields[field]["id"], "--single-select-option-id", option,
         )  # fmt: skip
+        forget()
     return lines
 
 
@@ -99,7 +101,7 @@ def run_gh(*args: str) -> str:
 
 def board_state(gh: Gh) -> tuple[dict[int, str], dict[int, dict[str, str]]]:
     """Return ({issue: item id}, {issue: current model field values}) for the cards on the board."""
-    raw = gh("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+    raw = json.dumps(item_list())
     items, current = {}, {}
     for item in json.loads(raw)["items"]:
         number = (item.get("content") or {}).get("number")

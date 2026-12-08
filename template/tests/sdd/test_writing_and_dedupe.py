@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Tests of the writing-style check and the duplicate search, offline."""
 
 import sys
@@ -177,7 +178,8 @@ def test_comments_carry_links_high_to_low() -> None:
     import transition as tr  # noqa: PLC0415
 
     assert "--prd" in tr.link_problems("In Development", "", "", "", [])
-    assert not tr.link_problems("In Development", "", "", "", [], "small change")
+    assert "real --prd" in tr.link_problems("In Development", "", "", "", [], "small change")
+    assert not tr.link_problems("Specification", "", "", "", [], "small change")
     assert "--pr" in tr.link_problems("Done", "p", "s", "", [])
     assert "--file" in tr.link_problems("Acceptance", "p", "s", "4", [])
     assert not tr.link_problems("Acceptance", "p", "s", "4", ["src/a.py"]) and not tr.link_problems("Backlog", "", "", "", [])
@@ -237,11 +239,10 @@ def test_rate_limit_errors_get_a_plain_hint() -> None:
 
 
 def test_pr_enforcement_files_ship_together() -> None:
-    """The ruleset needs a PR and `ci`, and a workflow opens the draft PR."""
+    """The ruleset needs a PR and `ci`, and the pre-push hook opens the draft PR."""
     root = Path(__file__).resolve().parents[2]
-    flow = (root / ".github" / "workflows" / "open-pr.yml").read_text()
     rules = (root / ".github" / "main-ruleset.json").read_text()
-    assert "gh pr create --draft" in flow and "branches-ignore: [main]" in flow
+    assert "open_pr.py" in (root / "scripts" / "hooks" / "pre-push").read_text()
     assert '"pull_request"' in rules and '"context": "ci"' in rules
 
 
@@ -290,3 +291,47 @@ def test_required_fields_grow_with_the_column() -> None:
     assert fl.missing("In Development", 5, card) == ["PRD", "Spec model", "Build model"]
     full = {**card, "prd": "x", "spec model": "a", "build model": "b"}
     assert fl.missing("Acceptance", 5, full) == []
+
+
+def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -> None:
+    """A second read inside the minute makes no gh call; limit texts are told apart from other errors."""
+    import boardcache as bc  # noqa: PLC0415
+
+    calls: list[tuple[str, ...]] = []
+
+    def fake(*args: str) -> str:
+        calls.append(args)
+        return '{"items": []}'
+
+    bc.forget()
+    monkeypatch.setattr(bc, "run_gh", fake)  # type: ignore[attr-defined]
+    bc.item_list()
+    bc.item_list()
+    assert len(calls) == 1
+    bc.forget()
+    bc.item_list()
+    assert len(calls) == 2
+    assert bc.limited("GraphQL: API rate limit exceeded") and bc.limited("unknown owner type")
+    assert not bc.limited("not found")
+    bc.forget()
+
+
+def test_existing_repo_fixes(tmp_path: Path) -> None:
+    """Adopting repos: a No PRD line skips the pair, docs findings can be baselined, the banner text matches."""
+    import check_docs as cd  # noqa: PLC0415
+    import check_spec_pair as sp  # noqa: PLC0415
+
+    body = "Closes #1\n\nPRD: No PRD: mechanical merge"
+    assert sp.problems(body, [], tmp_path, "1.0.0", True, "chore(kit): update") == []
+    assert "feat and fix" in sp.problems(body, [], tmp_path, "1.0.0", True, "feat(kit): x")[0]
+    assert sp.adr_problem("", [], "feat: x") != [] and sp.adr_problem("ADR: none, small", [], "feat: x") == []
+    assert sp.adr_problem("", ["docs/adr/0009-x.md"], "feat: x") == [] and sp.adr_problem("", [], "fix: x") == []
+    assert sp.problems("Closes #1", [], tmp_path, "1.0.0", True) != []
+    (tmp_path / "README.md").write_text("# Title\n\n" + "word " * 700)
+    assert cd.main(["--root", str(tmp_path)]) == 1
+    assert cd.main(["--root", str(tmp_path), "--adopt"]) == 0
+    assert cd.main(["--root", str(tmp_path)]) == 0
+    import re  # noqa: PLC0415
+
+    banner = "AI-NATIVE  ·  SPEC-DRIVEN  ·  v1.2.3</text>"
+    assert re.search(r"SPEC-DRIVEN\s+·\s+v([\d.]+)<", banner)

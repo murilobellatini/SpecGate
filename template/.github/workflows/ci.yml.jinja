@@ -117,9 +117,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BODY: ${{ github.event.pull_request.body }}
+          TITLE: ${{ github.event.pull_request.title }}
           READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
           BASE: ${{ github.event.pull_request.base.ref }}
-        run: python3 scripts/checks/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
+        run: python3 scripts/checks/check_spec_pair.py $READY --title "$TITLE" --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
       - name: "A logic change has a sequence diagram"
         if: github.event_name == 'pull_request'
         env:
@@ -153,6 +154,11 @@ jobs:
         run: |
           subject="$(git log -1 --format=%s)"
           printf '%s' "$subject" | grep -Eq '\(#[0-9]+\)$' || { echo "::error::main changed without a pull request: '$subject' does not end with (#n). Use a branch and a PR."; exit 1; }
+      - name: "Delete finished branches (main)"
+        if: github.event_name == 'push' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/board/clean_branches.py
       - name: "Tag and release what is missing (main)"
         if: github.event_name == 'push'
         env:

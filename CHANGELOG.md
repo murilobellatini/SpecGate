@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.19.0
+
+PRD, SPEC and ADR are always written: a skipped approval never skips them, and feat and fix PRs are refused without them. Fewer GitHub calls through one cached board read, finished branches are deleted, and an existing repo is adopted in one step.
+
 ## 0.18.0
 
 Every release needs a PR. CI fails a main commit that did not come by a PR, and the pre-push hook opens the draft PR itself, so no Actions setting is needed. A card moves on only with its board fields filled.

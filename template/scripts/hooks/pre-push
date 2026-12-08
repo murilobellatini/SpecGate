@@ -72,7 +72,7 @@ if [ -n "$body" ]; then
   ok "open checks have an owner"
   ready="--ready"; [ -n "$draft" ] && ready=""
   # shellcheck disable=SC2086
-  scripts/dev.sh python scripts/checks/check_spec_pair.py $ready --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
+  scripts/dev.sh python scripts/checks/check_spec_pair.py $ready --title "$(gh pr view --json title -q .title 2>/dev/null)" --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
   ok "PRD and SPEC pair"
 else
   warn "no pull request for this branch yet: a draft opens in a few seconds, PR gates skipped"
@@ -81,6 +81,7 @@ else
     (sleep 8; python3 scripts/board/open_pr.py >/dev/null 2>&1) >/dev/null 2>&1 &
   fi
 fi
+python3 scripts/board/clean_branches.py --local >/dev/null 2>&1 || true  # local branches whose remote is gone
 printf '%s\n' "$REFS" | legacy_chain pre-push "$@" || stop "the repo's earlier pre-push hook failed, push blocked"
 ok "earlier pre-push hook (if any)"
 summary

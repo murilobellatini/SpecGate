@@ -36,6 +36,19 @@ jobs:
           python3 template/scripts/checks/check_versions.py
           python3 template/scripts/checks/check_okf.py
           python3 template/scripts/checks/check_external.py
+      - name: "Every release has a PRD and a SPEC, ADRs are valid"
+        run: |
+          python3 template/scripts/ci/releases.py check
+          python3 template/scripts/checks/check_adr.py
+      - name: "Pull request carries its PRD and SPEC (feat and fix), and an ADR for a feat"
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch -q origin "$BASE"
+          python3 template/scripts/checks/check_spec_pair.py --ready --title "$TITLE" --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
       - name: "Banners and visuals are current"
         run: |
           python3 scripts/generators/make_banners.py --check

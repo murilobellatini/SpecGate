@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from boardcache import field_list, forget, item_list, project_id  # noqa: E402
 from sddconfig import AGENT_LOGINS, GATE_MODE, OWNER, PROJECT, REPO, ROOT  # noqa: E402
 from sync_board import DONE, IN_DEVELOPMENT, gh_json, move_item  # noqa: E402
 
@@ -78,18 +79,19 @@ def move_card(issue: int, column: str) -> None:
     """Move the issue's board card to the column."""
     item = None
     for attempt in range(4):  # a card added a moment ago can take a few seconds to show in the list
-        items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+        forget() if attempt else None  # the card may have been added a moment ago
+        items = item_list()
         item = next((i for i in items["items"] if i["content"].get("number") == issue), None)  # type: ignore[index]
         if item or attempt == 3:
             break
         time.sleep(5)
     if item is None:
         raise RuntimeError(f"issue #{issue} is not on the board: add it with `gh project item-add`")
-    fields = gh_json("project", "field-list", str(PROJECT), "--owner", OWNER, "--format", "json")
-    status = next(f for f in fields["fields"] if f["name"] == "Status")  # type: ignore[index]
+    fields = field_list()
+    status = next(f for f in fields["fields"] if f["name"] == "Status")
     option = next(o["id"] for o in status["options"] if o["name"] == column)
-    project = gh_json("project", "view", str(PROJECT), "--owner", OWNER, "--format", "json")["id"]  # type: ignore[index]
-    move_item(item["id"], project, status["id"], option)
+    move_item(item["id"], project_id(), status["id"], option)
+    forget()
 
 
 def arg(argv: list[str], flag: str, default: str = "") -> str:

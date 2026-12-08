@@ -34,6 +34,8 @@ NEEDS = {"Specification": "prd or spec", "Spec Review": "prd or spec", "In Devel
 def link_problems(column: str, prd: str, spec: str, pr: str, files: list[str], no_prd: str = "") -> str:
     """Return what links a move into the column still needs (see NEEDS), or an empty string."""
     need = NEEDS.get(column, "")
+    if column == "In Development" and not (prd or spec):
+        return "In Development needs a real --prd or --spec: the PRD and SPEC are written even when approval is skipped"
     if "prd or spec" in need and not (prd or spec or no_prd):
         return f"moving to {column} needs a --prd or --spec link (or --no-prd \"why\")"
     if "pr" in need.split() and not pr:
