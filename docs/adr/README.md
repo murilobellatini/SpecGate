@@ -27,3 +27,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0017 | [Overlapping work goes to the running agent](0017-overlapping-work-goes-to-the-running-agent.md) | Accepted |
 | 0018 | [Plan agents by files before starting](0018-plan-agents-by-files-before-starting.md) | Accepted |
 | 0019 | [Cards list their files](0019-cards-list-their-files.md) | Accepted |
+| 0020 | [Two visuals from one generator](0020-two-visuals-from-one-generator.md) | Accepted |
