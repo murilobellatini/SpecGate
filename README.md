@@ -80,7 +80,7 @@ To update later, copy this:
 Update SpecGate here: run `scripts/dev.sh update`, fix any conflicts it lists, and tell me what is new.
 ```
 
-No AI? Run the `curl` command yourself. It copies the template, creates the board and installs the hooks, without `sudo`, in about two minutes.
+No AI? Run the `curl` command yourself. It copies the template, creates the board and installs the hooks, without `sudo`, in about two minutes. Verified live on a private scratch repo.
 
 ## Read more
 

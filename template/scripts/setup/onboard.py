@@ -94,6 +94,19 @@ def ensure_project() -> dict:
     return project
 
 
+def save_project_number(number: int) -> None:
+    """Write the real board number into .sdd/config.env, so every script reads the board that was just made."""
+    config = ROOT / ".sdd" / "config.env"
+    text = config.read_text()
+    if re.search(r"(?m)^SDD_PROJECT_NUMBER=", text):
+        text = re.sub(r"(?m)^SDD_PROJECT_NUMBER=.*$", f"SDD_PROJECT_NUMBER={number}", text)
+    else:
+        text = text.rstrip("\n") + f"\nSDD_PROJECT_NUMBER={number}\n"
+    if text != config.read_text():
+        config.write_text(text)
+        print(f"SDD_PROJECT_NUMBER set to {number} in .sdd/config.env: commit it")
+
+
 def set_columns(project: dict) -> None:
     """Replace the options of the built-in Status field with the six columns."""
     fields = json.loads(gh("project", "field-list", str(project["number"]), "--owner", OWNER, "--format", "json"))[
@@ -226,6 +239,7 @@ def main(argv: list[str]) -> int:
         adopt_old_work()
         return 0
     project = ensure_project()
+    save_project_number(int(project["number"]))
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
@@ -245,9 +259,7 @@ def main(argv: list[str]) -> int:
     subprocess.run([sys.executable, "scripts/setup/check_post_merge.py"], cwd=ROOT, check=False)  # one issue when a post-merge step fails
     if "--ruleset" in argv:
         ruleset(False)
-    print(
-        f"\nboard number: {project['number']} (set SDD_PROJECT_NUMBER in .sdd/config.env if it is not {project['number']})"
-    )
+    print(f"\nboard number: {project['number']} (saved in .sdd/config.env)")
     print("next: add the repo secret BOARD_TOKEN, then ask me for gate 0 on your first issue")
     return 0
 
