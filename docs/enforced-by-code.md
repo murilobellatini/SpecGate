@@ -18,7 +18,7 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | No secrets committed | gitleaks | pre-commit, CI |
 | Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues, comments |
 | Every commit names an issue whose card is in In Development, even when the spec review is skipped | `gates.py track` | pre-push |
-| Every card move leaves a comment on the issue | `transition.py` (`board move`), `gates.py track` | pre-push |
+| Every card move leaves a comment in your style with clickable links, PRD to file | `transition.py` (`board move`), `gates.py track` | pre-push |
 | Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
 | Kit updates come in on a branch; a clash opens a Critical issue and no marker is pushed | `update_kit.py`, pre-push | `dev.sh update` |

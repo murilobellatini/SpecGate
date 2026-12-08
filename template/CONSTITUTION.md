@@ -18,7 +18,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Read headers first:** every markdown file starts with [OKF ↗](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) front matter (`type`, `title`, `description`). When you scan the repo, run `scripts/dev.sh headers` or read only the first lines of a file, and open the whole file only when the header says it matters.
 - **One version:** every visible version mention (README, banners, docs) equals `VERSION`. Bump it, then run `scripts/dev.sh version --fix`.
 - **Outside links carry ↗:** a link that leaves the project ends its text with the arrow.
-- **No hidden work:** every change has an issue in In Development, batched only when the issues are similar. Building starts only in In Development, even when the spec review is skipped. Every move of a card leaves a comment. A skipped step is flagged, never silent.
+- **No hidden work:** every change has an issue in In Development, batched only when the issues are similar. Building starts only in In Development, even when the spec review is skipped. Every move of a card leaves a comment in the owner's style with clickable links from high to low (PRD, SPEC, PR, files). A skipped step is flagged, never silent.
 - **Security reports stay private:** never in an issue, PR or comment. Private advisory only.
 - **No secrets:** never in code, git or output. `.env` is git-ignored.
 - **Low token use:** small one-job files, no dead code, NEW KIT WORDS.
@@ -53,7 +53,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Methods under 70 lines, docstrings, nesting | `scripts/checks/check_code.py`, CI and pre-push (Python) |
 | Version mentions match `VERSION` | `check_versions.py` |
 | Every markdown file has OKF front matter; outside links end with ↗ | `check_okf.py`, `check_external.py` |
-| Work always has an issue in In Development; skipped steps flagged; every move has a comment | `gates.py track` (column and comment trail), `board move`, Skipped pill and label |
+| Work always has an issue in In Development; skipped steps flagged; every move has a comment with links (PRD, SPEC, PR, files) | `gates.py track` (column and comment trail), `board move`, Skipped pill and label |
 | Security reports and secrets never in issues or comments | `check_writing.py` security rule, `SECURITY.md`, issue config link |
 | No secrets in code or git | gitleaks in pre-commit and CI, `.gitignore` for `.env` |
 | Spec first | `scripts/checks/check_spec_pair.py`, CI |

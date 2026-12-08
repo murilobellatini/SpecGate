@@ -197,6 +197,9 @@ def main(argv: list[str]) -> int:
 
         shown = show("Skipped", OWNER, int(project["number"]))
         print("Skipped shown in: " + (", ".join(shown) if shown else "every view"))
+        from show_field import arrange  # noqa: PLC0415
+
+        arrange(OWNER, int(project["number"]))
     except RuntimeError as error:
         print(f"warning: could not show the Skipped field in the views ({error}); run scripts/setup/show_field.py")
     subprocess.run(["bash", "scripts/hooks/install-hooks.sh"], cwd=ROOT, check=False)

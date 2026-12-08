@@ -188,6 +188,43 @@ def trace() -> str:
     return svg(260, body, "Traceability chain from ask to release")
 
 
+def mark(cx: float, cy: float, kind: str) -> str:
+    """A yes (green tick), partly (violet half circle) or no (muted cross) marker."""
+    if kind == "yes":
+        return (f'<circle cx="{cx}" cy="{cy}" r="17" fill="{GREEN}"/><path d="M{cx - 8} {cy}l5 6 11-12" fill="none" stroke="#06220f" '
+                'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')
+    if kind == "partly":
+        return (f'<circle cx="{cx}" cy="{cy}" r="17" fill="none" stroke="{ORANGE}" stroke-width="2.5"/>'
+                f'<path d="M{cx} {cy - 17}a17 17 0 0 0 0 34z" fill="{ORANGE}"/>')
+    return (f'<circle cx="{cx}" cy="{cy}" r="17" fill="none" stroke="{MUTE}" stroke-opacity=".6" stroke-width="2"/>'
+            f'<path d="M{cx - 6} {cy - 6}l12 12M{cx + 6} {cy - 6}l-12 12" stroke="{MUTE}" stroke-width="2.6" stroke-linecap="round"/>')
+
+
+def compare() -> str:
+    """Matrix of specgate against Spec Kit and OpenSpec, with ticks, half marks and crosses."""
+    cols = ["Spec writing", "Project board", "Gates in hooks + CI", "Approval recorded", "Releases + tags", "Updatable"]
+    rows = [("Spec Kit", ["yes", "no", "partly", "no", "no", "no"]), ("OpenSpec", ["yes", "no", "no", "no", "no", "no"]),
+            ("specgate", ["yes"] * 6)]
+    x0, label_w, cell = 40, 190, 170
+    body = text(40, 40, "WHAT EACH TOOL COVERS", 14, "m", 700, "start")
+    for i, name in enumerate(cols):
+        body += text(x0 + label_w + i * cell + cell / 2, 86, name, 14, "m", 700)
+    for r, (name, marks) in enumerate(rows):
+        y = 110 + r * 84
+        ours = name == "specgate"
+        edge = f'stroke="url(#gr)" stroke-width="2.4"' if ours else 'stroke="#7f9bbf" stroke-opacity=".35" stroke-width="1.5"'
+        body += f'<rect x="{x0}" y="{y}" width="{label_w + cell * 6 - 20}" height="70" rx="16" class="f" fill-opacity=".92" {edge}/>'
+        body += text(x0 + 28, y + 42, name, 19, "t", 700, "start")
+        for i, kind in enumerate(marks):
+            body += mark(x0 + label_w + i * cell + cell / 2, y + 35, kind)
+    for lx, kind, label in ((40, "yes", "covers it"), (200, "partly", "partly"), (330, "no", "not covered")):
+        body += {"yes": f'<circle cx="{lx + 8}" cy="388" r="8" fill="{GREEN}"/>', "partly": f'<circle cx="{lx + 8}" cy="388" r="8" fill="{ORANGE}"/>',
+                 "no": f'<circle cx="{lx + 8}" cy="388" r="7" fill="none" stroke="{MUTE}" stroke-width="2"/>'}[kind]
+        body += text(lx + 28, 393, label, 14, "m", 400, "start")
+    body += text(1240, 393, "Our reading of their public docs", 13, "m", 400, "end")
+    return svg(420, body, "Comparison: specgate covers spec writing, board, gates, approval, releases and updates; Spec Kit and OpenSpec cover spec writing")
+
+
 def main(argv: list[str]) -> int:
     """Write every visual, or with --check list the stale ones and return 1."""
     (OUT / "diagrams").mkdir(parents=True, exist_ok=True)
@@ -199,6 +236,7 @@ def main(argv: list[str]) -> int:
         "diagrams/lifecycle.svg": lifecycle(),
         "diagrams/install.svg": install(),
         "diagrams/traceability.svg": trace(),
+        "diagrams/compare.svg": compare(),
     }
     stale = [n for n, c in files.items() if not (OUT / n).exists() or (OUT / n).read_text() != c]
     if "--check" in argv:

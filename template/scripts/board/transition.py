@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Move a card and say why in one step, so every state change leaves a comment on the issue.
 
-Usage: python scripts/board/transition.py <issue> "<Column>" --note "what was done and why" [--skipped "spec, urgent"] [--comment-only]
+Usage: python scripts/board/transition.py <issue> "<Column>" --note "what was done and why" [--prd PATH] [--spec PATH] [--pr N|commit:SHA] [--file PATH ...]
+           [--no-prd "why"] [--skipped "spec, urgent"] [--comment-only]
+Every comment ends with clickable links, high level to low level: PRD, SPEC, PR, then files. Required: Specification and Spec Review a PRD
+or SPEC; In Development a PRD or SPEC (or --no-prd "why"); Acceptance a PR and a file; Done a PR. Paths must exist in the repo.
        python scripts/board/transition.py trail <issue>      print the recorded moves of an issue
 The comment carries a hidden marker `<!-- sdd-move to=<Column> -->`; gates.py `trail` fails a push when a card sits in a
 column that no comment records. --skipped also sets the Skipped pill (building without a spec review, still in In Development).
@@ -17,17 +20,46 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import REPO  # noqa: E402
+from sddconfig import REPO, ROOT  # noqa: E402
 
 MOVE = re.compile(r"<!-- sdd-move to=([^>]+?) -->")
 APPROVAL = re.compile(r"<!-- sdd-approval gate=(\d) ")
 GATE_COLUMN = {"1": "In Development", "2": "Done"}
 
 
-def comment_text(column: str, note: str, skipped: str = "") -> str:
+NEEDS = {"Specification": "prd or spec", "Spec Review": "prd or spec", "In Development": "prd or spec", "Acceptance": "pr and file", "Done": "pr"}
+
+
+def link_problems(column: str, prd: str, spec: str, pr: str, files: list[str], no_prd: str = "") -> str:
+    """Return what links a move into the column still needs (see NEEDS), or an empty string."""
+    need = NEEDS.get(column, "")
+    if "prd or spec" in need and not (prd or spec or no_prd):
+        return f"moving to {column} needs a --prd or --spec link (or --no-prd \"why\")"
+    if "pr" in need.split() and not pr:
+        return f"moving to {column} needs the pull request: --pr <number>"
+    if "file" in need and not files:
+        return f"moving to {column} needs at least one --file the owner can open to test"
+    return ""
+
+
+def links_line(repo: str, branch: str, prd: str, spec: str, pr: str, files: list[str], no_prd: str = "") -> str:
+    """Return the `Links:` line, high level to low level: PRD, SPEC, pull request, files, each a clickable URL."""
+    base = f"https://github.com/{repo}"
+    parts = [f"[PRD]({base}/blob/{branch}/{prd})"] if prd else ([f"No PRD: {no_prd}"] if no_prd else [])
+    parts += [f"[SPEC]({base}/blob/{branch}/{spec})"] if spec else []
+    if pr.startswith("commit:"):
+        parts.append(f"[commit {pr[7:14]}]({base}/commit/{pr[7:]})")
+    elif pr:
+        parts.append(f"[PR #{pr}]({base}/pull/{pr})")
+    parts += [f"[{Path(f).name}]({base}/blob/{branch}/{f})" for f in files]
+    return "Links: " + " · ".join(parts) if parts else ""
+
+
+def comment_text(column: str, note: str, skipped: str = "", links: str = "") -> str:
     """Return the issue comment for a transition, with its hidden marker."""
     flag = f"\n\nSkipped on purpose: {skipped}." if skipped else ""
-    return f"<!-- sdd-move to={column} -->\n**Now in {column}.** {note}{flag}"
+    tail = f"\n\n{links}" if links else ""
+    return f"<!-- sdd-move to={column} -->\n**Now in {column}.** {note}{flag}{tail}"
 
 
 def recorded_columns(comments: list[str]) -> list[str]:
@@ -50,7 +82,7 @@ def trail_problem(issue: int, status: str, comments: list[str]) -> str:
     return f"#{issue} sits in '{status}' but its last recorded move is {last}: use `scripts/dev.sh board move {issue} \"{status}\" --note \"...\"`"
 
 
-def transition(issue: int, column: str, note: str, skipped: str = "", move: bool = True) -> None:
+def transition(issue: int, column: str, note: str, skipped: str = "", move: bool = True, links: str = "") -> None:
     """Move the card (unless move is False), post the comment, and flag a skip."""
     from approvals import move_card  # noqa: PLC0415
     from check_writing import problems  # noqa: PLC0415
@@ -60,7 +92,7 @@ def transition(issue: int, column: str, note: str, skipped: str = "", move: bool
         raise SystemExit("note breaks the writing style: " + "; ".join(bad))
     if move:
         move_card(issue, column)
-    subprocess.run(["gh", "issue", "comment", str(issue), "--repo", REPO, "--body", comment_text(column, note, skipped)], check=True, capture_output=True)
+    subprocess.run(["gh", "issue", "comment", str(issue), "--repo", REPO, "--body", comment_text(column, note, skipped, links)], check=True, capture_output=True)
     if skipped:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from flag_skipped import flag  # noqa: PLC0415
@@ -78,7 +110,16 @@ def main(argv: list[str]) -> int:
     def opt(flag: str) -> str:
         return argv[argv.index(flag) + 1] if flag in argv else ""
 
-    transition(int(argv[0]), argv[1], opt("--note"), opt("--skipped"), "--comment-only" not in argv)
+    files = [argv[i + 1] for i, a in enumerate(argv) if a == "--file" and i + 1 < len(argv)]
+    prd, spec, pr, no_prd = opt("--prd"), opt("--spec"), opt("--pr"), opt("--no-prd")
+    if problem := link_problems(argv[1], prd, spec, pr, files, no_prd):
+        raise SystemExit("links: " + problem)
+    missing = [p for p in [prd, spec, *files] if p and not (ROOT / p).exists()]
+    if missing:
+        raise SystemExit("links: not in the repo: " + ", ".join(missing))
+    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip() or "main"
+    line = links_line(REPO, "main" if branch == "HEAD" else branch, prd, spec, pr, files, no_prd)
+    transition(int(argv[0]), argv[1], opt("--note"), opt("--skipped"), "--comment-only" not in argv, line)
     return 0
 
 

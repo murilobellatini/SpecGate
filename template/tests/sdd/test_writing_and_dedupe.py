@@ -170,3 +170,17 @@ def test_update_conflict_issue_is_in_the_owners_style() -> None:
     body = uk.issue_body(["CONSTITUTION.md", "AGENTS.md"], "chore/specgate-update-20261208", "v0.10.0", "v0.11.0")
     assert "`CONSTITUTION.md`" in body and "chore/specgate-update-20261208" in body
     assert not cw.problems("issue", body, uk.TITLE)
+
+
+def test_comments_carry_links_high_to_low() -> None:
+    """A move needs the links its column asks for, and the Links line runs PRD, SPEC, PR, then files, all clickable."""
+    import transition as tr  # noqa: PLC0415
+
+    assert "--prd" in tr.link_problems("In Development", "", "", "", [])
+    assert not tr.link_problems("In Development", "", "", "", [], "small change")
+    assert "--pr" in tr.link_problems("Done", "p", "s", "", [])
+    assert "--file" in tr.link_problems("Acceptance", "p", "s", "4", [])
+    assert not tr.link_problems("Acceptance", "p", "s", "4", ["src/a.py"]) and not tr.link_problems("Backlog", "", "", "", [])
+    line = tr.links_line("o/r", "main", "specs/PRD-v1.md", "specs/SPEC-v1.md", "4", ["src/a.py"])
+    order = [line.index(x) for x in ("[PRD]", "[SPEC]", "[PR #4]", "[a.py]")]
+    assert order == sorted(order) and "https://github.com/o/r/pull/4" in line

@@ -41,7 +41,7 @@ usage() {
   row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners, or fail when one is stale"
   group "Board"
-  row "board move N \"Column\" --note T" "move a card and comment why (every move needs a comment); --skipped T flags it"
+  row "board move N \"Column\" --note T --prd P --spec S --pr N --file F" "move a card and comment why, with links high to low; --skipped T flags it"
   row "board skipped" "how many cards skipped a step (the Skipped field), and which"
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
   row "board queue [--enqueue N]" "merge the next green pull request, in order"

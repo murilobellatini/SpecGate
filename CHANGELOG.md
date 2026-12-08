@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.13.0
+
+Every card move comment ends with clickable links from high to low: PRD, SPEC, PR, files. `board move` refuses a move without the links its column needs, so you can open and test what changed.
+
+The comparison with other tools is now a picture.
+
 ## 0.12.0
 
 Typed data is now a constitution rule: data classes, `Literal` types and tuple constants. For Python, `check_shapes.py` enforces it with a baseline that only shrinks. Other languages get an issue at onboarding.

@@ -2,6 +2,7 @@
 """Show a board field in every view of the project, so it is prominent and transparent (default: Skipped).
 
 Usage: python scripts/setup/show_field.py [FieldName] [--project N] [--owner LOGIN]
+       python scripts/setup/show_field.py --arrange [--project N]     Backlog shows exactly these columns (GitHub keeps its own column order; drag once in the UI)
 Uses GitHub's updateProjectV2View. Onboarding calls it for the Skipped field; run it again any time a view hides the field.
 """
 
@@ -48,9 +49,30 @@ def show(field: str, owner: str = OWNER, number: int = int(PROJECT)) -> list[str
     return changed
 
 
+BACKLOG_COLUMNS = ("Title", "Status", "Package", "Priority", "Skipped", "Waiting on", "Created", "Updated")
+
+
+def arrange(owner: str = OWNER, number: int = int(PROJECT)) -> bool:
+    """Make the Backlog table show exactly BACKLOG_COLUMNS (those the board has); return True when it changed. The API cannot set the order."""
+    project = gh_graphql(READ, {"o": owner, "n": number})["user"]["projectV2"]
+    ids = {f["name"]: f["id"] for f in project["fields"]["nodes"] if f}
+    view = next((v for v in project["views"]["nodes"] if v["name"] == "Backlog"), None)
+    if view is None:
+        return False
+    current = [f["name"] for f in view["visibleFields"]["nodes"] if f]
+    wanted = [n for n in BACKLOG_COLUMNS if n in ids]
+    if sorted(current) == sorted(wanted):
+        return False
+    gh_graphql(WRITE, {"v": view["id"], "f": [ids[n] for n in wanted]})
+    return True
+
+
 def main(argv: list[str]) -> int:
     """Show the field (default Skipped) in all views of the configured board."""
     names = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or not argv[i - 1].startswith("--"))]
+    if "--arrange" in argv:
+        print("Backlog columns " + ("arranged" if arrange(OWNER, int(argv[argv.index("--project") + 1]) if "--project" in argv else int(PROJECT)) else "already in order"))
+        return 0
     field = names[0] if names else "Skipped"
     owner = argv[argv.index("--owner") + 1] if "--owner" in argv else OWNER
     number = int(argv[argv.index("--project") + 1]) if "--project" in argv else int(PROJECT)
