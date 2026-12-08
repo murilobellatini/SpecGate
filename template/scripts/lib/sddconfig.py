@@ -28,6 +28,8 @@ PROJECT = int(_CFG.get("SDD_PROJECT_NUMBER", "1"))
 PROJECT_TITLE = _CFG.get("SDD_PROJECT_TITLE", "Delivery Tracker")
 # chat: the agent moves cards after the owner says yes in chat. manual: only the owner moves them. off: no approval check.
 EFFORT_FROM = int(_CFG.get("SDD_EFFORT_FROM", "0"))
+RELEASES_FROM = _CFG.get("SDD_RELEASES_FROM", "0.0.0")  # releases older than this are not checked (a repo adopting the kit)
+TRACK_FROM = _CFG.get("SDD_TRACK_FROM", "")  # commits up to this one need no issue (a repo adopting the kit)
 CODE_DIRS = tuple(_CFG.get("SDD_CODE_DIRS", "src tests").split())
 LANGUAGE = _CFG.get("SDD_LANGUAGE", "python")
 GATE_MODE = _CFG.get("SDD_GATE_MODE", "chat")

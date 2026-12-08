@@ -66,6 +66,8 @@ def ac_problems(path: Path) -> list[str]:
 
 def problems(text: str, files: list[str], root: Path, version: str, ready: bool) -> list[str]:
     """Return one message per broken rule; an empty list means the pair is fine."""
+    if re.search(r"(?im)^\s*(?:PRD:\s*)?No PRD:\s*\S", text or ""):
+        return []  # the PR says why there is no pair (a kit update, a mechanical change)
     issues = list(dict.fromkeys(int(n) for n in CLOSING.findall(text or "")))
     if len(issues) != 1:
         return ["specs: the PR must close exactly one issue (`Closes #<n>`)"]

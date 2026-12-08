@@ -10,6 +10,7 @@ After it: add the repo secret BOARD_TOKEN (a token with repo and project scopes)
 
 from __future__ import annotations
 
+import re
 import json
 import subprocess
 import sys
@@ -143,6 +144,20 @@ def ensure_fields(project: dict) -> None:
             print(f"field created: {name}")
 
 
+def adopt_old_work() -> None:
+    """An existing repo: old docs findings, old releases and old commits are set aside once, so only new work is judged."""
+    subprocess.run([sys.executable, str(ROOT / "scripts/checks/check_docs.py"), "--adopt"], cwd=ROOT, check=False)
+    config = ROOT / ".sdd" / "config.env"
+    text = config.read_text()
+    version = (ROOT / "VERSION").read_text().strip() if (ROOT / "VERSION").exists() else "0.0.0"
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if re.search(r"(?m)^SDD_RELEASES_FROM=0\.0\.0$", text):
+        text = text.replace("SDD_RELEASES_FROM=0.0.0", f"SDD_RELEASES_FROM={version}")
+    if head and re.search(r"(?m)^SDD_TRACK_FROM=$", text):
+        text = text.replace("SDD_TRACK_FROM=", f"SDD_TRACK_FROM={head}")
+    config.write_text(text)
+
+
 def language_issue() -> None:
     """Python gets the typed-data check (check_shapes.py). Any other language gets an issue to write one, created by code."""
     if LANGUAGE == "python":
@@ -198,6 +213,7 @@ def main(argv: list[str]) -> int:
     set_columns(project)
     ensure_fields(project)
     ensure_labels()
+    adopt_old_work()
     language_issue()
     try:
         from show_field import show  # noqa: PLC0415

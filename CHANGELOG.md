@@ -7,7 +7,7 @@ description: One entry per release; the newest entry is the release notes.
 
 ## 0.19.0
 
-Fewer GitHub calls: one cached board read shared by every script, and a wait on the rate limit. The open-pr Action is gone, the pre-push hook opens the draft PR. A new visual-docs skill carries the README look to any repo.
+Fewer GitHub calls: one cached board read and a wait on the rate limit. Onboarding an existing repo sets old docs, releases and commits aside. A visual-docs skill carries the README look to any repo.
 
 ## 0.18.0
 

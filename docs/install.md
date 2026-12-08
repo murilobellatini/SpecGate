@@ -17,6 +17,10 @@ The installer needs `git`, `python3` and `gh`. It signs you in with the project 
 
 Then add the repo secret `BOARD_TOKEN` (repo and project scopes) so CI can read and move the board.
 
+## Existing repo
+
+Onboarding sets old findings aside in one step: docs go on a baseline that only shrinks, releases and commits older than the install are not judged, and a PR that says `No PRD: <why>` skips the spec pair.
+
 ## Onboarding asks you to choose
 
 | Question | Options | Default |

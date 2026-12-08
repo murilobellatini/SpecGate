@@ -21,6 +21,7 @@ from pathlib import Path as _Path
 from typing import NamedTuple
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
+from sddconfig import RELEASES_FROM  # noqa: E402
 from sddconfig import REPO as _REPO  # noqa: E402
 
 REPO = f"https://github.com/{_REPO}"
@@ -238,6 +239,7 @@ def await_releases(
 def run(root: Path, version: str, log: str, tags: set[str], releases: set[str] | None, base: str | None) -> int:
     """Run every rule, print the problems and a verdict, return the exit code."""
     versions = sorted(set(changelog_versions(log)) | {version}, key=key, reverse=True)
+    versions = [v for v in versions if key(v) >= key(RELEASES_FROM)]
     bad = pr_problems(base, version, log, tags) if base else []
     bad += file_problems(root, versions) + index_problems(root, versions)
     if releases is not None:

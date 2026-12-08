@@ -38,7 +38,7 @@ def clash_problems(version: str, main_version: str, tags: set[str], others: dict
 
 def banner_problems(version: str, svg: str) -> list[str]:
     """Return a problem when the hero banner names another version than VERSION."""
-    shown = re.search(r"SPEC-DRIVEN · v([\d.]+)<", svg)
+    shown = re.search(r"SPEC-DRIVEN\s+·\s+v([\d.]+)<", svg)
     if shown and shown.group(1) == version:
         return []
     seen = shown.group(1) if shown else "?"

@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Tests of the writing-style check and the duplicate search, offline."""
 
 import sys
@@ -312,3 +313,20 @@ def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -
     assert bc.limited("GraphQL: API rate limit exceeded") and bc.limited("unknown owner type")
     assert not bc.limited("not found")
     bc.forget()
+
+
+def test_existing_repo_fixes(tmp_path: Path) -> None:
+    """Adopting repos: a No PRD line skips the pair, docs findings can be baselined, the banner text matches."""
+    import check_docs as cd  # noqa: PLC0415
+    import check_spec_pair as sp  # noqa: PLC0415
+
+    assert sp.problems("Closes #1\n\nPRD: No PRD: mechanical merge", [], tmp_path, "1.0.0", True) == []
+    assert sp.problems("Closes #1", [], tmp_path, "1.0.0", True) != []
+    (tmp_path / "README.md").write_text("# Title\n\n" + "word " * 700)
+    assert cd.main(["--root", str(tmp_path)]) == 1
+    assert cd.main(["--root", str(tmp_path), "--adopt"]) == 0
+    assert cd.main(["--root", str(tmp_path)]) == 0
+    import re  # noqa: PLC0415
+
+    banner = "AI-NATIVE  ·  SPEC-DRIVEN  ·  v1.2.3</text>"
+    assert re.search(r"SPEC-DRIVEN\s+·\s+v([\d.]+)<", banner)
