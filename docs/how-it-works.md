@@ -7,6 +7,8 @@ description: The flow from ask to done, with a sequence diagram.
 
 Every ask becomes a card that moves through six columns. You say yes at three gates, and code checks each one.
 
+The loop shows who acts at each step, you or the AI, and where the three gates sit.
+
 ![delivery loop](assets/diagrams/delivery-loop.svg)
 
 ```mermaid

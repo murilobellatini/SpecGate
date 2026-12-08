@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.27.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.27.1)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -44,14 +44,13 @@ No new tool to learn. SpecGate wires together what GitHub already has.
 
 | GitHub | What SpecGate does with it |
 |---|---|
-| Issues | One per ask, with a comment on every move and links to the PRD, SPEC and PR |
-| Projects | The board: Backlog to Done, with Priority, Effort and a Skipped pill |
-| Pull requests | A draft PR opens on every first push; nothing merges without one |
-| Actions | One `ci` job runs the tests and every gate, then tags and syncs the board |
+| Issues | One per ask, with a comment on every move |
+| Projects | The board, from Backlog to Done |
+| Pull requests | A draft opens on first push; nothing merges without one |
+| Actions | One `ci` job runs tests and gates, then tags and syncs the board |
 | Rulesets | `main` accepts squash merges of green PRs only |
-| Releases | Notes built from the changelog, with every issue and PR of the release |
+| Releases | Notes built from the changelog, with every issue and PR |
 | Security | Private reports, never public issues |
-| Labels | Set by code, such as `needs-fix` |
 
 </details>
 
@@ -59,11 +58,13 @@ No new tool to learn. SpecGate wires together what GitHub already has.
 
 ## How it works
 
+SpecGate sits between your AI tools and your repo. It gives them the rules and checks their work with code.
+
 ![Architecture](docs/assets/diagrams/architecture.svg)
 
-![Delivery loop](docs/assets/diagrams/delivery-loop.svg)
+Every change takes six steps. You decide at three gates; the AI does the rest. Tests prove each step. [See the full flow](docs/how-it-works.md)
 
-Ask, specify, approve, build, prove, accept. You say yes at three gates; code checks each. [See the full flow](docs/how-it-works.md)
+![Delivery loop](docs/assets/diagrams/delivery-loop.svg)
 
 ## Install
 

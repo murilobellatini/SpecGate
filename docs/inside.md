@@ -5,6 +5,8 @@ description: The files you get.
 ---
 ![inside](assets/banners/inside.svg)
 
+Your AI tools read `AGENTS.md`. SpecGate gives them rules and checks, and the results land in your repo.
+
 ![architecture](assets/diagrams/architecture.svg)
 
 Everything lands in your repo as plain files you own. Read them, change them, update them with Copier.
