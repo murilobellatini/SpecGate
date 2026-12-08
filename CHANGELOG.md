@@ -5,6 +5,10 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.15.1
+
+Baselines for old code are written at onboarding, so a fresh repo's CI passes and an adopting repo keeps its old findings on a list that only shrinks.
+
 ## 0.15.0
 
 Tried live on FitGo, and fixed what broke. Old code is adopted with baselines that only shrink, an earlier git hook keeps running after the SpecGate checks, and any changelog style works. Files a repo already has are never overwritten.
