@@ -39,6 +39,7 @@ usage() {
   row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners, or fail when one is stale"
   group "Board"
+  row "board skipped" "how many cards skipped a step (the Skipped field), and which"
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
   row "board queue [--enqueue N]" "merge the next green pull request, in order"
   row "board models" "fill the Spec model and Build model fields"
@@ -105,6 +106,7 @@ board() {
     queue) go "$PY" scripts/board/merge_queue.py "$@" ;;
     models) go "$PY" scripts/board/set_models.py "$@" ;;
     new) go "$PY" scripts/board/new_issue.py "$@" ;;
+    skipped) go "$PY" scripts/board/flag_skipped.py report ;;
     *) usage >&2; exit 2 ;;
   esac
 }

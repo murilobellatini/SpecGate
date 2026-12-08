@@ -24,6 +24,7 @@ SELECT_FIELDS = {
     "Priority": ["1 Critical", "2 High", "3 Medium", "4 Low"],
     "Spec model": ["Haiku", "Sonnet", "Opus"],
     "Build model": ["Haiku", "Sonnet", "Opus"],
+    "Skipped": ["Spec", "Approval", "Spec + approval", "Other"],
 }
 LABELS = {
     "needs-rewrite": ("fbca04", "Text breaks the writing style: shorten it (skill write-short)"),"skipped-step": ("b60205", "A step (spec, approval) was skipped on purpose: the owner can step in"), "needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}

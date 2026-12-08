@@ -126,6 +126,7 @@ def go_main(argv: list[str]) -> int:
         for message in bad:
             print(f"gate: FLAGGED, a step was skipped: {message}")
         print(f"gate: skipped on purpose: {skip_reason(text)}. The owner sees the label `skipped-step` and can step in.")
+        flag_all([(n, skip_reason(text)) for n in issues])
         return 0
     for message in bad:
         print(f"gate: {message}")
@@ -164,6 +165,22 @@ def track_problems(messages: list[str], statuses: dict[int, str]) -> list[str]:
     return found
 
 
+def skipped_refs(messages: list[str]) -> list[tuple[int, str]]:
+    """Return (issue, reason) for every issue named by a commit message that carries a `Skipped:` line."""
+    return [(int(n), skip_reason(m)) for m in messages if skip_reason(m) for n in dict.fromkeys(COMMIT_REF.findall(m))]
+
+
+def flag_all(pairs: list[tuple[int, str]]) -> None:
+    """Make each skip visible on the board (field pill, label, comment); a failure only warns."""
+    from flag_skipped import flag  # noqa: PLC0415
+
+    for issue, reason in dict.fromkeys(pairs):
+        try:
+            flag(issue, reason)
+        except (RuntimeError, StopIteration) as error:
+            print(f"track: could not flag #{issue}: {error}")
+
+
 def track_main(argv: list[str]) -> int:
     """Check every commit in the push range (default origin/main..HEAD) against the board."""
     rng = argv[argv.index("--range") + 1] if "--range" in argv else "origin/main..HEAD"
@@ -178,6 +195,7 @@ def track_main(argv: list[str]) -> int:
         print(f"track: {error}")
         return 1
     found = track_problems(messages, statuses)
+    flag_all(skipped_refs(messages))
     for message in found:
         print(f"track: {message}")
     hard = [m for m in found if not m.startswith("FLAGGED")]
