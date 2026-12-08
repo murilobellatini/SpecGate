@@ -5,6 +5,13 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.27.1
+
+The new visuals now come with a sentence that says what they show.
+
+- The README, how-it-works and inside pages have a lead-in before each visual.
+- The `visual-docs` skill asks for one on every diagram.
+
 ## 0.27.0
 
 Two new visuals explain SpecGate at a glance: how it is built, and how a change moves from ask to release.

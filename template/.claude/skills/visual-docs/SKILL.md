@@ -24,7 +24,7 @@ Docs that evoke trust and professionalism, and make people want to start. Same l
 - No background, so they read on light and dark. Static colours, one accent, at most three colours per picture. Green = safe, amber = needs a human, red = fault.
 - One idea per visual. At most 7 boxes. Titles up to 4 words, sub-labels up to 5.
 - Banner: add `{id, icon, title, subtitle}` to `scripts/generators/banners.json`, run `python scripts/generators/make_banners.py`, show it with `![id](docs/assets/banners/id.svg)`. Colours and icon of the repo: `SDD_BRAND_FROM` and `SDD_BRAND_TO` in `.sdd/config.env`.
-- Diagram: a small generator script beside `make_banners.py`, output in `docs/assets/diagrams/`. Put a mermaid version in `<details>` as a fallback.
+- Diagram: a small generator script beside `make_banners.py`, output in `docs/assets/diagrams/`. Put one plain sentence before it saying what it shows and how to read it; a picture alone is never enough. Put a mermaid version in `<details>` as a fallback.
 - Numbers come from the repo (counted by the script), never typed by hand.
 
 ## Check

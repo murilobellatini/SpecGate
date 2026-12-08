@@ -28,3 +28,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0018 | [Plan agents by files before starting](0018-plan-agents-by-files-before-starting.md) | Accepted |
 | 0019 | [Cards list their files](0019-cards-list-their-files.md) | Accepted |
 | 0020 | [Two visuals from one generator](0020-two-visuals-from-one-generator.md) | Accepted |
+| 0021 | [Every visual has a lead-in sentence](0021-every-visual-has-a-lead-in-sentence.md) | Accepted |
