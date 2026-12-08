@@ -103,6 +103,12 @@ def approve_main(argv: list[str]) -> int:
     if not valid_quote(quote):
         print("approve: refused, --quote must be the owner's own words from the chat (two words or more)")
         return 1
+    if gate == 1:
+        from effort import effort_problem, issue_body  # noqa: PLC0415
+
+        if need := effort_problem(issue, IN_DEVELOPMENT, issue_body(issue)):
+            print("approve: refused, " + need)
+            return 1
     body = comment_text(gate, issue, quote.replace('"', "'"), spec_hash(issue))
     subprocess.run(["gh", "issue", "comment", str(issue), "--body", body], check=True, capture_output=True)
     move_card(issue, GATE_COLUMN[gate])

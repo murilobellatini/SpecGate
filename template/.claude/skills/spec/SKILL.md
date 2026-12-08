@@ -12,6 +12,7 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 1. **Check what exists.** Search the repo and the market first. Say what you will reuse.
 2. **PRD (half a page).** Who benefits, the problem, the goal as a number, non-goals. Save as `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md`.
 3. **Mock before code.** Use the `mock` skill: sample output or report for a CLI/agent change, screenshots or one clickable HTML file for a complex flow. Put it in the SPEC, section Mock. Look at it yourself before sending (no overlap, no cut-off). Hard choices go through the `decide` skill.
+3b. **Draw the flow.** Add a Mermaid `sequenceDiagram` to the SPEC (section Flow) in the standard colours: green new, yellow changed, grey unchanged, red removed. `scripts/checks/check_sequence.py` fails a push that changes `src/` logic with no diagram.
 4. **Acceptance criteria.** Given/When/Then, each naming the test that proves it. Write one `specs/releases/SPEC-vX.Y.Z.md` (template `TEMPLATE-SPEC.md`) with the same issue and version as the PRD, and list the tasks in both. Keep the pair in a draft PR; the check `scripts/checks/check_spec_pair.py` must pass.
 5. **Test strategy.** Per story: unit, end to end with fakes, or a manual check. Never spend money in tests. Name edge cases and failure paths.
 6. **Self-check.** Does every source requirement map to a story? Does any story break the `CONSTITUTION.md`? Is anything out of scope hiding in a story?

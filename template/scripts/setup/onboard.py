@@ -20,6 +20,7 @@ from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT  # n
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
 TEXT_FIELDS = ["Waiting on", "PRD", "Package"]
+NUMBER_FIELDS = ["Estimate (k tokens)", "Actual (k tokens)", "Ratio"]
 SELECT_FIELDS = {
     "Priority": ["1 Critical", "2 High", "3 Medium", "4 Low"],
     "Spec model": ["Haiku", "Sonnet", "Opus"],
@@ -118,6 +119,10 @@ def ensure_fields(project: dict) -> None:
     for name in TEXT_FIELDS:
         if name not in have:
             gh("project", "field-create", number, "--owner", OWNER, "--name", name, "--data-type", "TEXT")
+            print(f"field created: {name}")
+    for name in NUMBER_FIELDS:
+        if name not in have:
+            gh("project", "field-create", number, "--owner", OWNER, "--name", name, "--data-type", "NUMBER")
             print(f"field created: {name}")
     for name, options in SELECT_FIELDS.items():
         if name not in have:

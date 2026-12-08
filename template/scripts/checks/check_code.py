@@ -21,7 +21,6 @@ DEFAULT_PATHS = DEFAULT_DIRS
 
 # ---- docstrings
 
-DEFAULT_DIRS = ("src", "scripts", "tests", "run.py")
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 

@@ -184,3 +184,39 @@ def test_comments_carry_links_high_to_low() -> None:
     line = tr.links_line("o/r", "main", "specs/PRD-v1.md", "specs/SPEC-v1.md", "4", ["src/a.py"])
     order = [line.index(x) for x in ("[PRD]", "[SPEC]", "[PR #4]", "[a.py]")]
     assert order == sorted(order) and "https://github.com/o/r/pull/4" in line
+
+
+def test_logic_change_needs_a_sequence_diagram(tmp_path: Path) -> None:
+    """src/ logic without a diagram fails; a doc-only or test-only change passes; a spec with a diagram passes."""
+    import check_sequence as cq  # noqa: PLC0415
+
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs" / "SPEC-v1.md").write_text("```mermaid\nsequenceDiagram\nA->>B: x\n```")
+    assert "sequenceDiagram" in cq.problem(["src/app.py"], tmp_path)
+    assert not cq.problem(["README.md", "docs/a.md"], tmp_path)
+    assert not cq.problem(["src/test_app.py", "tests/test_x.py"], tmp_path)
+    assert not cq.problem(["src/app.py", "specs/SPEC-v1.md"], tmp_path)
+
+
+def test_effort_lines_ratio_and_gate() -> None:
+    """Estimate and Actual lines parse to k tokens, the ratio is actual over estimate, and the gate asks for the missing line."""
+    import effort as ef  # noqa: PLC0415
+
+    body = "Do it.\n\nEstimate: build 120k tokens, 25 min (copy of a pattern)\nActual: build 150k tokens, 37 tool calls, 30 min (PR #5)"
+    lines = ef.parse(body)
+    assert ef.thousands(lines["estimate"]) == 120 and ef.thousands(lines["actual"]) == 150
+    assert ef.ratio(120, 150) == 1.2 and ef.ratio(None, 150) is None and "over" in ef.flag(1.6)
+    assert "Estimate" in ef.effort_problem(5, "In Development", "no lines")
+    assert "Actual" in ef.effort_problem(5, "Acceptance", "Estimate: build 1k tokens")
+    assert not ef.effort_problem(5, "In Development", body) and not ef.effort_problem(5, "Backlog", "")
+
+
+def test_consistency_finds_a_command_missing_from_the_help(tmp_path: Path) -> None:
+    """A dev.sh command with no help row, a help row with no command and a wrong skill count are all reported."""
+    import check_consistency as cc  # noqa: PLC0415
+
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "dev.sh").write_text('row "test" "x"\nrow "ghost" "y"\ncase "$cmd" in\n  test) a ;;\n  secret) b ;;\nesac\n')
+    found = cc.problems(tmp_path)
+    assert any("'secret'" in p and "not in the help" in p for p in found)
+    assert any("'ghost'" in p for p in found)

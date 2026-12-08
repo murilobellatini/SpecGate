@@ -42,6 +42,7 @@ usage() {
   row "banners [--check]" "write the README banners, or fail when one is stale"
   group "Board"
   row "board move N \"Column\" --note T --prd P --spec S --pr N --file F" "move a card and comment why, with links high to low; --skipped T flags it"
+  row "board effort estimate|actual N T | report" "estimate before, actual after, and the ratio per card"
   row "board skipped" "how many cards skipped a step (the Skipped field), and which"
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
   row "board queue [--enqueue N]" "merge the next green pull request, in order"
@@ -87,6 +88,7 @@ check() {
     sr docs "$PY" scripts/checks/check_docs.py
     sr versions "$PY" scripts/checks/check_versions.py
     sr adr "$PY" scripts/checks/check_adr.py
+    sr consistency "$PY" scripts/checks/check_consistency.py
     sr "okf headers" "$PY" scripts/checks/check_okf.py
     sr "outside links" "$PY" scripts/checks/check_external.py
   fi
@@ -111,6 +113,7 @@ board() {
     queue) go "$PY" scripts/board/merge_queue.py "$@" ;;
     models) go "$PY" scripts/board/set_models.py "$@" ;;
     new) go "$PY" scripts/board/new_issue.py "$@" ;;
+    effort) go "$PY" scripts/board/effort.py "$@" ;;
     move) go "$PY" scripts/board/transition.py "$@" ;;
     skipped) go "$PY" scripts/board/flag_skipped.py report ;;
     *) usage >&2; exit 2 ;;

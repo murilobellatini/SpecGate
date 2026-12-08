@@ -10,6 +10,30 @@ prd: PRD-vX.Y.Z.md
 
 **Issue:** [#n](https://github.com/[[ owner ]]/[[ repo ]]/issues/0) | **Version:** X.Y.Z | **PRD:** [PRD-vX.Y.Z](PRD-vX.Y.Z.md)
 
+## Flow
+
+One Mermaid sequence diagram of what changes. One colour code for every diagram: green new, yellow changed, grey unchanged, red removed. Doc-only changes need none (`No diagram: <why>`).
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App
+    rect rgb(210, 245, 220)
+    Note over User,App: new
+    User->>App: request
+    end
+    rect rgb(255, 243, 205)
+    Note over User,App: changed
+    App-->>User: answer
+    end
+    rect rgb(225, 225, 225)
+    Note over User,App: unchanged
+    end
+    rect rgb(250, 215, 215)
+    Note over User,App: removed
+    end
+```
+
 ## Test strategy
 
 Which tests prove it, with fakes only: no network, no cost.

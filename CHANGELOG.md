@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.14.0
+
+Every card gets an Estimate before it is built and an Actual before Acceptance, with a ratio per card (`board effort`). A change to `src/` logic needs a sequence diagram in its SPEC, in one colour code.
+
+`check_consistency.py` keeps help text, paths and counts true. New NUMBER fields on the board.
+
 ## 0.13.0
 
 Every card move comment ends with clickable links from high to low: PRD, SPEC, PR, files. `board move` refuses a move without the links its column needs, so you can open and test what changed.

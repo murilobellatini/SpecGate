@@ -11,6 +11,8 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 
 - **Quality:** independently testable features, explicit and tested business logic, simple over abstract, strict types, methods under 70 lines.
 - **Readable code:** at most 2 levels of nesting, early returns, one job per function, no repeated logic; extract a named method.
+- **Estimate and actual:** a card has an `Estimate:` line before In Development and an `Actual:` line before Acceptance, so estimates improve (`scripts/dev.sh board effort`).
+- **Flow drawn:** every change to `src/` logic ships with an updated Mermaid sequence diagram in its SPEC, in one colour code: green new, yellow changed, grey unchanged, red removed. Doc-only changes need none (`check_sequence.py`).
 - **Typed data, not loose shapes:** data classes instead of `dict[str, Any]` and tuple returns, `Literal` types or enums for fixed words (status, severity, action), and `tuple` or `frozenset` for constants that never change. The code reads like its domain. Python: enforced by `check_shapes.py`, old uses on a baseline that only shrinks. Other languages: onboarding opens an issue to add the same check.
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never a paid API.
@@ -64,6 +66,9 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Owner approval (modes chat, manual, off) | `scripts/checks/approvals.py`, `tests/sdd/test_approvals.py` |
 | Banners current | `scripts/generators/make_banners.py --check`, CI and pre-push |
 | Kit updates land on a branch; a clash opens a Critical issue; no marker is pushed | `update_kit.py`, pre-push marker check |
+| A logic change has a sequence diagram | `check_sequence.py` |
+| Estimate before building, actual before Acceptance | `effort.py`, `transition.py` |
+| The kit agrees with itself: help, paths, skill counts, checks named | `check_consistency.py` |
 | Typed data: no `dict[str, Any]`, no tuple returns, constants as tuples (Python) | `check_shapes.py` and `.sdd/shapes-baseline.txt` |
 | Decisions as ADRs, numbered, with a status and in the index | `check_adr.py`, skill `decide` |
 | New issues cite related ADRs, PRDs and SPECs | `new_issue.py` with `context.py` |

@@ -91,6 +91,7 @@ jobs:
         run: |
           python3 scripts/checks/check_docs.py
           python3 scripts/checks/check_adr.py
+          python3 scripts/checks/check_consistency.py
           python3 scripts/checks/check_versions.py
           python3 scripts/checks/check_okf.py
           python3 scripts/checks/check_external.py
@@ -119,6 +120,11 @@ jobs:
           READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
           BASE: ${{ github.event.pull_request.base.ref }}
         run: python3 scripts/checks/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
+      - name: "A logic change has a sequence diagram"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/checks/check_sequence.py --range "origin/$BASE...HEAD"
       - name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
         if: github.event_name == 'pull_request'
         run: python3 scripts/ci/releases.py check --base "origin/${{ github.event.pull_request.base.ref }}"

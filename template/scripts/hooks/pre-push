@@ -40,6 +40,7 @@ else
   ok "tests"
 fi
 if git grep -nq -e "^<<<<<<< " -- . ":!*.md.jinja" 2>/dev/null || [ -n "$(git ls-files "*.rej")" ]; then stop "a conflict marker or .rej file is left (kit update?), resolve it, push blocked"; fi
+scripts/dev.sh python scripts/checks/check_consistency.py || stop "the kit disagrees with itself (help, paths, counts), push blocked"
 scripts/dev.sh python scripts/checks/check_adr.py || stop "an ADR is malformed or unlisted, push blocked"
 scripts/dev.sh python scripts/checks/check_versions.py || stop "a version mention is stale (run scripts/dev.sh version --fix), push blocked"
 scripts/dev.sh python scripts/checks/check_okf.py || stop "a markdown file has no OKF front matter, push blocked"
@@ -53,6 +54,7 @@ if config_on SDD_TRACEABILITY; then
 fi
 scripts/dev.sh python scripts/ci/releases.py check || stop "releases not consistent, push blocked"
 ok "releases consistent"
+scripts/dev.sh python scripts/checks/check_sequence.py || stop "src/ logic changed without a sequence diagram in the SPEC, push blocked"
 # No hidden work: every pushed commit names an issue whose card is in a working column.
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
   scripts/dev.sh python scripts/checks/gates.py track || stop "a commit hides work: name its issue (Refs #n) and move the card to In Development, push blocked"

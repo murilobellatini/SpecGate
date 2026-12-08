@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from sddconfig import REPO, ROOT  # noqa: E402
 
@@ -87,6 +88,10 @@ def transition(issue: int, column: str, note: str, skipped: str = "", move: bool
     from approvals import move_card  # noqa: PLC0415
     from check_writing import problems  # noqa: PLC0415
 
+    from effort import effort_problem, issue_body  # noqa: PLC0415
+
+    if move and (need := effort_problem(issue, column, issue_body(issue))):
+        raise SystemExit("effort: " + need)
     bad = problems("comment", note)
     if bad:
         raise SystemExit("note breaks the writing style: " + "; ".join(bad))
