@@ -11,6 +11,10 @@ for lang in python typescript other; do
   git add -A && git commit -qm "feat: init"
   grep -rIl '\[\[ \|\[% ' . --exclude-dir=.git && { echo "unrendered placeholder in $lang"; exit 1; } || true
   grep -q "^SDD_GATE_MODE=$mode" .sdd/config.env
+  # Python tooling files (plain names in the template) exist only for Python
+  for f in ruff.toml mypy.ini pytest.ini requirements-dev.txt; do
+    if [ "$lang" = python ]; then [ -f "$f" ] || { echo "missing $f in python"; exit 1; }; else [ ! -e "$f" ] || { echo "$f must not exist in $lang"; exit 1; }; fi
+  done
   python3 scripts/generators/make_banners.py --check
   python3 scripts/ci/releases.py check
   python3 scripts/checks/check_docs.py

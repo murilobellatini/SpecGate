@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path.cwd() if (Path.cwd() / "CHANGELOG.md").exists() else Path(__file__).resolve().parents[2]
-CAPS = {"issue": 250, "comment": 120, "release": 120, "pr": 250}
+CAPS = {"issue": 250, "comment": 120, "release": 200, "pr": 250}
+BULLET_WORDS = 25  # one release bullet says one thing
 LEAD_WORDS, LEAD_SENTENCES, TITLE_WORDS = 60, 3, 6
 OPENERS = ("#", "-", "*", "|", ">", "```", "[ ]", "<!--")
 EM_DASH = "—"
@@ -59,6 +60,11 @@ def problems(kind: str, text: str, title: str = "") -> list[str]:
     words = len(re.sub(r"https?://\S+", "x", text).split())
     if words > CAPS[kind]:
         found.append(f"too long: {words} words, the cap for {kind} is {CAPS[kind]}: cut filler and history")
+    if kind == "release":
+        bullets = re.findall(r"(?m)^- (.+)$", text)
+        if not bullets:
+            found.append("release notes need bullets after the lead: one line per thing it brings (what a reader gets)")
+        found += [f"release bullet is too long ({len(b.split())} words, at most {BULLET_WORDS}): {b[:40]}" for b in bullets if len(b.split()) > BULLET_WORDS]
     if kind == "issue":
         if title and len(title.split()) > TITLE_WORDS:
             found.append(f"title has {len(title.split())} words, at most {TITLE_WORDS}")

@@ -10,7 +10,7 @@ Everything lands in your repo as plain files you own. Read them, change them, up
 | Piece | Where |
 |---|---|
 | Agent rules and constitution, a check next to every rule | `AGENTS.md`, `CONSTITUTION.md` |
-| 16 skills: issue, board, spec, mock, decide, deliver, close, hooks, visual-docs, tidy-up, cli-design, worktree, write-short, pick-model, bundle-release, issue-update | `.claude/skills/` |
+| 17 skills: issue, board, spec, mock, decide, deliver, close, hooks, visual-docs, tidy-up, cli-design, worktree, kit-feedback, write-short, pick-model, bundle-release, issue-update | `.claude/skills/` |
 | Gates and chat approvals | `scripts/checks/gates.py`, `approvals.py` |
 | Board sync and merge queue | `scripts/board/` |
 | Git hooks | `scripts/hooks/` |

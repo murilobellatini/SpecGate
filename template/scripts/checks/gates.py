@@ -148,6 +148,8 @@ def track_problems(messages: list[str], statuses: dict[int, str]) -> list[str]:
     """
     found: list[str] = []
     for message in messages:
+        if message.startswith("chore(kit): update SpecGate"):
+            continue  # the mechanical kit update commit made by `dev.sh update`
         title = message.splitlines()[0] if message else ""
         refs = [int(n) for n in COMMIT_REF.findall(message)]
         if not refs:

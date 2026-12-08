@@ -13,6 +13,7 @@ Usage: python scripts/setup/update_kit.py [--vcs-ref TAG]       (also: scripts/d
 from __future__ import annotations
 
 import datetime
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
 from sddconfig import REPO, ROOT  # noqa: E402
 
 LABEL, TITLE = "kit-update", "Resolve kit update conflicts"
+KIT_URL = "https://github.com/murilobellatini/SpecGate"  # where the kit lives; a local path only works on one machine
 MARKER = "<<<<<<< "
 
 
@@ -78,6 +80,17 @@ def kit_version() -> str:
     return "unknown"
 
 
+def use_github_source() -> None:
+    """Point `_src_path` at the GitHub URL when it is a local path, so any machine can update."""
+    answers = ROOT / ".copier-answers.yml"
+    if not answers.exists():
+        return
+    text = answers.read_text()
+    fixed = re.sub(r"(?m)^_src_path:\s*(?!https?://|git@)\S+", f"_src_path: {KIT_URL}", text)
+    if fixed != text:
+        answers.write_text(fixed)
+
+
 def main(argv: list[str]) -> int:
     """Update on a branch; open the Critical issue when files clash."""
     if run("git", "status", "--porcelain").stdout.strip():
@@ -88,6 +101,7 @@ def main(argv: list[str]) -> int:
     if run("git", "switch", "-c", branch).returncode != 0:
         print(f"update: could not create branch {branch} (does it exist?)")
         return 1
+    use_github_source()
     ref = ["--vcs-ref", argv[argv.index("--vcs-ref") + 1]] if "--vcs-ref" in argv else []
     done = run("copier", "update", "--trust", "--defaults", "--skip-answered", "--conflict", "inline", *ref)
     print((done.stdout + done.stderr).strip()[-600:])
@@ -95,6 +109,7 @@ def main(argv: list[str]) -> int:
         print("update: copier failed without conflicts; the branch is left for you to inspect")
         return 1
     after = kit_version()
+    run(sys.executable, "scripts/setup/onboard.py", "--adopt")  # an older repo: set aside what the newer checks would reject
     files = conflict_files()
     if not files:
         run("git", "add", "-A")

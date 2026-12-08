@@ -8,6 +8,7 @@ Rules (the owner moves cards into Specification, In Development and Done; see th
   the card's last move into In Development counts (a card sent back for another round waits for a newer one).
 - In Development + only open pull requests   ->  stays when gates are off (Acceptance means merged); with gates on
   (chat or manual) a ready pull request moves the card to Acceptance: it waits there for your yes, then Done, then the queue merges.
+- An open issue that is not on the board  ->  add it to Backlog (anyone can open one).
 - Done + the issue is still open             ->  close the issue as completed.
 - A closed issue outside Acceptance and Done ->  move the card to Acceptance (rule: Close only via Acceptance),
   unless the owner moved the card after the issue closed.
@@ -263,6 +264,13 @@ def main(argv: list[str]) -> int:
     status_field = next(f for f in fields["fields"] if f["name"] == "Status")  # type: ignore[index]
     options = {o["name"]: o["id"] for o in status_field["options"]}
     board_id = project_id()
+    on_board = {i["content"].get("number") for i in items["items"]}  # type: ignore[index]
+    for number, found in sorted(issues.items()):  # an issue opened by anyone lands in Backlog
+        if found["state"].upper() == "OPEN" and number not in on_board and "Backlog" in options:
+            print(f"#{number}: new issue, added to Backlog")
+            if not dry:
+                added = gh_json("project", "item-add", str(PROJECT), "--owner", OWNER, "--url", f"https://github.com/{REPO}/issues/{number}", "--format", "json")
+                move_item(added["id"], board_id, status_field["id"], options["Backlog"])  # type: ignore[index]
     for item in items["items"]:  # type: ignore[index]
         number = item["content"].get("number")
         if number not in issues:

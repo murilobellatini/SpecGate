@@ -5,21 +5,46 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.23.0
+
+A repo can now update the kit by itself, even an older one, and tell SpecGate when something is wrong. GitHub release notes read like a real changelog.
+
+- `dev.sh update` uses the GitHub source and adds new config keys.
+- Old releases and commits are set aside, so an older repo passes.
+- New `board report` and a `kit-feedback` skill open an issue on SpecGate.
+- Sync puts every new issue in Backlog.
+- Release notes need a lead and bullets, and link the full changelog.
+- Estimate, Actual and Ratio are filled by code and required to move on.
+
 ## 0.22.0
 
-A merge now moves its card to Done and closes the issue, by code. Work goes to sub-agents first: a constitution rule sets the brief (goal, files, rules, a short answer), and a new worktree skill gives each agent its own folder.
+A merge now moves its card to Done and closes the issue, by code. Work goes to sub-agents first.
+
+- Constitution rule: delegate to sub-agents with a short brief.
+- New `worktree` skill: one folder per card.
+- A post-merge hook syncs the board after a pull.
 
 ## 0.21.0
 
-Links in comments and PRs now point to a commit, so they still open after the branch is deleted. Skills have one job each and point to their neighbours. A new cli-design skill shows how to write a command line that humans can scan, and SpecGate links the shared skills into its own folder.
+Links in comments and PRs now point to a commit, so they still open after the branch is deleted. Skills have one job each.
+
+- New `cli-design` skill for grouped, readable command lines.
+- Every skill ends with a See also line naming its neighbours.
+- SpecGate's `.claude/skills` links to the shared skills.
 
 ## 0.20.1
 
-The OKF check refuses front matter that is not valid YAML, such as an unquoted colon in a description, and `check_okf.py --fix` quotes it. Fixes the error GitHub showed on skills.
+The OKF check refuses front matter that is not valid YAML, and `check_okf.py --fix` quotes it. This fixes the error GitHub showed on skills.
+
+- An unquoted colon in a description is refused.
+- `--fix` wraps the value in quotes.
 
 ## 0.20.0
 
-The sequence-diagram check follows each repo's logic folders, so SpecGate's own flows are drawn in its specs. A new tidy-up skill groups code, folders and docs so a repo reads at a glance.
+The sequence-diagram check follows each repo's logic folders, so SpecGate's own flows are drawn in its specs.
+
+- `SDD_LOGIC_DIRS` names the folders the check watches.
+- New `tidy-up` skill groups code, folders and docs so a repo reads at a glance.
 
 ## 0.19.1
 

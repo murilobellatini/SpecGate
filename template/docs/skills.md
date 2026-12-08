@@ -16,6 +16,7 @@ One job per skill. Each ends with a **See also** line that names its neighbours,
 
 | Skill | When to use it | Folder |
 |---|---|---|
+| kit-feedback | The kit breaks or could be better: report it to SpecGate, once, upstream | [.claude/skills/kit-feedback](../.claude/skills/kit-feedback/SKILL.md) |
 | issue | Every new ask: issue on the board with Priority, Package, Waiting on if stuck | [.claude/skills/issue](../.claude/skills/issue/SKILL.md) |
 | issue-update | Scope, mock, spec or PR changed: update the body and comment what to review | [.claude/skills/issue-update](../.claude/skills/issue-update/SKILL.md) |
 
