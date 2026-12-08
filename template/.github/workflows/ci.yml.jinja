@@ -76,6 +76,8 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: python3 scripts/checks/check_writing.py pr --text "$BODY"
+      - name: "Docs are small and follow the writing style"
+        run: python3 scripts/checks/check_docs.py
       - name: "Title reads at a glance"
         if: github.event_name == 'pull_request'
         env:

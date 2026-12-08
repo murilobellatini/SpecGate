@@ -44,3 +44,20 @@ def test_similar_finds_a_duplicate_and_ignores_unrelated() -> None:
     ]
     assert [i["number"] for _, i in ni.similar("Search the backlog before a new issue", "no duplicates", issues)] == [4]
     assert not ni.similar("Estimate effort per card", "hours", issues)
+
+
+def test_security_report_or_secret_is_refused() -> None:
+    """A vulnerability report or a token-shaped string never goes in an issue or comment."""
+    assert any("security" in p for p in cw.problems("issue", "We found a vulnerability in login.\n\nPRD: No PRD: x", "Login hole"))
+    assert any("security" in p for p in cw.problems("comment", "Token ghp_" + "a" * 24 + " leaked."))
+    assert not any("security" in p for p in cw.problems("comment", "Added a dark mode toggle."))
+
+
+def test_docs_check_caps_size_and_lead(tmp_path: Path) -> None:
+    """A doc over the line cap, or with a long lead paragraph, fails; a short one passes."""
+    import check_docs as cd  # noqa: PLC0415
+
+    assert not cd.problems("a.md", "![b](b.svg)\n\nShort lead. Two sentences.\n\n- one\n")
+    assert any("lines" in p for p in cd.problems("a.md", "Short lead.\n" + "x\n" * 150))
+    assert any("lead" in p for p in cd.problems("a.md", "Word " * 70 + "."))
+    assert any("sub-bullets" in p for p in cd.problems("a.md", "Lead here.\n\n- a\n  - b\n"))

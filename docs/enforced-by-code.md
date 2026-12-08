@@ -1,0 +1,19 @@
+![enforced](assets/banners/enforced.svg)
+
+A rule that nothing enforces is only a wish. Each rule below has a check that fails the push or the build.
+
+| Rule | Check | Where it runs |
+|---|---|---|
+| Branch names: `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/`, `test/`, `perf/` + a lowercase topic | `check_semver.py` | pre-push, CI |
+| SemVer: `feat` bumps minor, `fix` and `perf` bump patch, `!` bumps major | `check_semver.py` | pre-push, CI |
+| Commit and PR titles: `type(scope): plain words`, at most 60 characters, lowercase start | `check_commit_msg.py` | commit-msg hook, CI |
+| No direct push to `main`, squash merges only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
+| Version, changelog and tag agree | `releases.py` | pre-push, CI |
+| Every criterion names an existing test | `trace_report.py` | pre-push, CI |
+| No secrets committed | gitleaks | pre-commit, CI |
+| Your writing style: lead paragraph, short, no sub-bullets, no em dashes | `check_writing.py` | PR text, release notes, issues, comments |
+| Security reports and secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
+| Docs stay small and in your style: line caps and a lead paragraph | `check_docs.py` | pre-push, CI |
+| No duplicate issues: search open and closed, then reopen, extend or explain | `new_issue.py` (`board new`) | every new issue |
+
+[Back to the README](../README.md)

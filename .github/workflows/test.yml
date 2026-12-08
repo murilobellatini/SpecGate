@@ -29,7 +29,9 @@ jobs:
           v="$(cat VERSION)"
           grep -q "^## $v\$" CHANGELOG.md || { echo "CHANGELOG has no '## $v' entry"; exit 1; }
       - name: "Release notes follow the writing style"
-        run: python3 template/scripts/checks/check_writing.py release
+        run: |
+          python3 template/scripts/checks/check_writing.py release
+          python3 template/scripts/checks/check_docs.py
       - name: "Banners and visuals are current"
         run: |
           python3 scripts/generators/make_banners.py --check

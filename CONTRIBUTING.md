@@ -1,5 +1,7 @@
 # Contributing to specgate
 
+One change per pull request, tested locally with one script. The rules are short.
+
 - The template lives in `template/`; `copier.yml` holds the questions. Placeholders use `[[ name ]]` and `[% if %]`, so GitHub Actions' `${{ }}` and bash `[[ ]]` stay untouched.
 - A file with `.jinja` at the end is rendered; every other file is copied as it is.
 - Test locally: `pip install copier pytest ruff mypy`, then `bash tests/test_template.sh`.

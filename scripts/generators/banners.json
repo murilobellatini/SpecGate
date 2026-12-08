@@ -1,7 +1,11 @@
 [
   {"id": "how", "icon": "loop", "title": "How it works", "subtitle": "Six columns, three gates, one yes at a time"},
   {"id": "install", "icon": "check", "title": "Install in 5 minutes", "subtitle": "One command to copy, one to onboard"},
-  {"id": "modes", "icon": "shield", "title": "You choose who moves the cards", "subtitle": "chat, manual or off"},
+  {"id": "modes", "icon": "shield", "title": "Who moves the cards", "subtitle": "chat, manual or off"},
+  {"id": "enforced", "icon": "alert", "title": "Enforced by code", "subtitle": "Every rule has a check that fails the build"},
+  {"id": "traceability", "icon": "search", "title": "Traceability", "subtitle": "Every criterion, its test and its release"},
+  {"id": "cli", "icon": "wrench", "title": "One command", "subtitle": "scripts/dev.sh, grouped and readable"},
   {"id": "inside", "icon": "layers", "title": "What is inside", "subtitle": "Rules, skills, gates, hooks, CI, releases"},
-  {"id": "trust", "icon": "file", "title": "Honest limits and FAQ", "subtitle": "What it proves, and what it does not"}
+  {"id": "compare", "icon": "clipboard", "title": "Other tools", "subtitle": "They write the spec. We run the process."},
+  {"id": "faq", "icon": "file", "title": "Honest limits and FAQ", "subtitle": "What it proves, and what it does not"}
 ]

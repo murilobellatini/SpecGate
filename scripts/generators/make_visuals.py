@@ -14,18 +14,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "assets"
 W = 1280
-BLUE, ORANGE, GREEN, MUTE = "#5ab0ff", "#f0883e", "#4cd08a", "#7f9bbf"
+BLUE, ORANGE, GREEN, MUTE = "#22d3ee", "#8b5cf6", "#4cd08a", "#7f9bbf"  # cyan, violet: the brand pair
 FONT = "'Segoe UI',Helvetica,Arial,sans-serif"
 CHECK = "M8 12l3 3 5-6"
 
 
 def svg(h: int, body: str, label: str, width: int = W) -> str:
-    """Wrap a body in an adaptive, animated SVG (light and dark via media query)."""
-    dark = "--t:#f2f6fc;--m:#9db5d4;--f:#ffffff12;--l:#ffffff30"
-    light = "--t:#0b1f3a;--m:#4a6585;--f:#0b1f3a0d;--l:#0b1f3a30"
+    """Wrap a body in a transparent, animated SVG. Boxes carry their own dark fill, so it reads on any page theme."""
     css = (
-        f":root{{{light}}}@media (prefers-color-scheme:dark){{:root{{{dark}}}}}"
-        ".t{fill:var(--t)}.m{fill:var(--m)}.f{fill:var(--f)}.ln{stroke:var(--l)}"
+        ".t{fill:#fff}.m{fill:#6f86a8}.f{fill:#0d1b36}"
         ".flow{stroke-dasharray:7 6;animation:d 1.1s linear infinite}@keyframes d{to{stroke-dashoffset:-26}}"
         ".pulse{animation:p 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}"
         "@keyframes p{50%{transform:scale(1.08)}}"
@@ -33,7 +30,7 @@ def svg(h: int, body: str, label: str, width: int = W) -> str:
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" viewBox="0 0 {width} {h}" '
-        f'role="img" aria-label="{escape(label)}"><style>{css}</style>'
+        f'role="img" aria-label="{escape(label)}"><style>{css}</style>{DEFS}'
         f'<g font-family="{FONT}">{body}</g></svg>\n'
     )
 
@@ -45,7 +42,7 @@ def text(x: float, y: float, s: str, size: int = 16, cls: str = "t", weight: int
 
 def box(x: float, y: float, w: float, h: float, color: str, title: str, sub: str = "") -> str:
     """A rounded card with a coloured edge and a title, and an optional caption below it."""
-    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="f" stroke="{color}" stroke-width="2"/>'
+    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="f" fill-opacity=".92" stroke="{color}" stroke-width="2"/>'
     out += text(x + w / 2, y + h / 2 + 6, title, 17, weight=600)
     return out + (text(x + w / 2, y + h + 26, sub, 14, "m") if sub else "")
 
@@ -164,7 +161,7 @@ def install() -> str:
     """One command in, five layers out, and updates flow back in."""
     body = text(40, 44, "ONE COMMAND IN, FIVE LAYERS OUT", 14, "m", 700, "start")
     body += box(40, 90, 210, 90, MUTE, "your repo", "any language")
-    body += arrow(262, 520, 135, BLUE) + text(391, 120, "copier copy", 17, "t", 600)
+    body += arrow(262, 520, 135, BLUE) + text(391, 120, "copier copy", 17, "m", 700)
     layers = [("Board", "6 columns, fields"), ("Rules", "AGENTS.md + 13 skills"), ("Gates", "approvals, checks"), ("Hooks + CI", "pre-push, merge queue"), ("Releases", "tags, notes, banners")]
     for i, (name, sub) in enumerate(layers):
         x = 540 + (i % 3) * 232

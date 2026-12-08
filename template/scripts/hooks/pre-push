@@ -39,6 +39,7 @@ else
   scripts/dev.sh test || stop "tests failed, push blocked"
   ok "tests"
 fi
+scripts/dev.sh python scripts/checks/check_docs.py || stop "docs are too long or break the writing style, push blocked"
 scripts/dev.sh python scripts/checks/check_writing.py release || stop "the CHANGELOG entry breaks the writing style, push blocked"
 ok "release notes style"
 if config_on SDD_TRACEABILITY; then

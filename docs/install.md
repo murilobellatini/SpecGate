@@ -1,0 +1,68 @@
+![install](assets/banners/install.svg)
+
+One command copies the template, creates the board and installs the hooks. It checks your tools first and installs what is missing.
+
+![install](assets/diagrams/install.svg)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/murilobellatini/specgate/main/install.sh | bash
+```
+
+The installer needs `git`, `python3` and `gh`. It signs you in with the project scope, installs Copier (pipx, uv or pip), copies the template and sets up your packages. It never uses `sudo`. Add `--dry-run` to see every step, or read [install.sh ↗](https://github.com/murilobellatini/specgate/blob/main/install.sh) first.
+
+Then add the repo secret `BOARD_TOKEN` (repo and project scopes) so CI can read and move the board.
+
+## Onboarding asks you to choose
+
+| Question | Options | Default |
+|---|---|---|
+| Who moves the cards at the gates | `chat`, `manual`, `off` | `chat` |
+| Git hooks | `pre-commit`, `commit-msg`, `pre-push`, `post-merge` | all four |
+| Traceability matrix | fail a push when a criterion names no test | on |
+| Language | `python`, `typescript`, `other` | `python` |
+
+Every answer lives in `.sdd/config.env`. Change it any time, no re-install.
+
+## The board you get
+
+Onboarding copies a template board into your account. It has a **Backlog** table view, a **Board** Kanban view, six columns and fields for priority, package, PRD, waiting on and models.
+
+<details>
+<summary><b>Install by hand</b></summary>
+
+```bash
+gh auth refresh -s project
+pipx install copier
+git switch -c chore/specgate
+copier copy --trust gh:murilobellatini/specgate .
+python3 scripts/setup/onboard.py
+```
+
+</details>
+
+<details>
+<summary><b>Answer the questions without a prompt</b></summary>
+
+```bash
+copier copy --trust gh:murilobellatini/specgate . \
+  -d project_name="My App" -d repo=my-app -d owner=your-login -d owner_name=You \
+  -d language=typescript -d test_cmd="npm test" -d gate_mode=chat \
+  -d traceability=true -d hooks=pre-push -d hooks=commit-msg
+```
+
+`language` only picks default lint, type and test commands. Change them in `.sdd/config.env`.
+
+</details>
+
+<details>
+<summary><b>Update later</b></summary>
+
+```bash
+copier update --trust
+```
+
+Copier merges the new version and keeps your edits. Files you own are never rewritten: `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md`. Review the diff and commit it on a branch.
+
+</details>
+
+[Back to the README](../README.md)

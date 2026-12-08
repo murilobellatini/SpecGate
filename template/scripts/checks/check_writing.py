@@ -6,7 +6,7 @@ Usage: python scripts/checks/check_writing.py issue --title "Save drafts offline
        python scripts/checks/check_writing.py release [--version 1.2.0]    the CHANGELOG entry that becomes the release notes
 Rules (skill `write-short`): the text opens with a lead paragraph of at most 3 sentences and 60 words, no heading or bullet above it;
 no sub-bullets; no em dashes; length caps (issue 250 words, comment 120, release 120); an issue title has at most 6 words and an issue
-ends with a PRD line. Exit 1 with one line per broken rule.
+ends with a PRD line. Security reports and secrets never go in an issue or comment (private advisory only). Exit 1 with one line per broken rule.
 """
 
 from __future__ import annotations
@@ -34,9 +34,16 @@ def sentences(paragraph: str) -> int:
     return len(re.findall(r"[.!?](?:\s|$)", paragraph)) or 1
 
 
+SECURITY_WORDS = re.compile(r"(?i)\b(vulnerabilit\w*|CVE-\d{4}-\d+|exploit\w*|zero-day|remote code execution|sql injection|xss|credential leak)\b")
+SECRET_SHAPES = re.compile(r"ghp_\w{20,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY")
+SECURITY_MSG = "looks like a security report or a secret: never put it in an issue or comment. Use the private advisory (SECURITY.md)"
+
+
 def problems(kind: str, text: str, title: str = "") -> list[str]:
     """Return one message per broken rule of the style, for an issue, comment, pr or release text."""
     found: list[str] = []
+    if kind in ("issue", "comment") and (SECURITY_WORDS.search(f"{title} {text}") or SECRET_SHAPES.search(text)):
+        found.append(SECURITY_MSG)
     lead = lead_of(text)
     if not lead:
         return ["empty: open with a lead paragraph of what and why"]

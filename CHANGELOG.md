@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+Docs are now small pages in the hero look, and diagrams read on light and dark. `check_docs.py` caps page size and enforces your style. Security reports and secrets are blocked from issues and comments.
+
 ## 0.6.1
 
 Scripts now find `.sdd/config.env` in the folder you run them from, so `board new` and the writing check work in any repo layout.

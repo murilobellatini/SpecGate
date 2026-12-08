@@ -34,6 +34,7 @@ usage() {
   row "test [args]" "run the SDD script tests and your project tests"
   group "Specs and docs"
   row "trace [--check]" "write docs/traceability.md; --check fails on a criterion with no test"
+  row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners, or fail when one is stale"
   group "Board"
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
@@ -76,6 +77,7 @@ check() {
     fi
     sr "legacy names" "$PY" scripts/checks/check_code.py legacy
     sr banners "$PY" scripts/generators/make_banners.py --check
+    sr docs "$PY" scripts/checks/check_docs.py
   fi
   if [ "$what" = all ] || [ "$what" = types ]; then shell_cmd types "${SDD_TYPES_CMD:-}"; fi
   if [ "$what" = trace ] || { [ "$what" = all ] && [ "${SDD_TRACEABILITY:-}" = true ]; }; then
@@ -123,6 +125,7 @@ case "$cmd" in
   banners) go "$PY" scripts/generators/make_banners.py "$@" ;;
   board) board "$@" ;;
   gate) gate "$@" ;;
+  docs) go "$PY" scripts/checks/check_docs.py "$@" ;;
   write) go "$PY" scripts/checks/check_writing.py "$@" ;;
   python) exec "$PY" "$@" ;;
   -h|--help|help|"") usage ;;

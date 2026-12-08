@@ -13,6 +13,7 @@ for lang in python typescript other; do
   grep -q "^SDD_GATE_MODE=$mode" .sdd/config.env
   python3 scripts/generators/make_banners.py --check
   python3 scripts/ci/releases.py check
+  python3 scripts/checks/check_docs.py
   python3 -m pytest -q tests/sdd
   python3 scripts/checks/trace_report.py --check
   bash scripts/dev.sh help | grep -q "^Gates" || grep -q Gates <(bash scripts/dev.sh help)
