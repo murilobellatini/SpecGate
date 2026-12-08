@@ -145,7 +145,8 @@ def ensure_fields(project: dict) -> None:
 def language_issue() -> None:
     """Python gets the typed-data check (check_shapes.py). Any other language gets an issue to write one, created by code."""
     if LANGUAGE == "python":
-        subprocess.run([sys.executable, str(ROOT / "scripts/checks/check_shapes.py")], cwd=ROOT, check=False)
+        for check in (["check_shapes.py"], ["check_code.py", "docstrings"], ["check_code.py", "nesting"]):  # adopt old code: write the baselines
+            subprocess.run([sys.executable, str(ROOT / "scripts/checks" / check[0]), *check[1:]], cwd=ROOT, check=False)
         return
     body = (
         f"The constitution asks for data classes, literal types and constants that never change. Python has `check_shapes.py`; {LANGUAGE} "
