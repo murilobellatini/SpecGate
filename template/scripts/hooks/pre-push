@@ -75,7 +75,11 @@ if [ -n "$body" ]; then
   scripts/dev.sh python scripts/checks/check_spec_pair.py $ready --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
   ok "PRD and SPEC pair"
 else
-  warn "no pull request for this branch, PR gates skipped"
+  warn "no pull request for this branch yet: a draft opens in a few seconds, PR gates skipped"
+  # Every branch gets a PR even when GitHub Actions may not open one: start it after the push has landed.
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    (sleep 8; python3 scripts/board/open_pr.py >/dev/null 2>&1) >/dev/null 2>&1 &
+  fi
 fi
 printf '%s\n' "$REFS" | legacy_chain pre-push "$@" || stop "the repo's earlier pre-push hook failed, push blocked"
 ok "earlier pre-push hook (if any)"

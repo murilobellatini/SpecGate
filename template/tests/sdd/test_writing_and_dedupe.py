@@ -261,3 +261,32 @@ def test_gated_pr_waits_in_acceptance_then_merges_from_done() -> None:
     assert column == ("In Development" if mq.GATE_MODE == "off" else "Done")
     assert mq.eligible([pr], {9: (column, None)}) == [pr]
     assert mq.eligible([pr], {9: ("Acceptance", None)}) == ([pr] if column == "Acceptance" else [])
+
+
+def test_main_only_changes_by_pull_request() -> None:
+    """CI refuses a main commit that is not a squashed PR, and the pre-push hook refuses a push to main."""
+    root = Path(__file__).resolve().parents[2]
+    flows = root / ".github" / "workflows"
+    ci = next(f for f in (flows / "ci.yml", flows / "ci.yml.jinja") if f.exists())
+    assert "does not end with (#n)" in ci.read_text()
+    assert "do not push to main" in (root / "scripts" / "hooks" / "pre-push").read_text()
+
+
+def test_open_pr_finds_the_issue_in_commit_text() -> None:
+    """The local PR opener reads the first #n from the commit text."""
+    import open_pr  # noqa: PLC0415
+
+    assert open_pr.issue_of("feat: x\n\nRefs #12 and #3") == "#12"
+    assert open_pr.issue_of("no issue") == ""
+
+
+def test_required_fields_grow_with_the_column() -> None:
+    """Fields are optional early and required from the column that needs them."""
+    import fields as fl  # noqa: PLC0415
+
+    card = {"package": "Delivery", "priority": "1 High"}
+    assert fl.missing("Backlog", 5, {}) == []
+    assert fl.missing("Specification", 5, card) == []
+    assert fl.missing("In Development", 5, card) == ["PRD", "Spec model", "Build model"]
+    full = {**card, "prd": "x", "spec model": "a", "build model": "b"}
+    assert fl.missing("Acceptance", 5, full) == []

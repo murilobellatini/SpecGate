@@ -12,8 +12,8 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Branch names: `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/`, `test/`, `perf/` + a lowercase topic | `check_semver.py` | pre-push, CI |
 | SemVer: `feat` bumps minor, `fix` and `perf` bump patch, `!` bumps major | `check_semver.py` | pre-push, CI |
 | Commit and PR titles: `type(scope): plain words`, at most 60 characters, lowercase start | `check_commit_msg.py` | commit-msg hook, CI |
-| A PR merges only after the owner's yes (card in Done), or by itself when gates are off | `merge_queue.py`, `sync_board.py` | CI, on Done |
-| Every branch has a pull request; merges need a PR and a green `ci` | `open-pr.yml` opens a draft, `main-ruleset.json` blocks the rest | first push, GitHub |
+| A card moves on only with its fields filled: Package, Priority, PRD and models by the time it is built | `fields.py`, run by `board move` | `board move` |
+| Every release has a PR: no push to main, a draft PR per branch, merge after your yes | pre-push (opens the draft PR), `open-pr.yml`, CI, the ruleset, `merge_queue.py` | pre-push, CI, GitHub |
 | No direct push to `main`, squash merges only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
 | Version, changelog and tag agree | `releases.py` | pre-push, CI |
 | Every criterion names an existing test | `trace_report.py` | pre-push, CI |
