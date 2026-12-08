@@ -5,6 +5,16 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.28.0
+
+Two new skills come from the owner's own work, and two checks come from what FitGo met. Pushes get faster and kit edits leave a reason.
+
+- New `agile-delivery` skill ships small releases to INT and PROD, only when asked.
+- New `reverse-engineer` skill rebuilds PRD, SPEC and traceability for code that has tests.
+- The pre-push skips the tests for code that already passed, and failed tests run first.
+- A commit that edits a kit file needs a `Kit-edit:` reason, or must be a kit update.
+- The kit ships a list of its own files, checked for staleness in CI.
+
 ## 0.27.2
 
 The branch cleanup now also removes a branch that has no pull request once its work is in main.

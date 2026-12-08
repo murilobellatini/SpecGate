@@ -30,3 +30,5 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0020 | [Two visuals from one generator](0020-two-visuals-from-one-generator.md) | Accepted |
 | 0021 | [Every visual has a lead-in sentence](0021-every-visual-has-a-lead-in-sentence.md) | Accepted |
 | 0022 | [Obsolete branches go by content](0022-obsolete-branches-go-by-content.md) | Accepted |
+| 0023 | [Kit files change only in a kit update](0023-kit-files-change-only-in-a-kit-update.md) | Accepted |
+| 0024 | [Skip tests for code that already passed](0024-skip-tests-for-code-that-already-passed.md) | Accepted |

@@ -162,7 +162,7 @@ def install() -> str:
     body = text(40, 44, "ONE COMMAND IN, FIVE LAYERS OUT", 14, "m", 700, "start")
     body += box(40, 90, 210, 90, MUTE, "your repo", "any language")
     body += arrow(262, 520, 135, BLUE) + text(391, 120, "copier copy", 17, "m", 700)
-    layers = [("Board", "6 columns, fields"), ("Rules", "AGENTS.md + 17 skills"), ("Gates", "approvals, checks"), ("Hooks + CI", "pre-push, merge queue"), ("Releases", "tags, notes, banners")]
+    layers = [("Board", "6 columns, fields"), ("Rules", "AGENTS.md + 19 skills"), ("Gates", "approvals, checks"), ("Hooks + CI", "pre-push, merge queue"), ("Releases", "tags, notes, banners")]
     for i, (name, sub) in enumerate(layers):
         x = 540 + (i % 3) * 232
         y = 62 + (i // 3) * 112
