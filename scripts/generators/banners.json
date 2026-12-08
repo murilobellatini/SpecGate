@@ -5,6 +5,7 @@
   {"id": "enforced", "icon": "alert", "title": "Enforced by code", "subtitle": "Every rule has a check that fails the build"},
   {"id": "traceability", "icon": "search", "title": "Traceability", "subtitle": "Every criterion, its test and its release"},
   {"id": "cli", "icon": "wrench", "title": "One command", "subtitle": "scripts/dev.sh, grouped and readable"},
+  {"id": "split", "icon": "layers", "title": "Kit and your repo", "subtitle": "What specgate ships, what you own, what stays here"},
   {"id": "inside", "icon": "layers", "title": "What is inside", "subtitle": "Rules, skills, gates, hooks, CI, releases"},
   {"id": "compare", "icon": "clipboard", "title": "Other tools", "subtitle": "They write the spec. We run the process."},
   {"id": "faq", "icon": "file", "title": "Honest limits and FAQ", "subtitle": "What it proves, and what it does not"}

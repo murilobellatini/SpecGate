@@ -7,9 +7,9 @@ description: One entry per release; the newest entry is the release notes.
 
 ## 0.9.0
 
-Every version mention in the README, banners and docs must equal `VERSION`, or the push and CI fail. `version --fix` rewrites them.
+Skipped steps now show as a `Skipped` pill on the card, a label and a comment, and `board skipped` counts them. Every version mention must equal `VERSION`.
 
-Every markdown file starts with OKF front matter, outside links end with the arrow, and agents read headers first (`dev.sh headers`).
+Every markdown file starts with OKF front matter, and outside links end with the arrow. Banner colours are yours to set, and a new page shows what the kit ships and what you own.
 
 ## 0.8.0
 

@@ -59,6 +59,7 @@ It installs what is missing, copies the template, creates the board and installs
 | [Traceability](docs/traceability.md) | Criterion, test and release in one matrix |
 | [One command](docs/cli.md) | The grouped CLI |
 | [What is inside](docs/inside.md) | Files you get |
+| [Kit and your repo](docs/kit-and-your-repo.md) | What specgate ships, what you own, what you can restyle |
 | [Other tools](docs/compare.md) | How it differs from Spec Kit and OpenSpec |
 | [FAQ](docs/faq.md) | Honest limits |
 

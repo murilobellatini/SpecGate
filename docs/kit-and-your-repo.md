@@ -1,0 +1,45 @@
+---
+type: Guide
+title: Kit and your repo
+description: What specgate ships to every repo, what stays yours, and what stays in specgate itself.
+---
+![split](assets/banners/split.svg)
+
+The kit is shipped and updated for you. Your repo keeps its own identity. specgate itself keeps the things that only make sense here.
+
+## 1. Shipped to every repo, kept current by `copier update`
+
+| Part | Where |
+|---|---|
+| Rules and the constitution, with a check per rule | `AGENTS.md`, `CONSTITUTION.md` |
+| 13 skills | `.claude/skills/` |
+| Gates, approvals, no hidden work, the `Skipped` pill | `scripts/checks/`, `scripts/board/` |
+| Style, docs, OKF, outside link and version checks | `scripts/checks/` |
+| Hooks, CI, merge queue, release workflow | `scripts/hooks/`, `.github/workflows/` |
+| Board setup: columns, fields (incl. `Skipped`), labels | `scripts/setup/onboard.py` |
+| Banner generator and the default diagrams | `scripts/generators/`, `docs/assets/` |
+| The grouped command | `scripts/dev.sh` |
+
+## 2. Yours: set once, never overwritten
+
+| Part | How you change it |
+|---|---|
+| Name, tagline, owner, repo, board number | `.sdd/config.env` |
+| Gate mode, hooks, traceability, language commands | `.sdd/config.env` |
+| Banner colours | `SDD_BRAND_FROM`, `SDD_BRAND_TO` in `.sdd/config.env`, then `dev.sh banners` |
+| Banner icons and titles | `scripts/generators/banners.json` |
+| `VERSION`, `CHANGELOG.md`, `specs/PRD.md`, `specs/SPEC.md` | edit freely, Copier skips them |
+| Your README, code, tests, PRDs and SPECs | yours |
+
+## 3. Stays in specgate, not shipped
+
+| Part | Why |
+|---|---|
+| This README, hero, logo and social card | specgate's own identity |
+| `install.sh` | the way in, not part of a project |
+| `tests/test_template.sh` | tests the template itself |
+| specgate's own boards, issues and releases | its own delivery |
+
+The diagrams use the default colours for now. Banner colours follow your config.
+
+[Back to the README](../README.md)

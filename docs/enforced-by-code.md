@@ -22,6 +22,7 @@ A rule that nothing enforces is only a wish. Each rule below has a check that fa
 | Every version mention (README, banners, docs) matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
 | Every markdown file starts with [OKF ↗](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md) front matter | `check_okf.py` | pre-push, CI |
 | Every link that leaves the project ends with ↗ | `check_external.py` | pre-push, CI |
+| A skipped step shows as a `Skipped` pill on the card, a label and a comment; `board skipped` counts them | `flag_skipped.py` | pre-push, CI |
 | Docs stay small and in your style: line caps and a lead paragraph | `check_docs.py` | pre-push, CI |
 | No duplicate issues: search open and closed, then reopen, extend or explain | `new_issue.py` (`board new`) | every new issue |
 

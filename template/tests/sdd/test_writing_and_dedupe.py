@@ -105,3 +105,12 @@ def test_stale_version_is_found_and_fixed() -> None:
     assert cv.fix("tag v0.7.0 img.svg?v=0.7.0", "0.8.0") == "tag v0.8.0 img.svg?v=0.8.0"
     assert not cv.scan("old v0.1.0 version-ok", "0.8.0")
     assert cv.scan("![h](hero.svg?v=0.7.0)", "0.8.0") == [(1, "?v=0.7.0")]
+
+
+def test_skipped_pill_and_share() -> None:
+    """A skip reason maps to a field option, and the vibe-coded share is a plain sentence."""
+    import flag_skipped as fs  # noqa: PLC0415
+
+    assert fs.classify("spec and approval, urgent") == "Spec + approval"
+    assert fs.classify("no spec") == "Spec" and fs.classify("without approval") == "Approval" and fs.classify("hotfix") == "Other"
+    assert fs.share(2, 8) == "2 of 8 cards (25%) skipped a step"
