@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.31.2
+
+The kit's self-tests pass in an adopted repo.
+
+- The two tests that read the kit's own `AGENTS.md` and `CONSTITUTION.md` wording run in the kit source only.
+
 ## 0.31.1
 
 The release step no longer stops on a tag from before the kit.
