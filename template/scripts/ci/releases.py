@@ -21,7 +21,7 @@ from pathlib import Path as _Path
 from typing import NamedTuple
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import RELEASES_FROM  # noqa: E402
+from sddconfig import GITHUB_ACTIONS, RELEASES_FROM  # noqa: E402
 from sddconfig import REPO as _REPO  # noqa: E402
 
 REPO = f"https://github.com/{_REPO}"
@@ -116,6 +116,9 @@ def apply(step: Step) -> None:
     if step.kind == "tag":
         # The REST API takes the default token; `git push` of an old tag is refused there.
         sh("gh", "api", "repos/{owner}/{repo}/git/refs", "-f", f"ref=refs/tags/{step.tag}", "-f", f"sha={step.commit}")
+    if not GITHUB_ACTIONS:
+        publish_local(step)
+        return
     sh(
         "gh",
         "workflow",
@@ -128,6 +131,16 @@ def apply(step: Step) -> None:
         "-f",
         "tests=false",  # main already ran the tests; run release.yml by hand with tests=true to repeat them
     )
+
+
+def publish_local(step: Step) -> None:
+    """Publish the GitHub release on this machine (no Actions): the same notes and title release.yml writes."""
+    if step.tag in release_names():
+        return
+    title = sh("git", "show", f"{step.tag}:specs/releases/PRD-{step.tag}.md")
+    head = next((x for x in title.splitlines() if x.startswith("# PRD")), step.tag)
+    args = ["gh", "release", "create", step.tag, "--title", head.removeprefix("# PRD "), "--notes", notes(step.tag)]
+    sh(*args, *(["--latest"] if step.latest else []))
 
 
 def tag_main(argv: list[str]) -> int:

@@ -38,3 +38,5 @@ LANGUAGE = _CFG.get("SDD_LANGUAGE", "python")
 GATE_MODE = _CFG.get("SDD_GATE_MODE", "chat")
 # manual mode: GitHub logins of agents or bots that must never be the one who moved a card (comma separated, optional).
 AGENT_LOGINS = [a.strip() for a in _CFG.get("SDD_AGENT_LOGINS", "").split(",") if a.strip()]
+# false: no workflow files exist, so hooks and dev.sh run the gates, the merge queue and the release locally.
+GITHUB_ACTIONS = _CFG.get("SDD_GITHUB_ACTIONS", "true").lower() != "false"

@@ -8,6 +8,12 @@ description: What SpecGate proves and what it does not.
 Short answers on what SpecGate proves and what it does not.
 
 <details>
+<summary><b>Can I run it without GitHub Actions?</b></summary>
+
+Yes. Answer no to `github_actions` when you copy the kit, or set `SDD_GITHUB_ACTIONS=false` in `.sdd/config.env`. No workflow files are copied. The pre-push hook runs the checks CI would run, the merge queue merges without waiting for checks, and a pull on main tags and publishes the release (`scripts/dev.sh release` does it by hand). `gh` is still used, only the paid minutes are not. Teams should keep Actions on, since a hook is only as strong as the machine that runs it.
+</details>
+
+<details>
 <summary><b>Can the agent fake my approval?</b></summary>
 
 In `chat` mode the approval is a recorded quote, not a lock. GitHub cannot prove who typed it. The comment is visible, tied to the spec hash, and refused if the quote is empty or one word. For a hard lock use `manual` mode with a separate agent login, or require a review on `main`.

@@ -24,7 +24,7 @@ from sync_board import DONE, IN_DEVELOPMENT  # noqa: E402
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
 from boardcache import forget, item_list, project_id  # noqa: E402
-from sddconfig import GATE_MODE, OWNER, PROJECT  # noqa: E402
+from sddconfig import GATE_MODE, GITHUB_ACTIONS, OWNER, PROJECT  # noqa: E402
 
 FIELD = "Queue"
 FIX = "needs-fix"
@@ -67,7 +67,7 @@ def latest_checks(rollup: list[dict], ignore: str = "") -> list[dict]:
 def checks_state(rollup: list[dict], ignore: str = "") -> str:
     """Return green, red or pending from a PR's check rollup; no checks yet is pending."""
     if not rollup:
-        return "pending"
+        return "pending" if GITHUB_ACTIONS else "green"  # no Actions: the pre-push hook was the check
     rollup = latest_checks(rollup, ignore)
     if not rollup:
         return "green"  # only the running check was there, and its earlier steps passed

@@ -53,6 +53,7 @@ usage() {
   row "board limits" "GitHub API calls left and when they reset (see the FAQ on rate limits)"
   row "board skipped" "how many cards skipped a step (the Skipped field), and which"
   row "board sync [--dry-run]" "move cards after merges, post the standard comments"
+  row "release" "no GitHub Actions: tag and publish the release of main on this machine"
   row "board queue [--enqueue N]" "merge the next green pull request, in order"
   row "board models" "fill the Spec model and Build model fields"
   row "board new \"Title\" --body T" "new backlog issue: searches all issues first, then reopen, extend or create"
@@ -163,6 +164,7 @@ case "$cmd" in
   banners) go "$PY" scripts/generators/make_banners.py "$@" && go "$PY" scripts/generators/make_brand_hero.py "$@" ;;
   board) board "$@" ;;
   gate) gate "$@" ;;
+  release) go "$PY" scripts/ci/releases.py tag --apply ;;
   version) go "$PY" scripts/checks/check_versions.py "$@" ;;
   context) go "$PY" scripts/checks/context.py "$@" ;;
   headers) go "$PY" scripts/checks/check_okf.py --list ;;

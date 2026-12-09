@@ -75,6 +75,17 @@ if [ -n "$body" ]; then
   # shellcheck disable=SC2086
   scripts/dev.sh python scripts/checks/check_spec_pair.py $ready --title "$(gh pr view --json title -q .title 2>/dev/null)" --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
   ok "PRD and SPEC pair"
+  # No Actions: the checks ci.yml runs on a pull request run here instead.
+  if grep -q '^SDD_GITHUB_ACTIONS=false' .sdd/config.env 2>/dev/null; then
+    title="$(gh pr view --json title -q .title 2>/dev/null)"
+    scripts/dev.sh python scripts/checks/check_writing.py pr --text "$body" || stop "the pull request text breaks the writing style, push blocked"
+    scripts/dev.sh python scripts/checks/check_commit_msg.py --text "$title" || stop "the pull request title does not read at a glance, push blocked"
+    scripts/dev.sh python scripts/checks/check_links.py --text "$body" || stop "a link in the pull request text is broken, push blocked"
+    scripts/dev.sh python scripts/checks/gates.py close --text "$body" || stop "a closed issue is not in Acceptance or Done, push blocked"
+    scripts/dev.sh python scripts/ci/version_clash.py check "$(gh pr view --json number -q .number)" || stop "the version is taken by a tag or another pull request, push blocked"
+    if command -v gitleaks >/dev/null 2>&1; then gitleaks detect --source . --redact --no-banner --exit-code 1 >/dev/null || stop "gitleaks found a secret, push blocked"; ok "secret scan"; fi
+    ok "pull request checks that CI would run"
+  fi
 else
   warn "no pull request for this branch yet: a draft opens in a few seconds, PR gates skipped"
   # Every branch gets a PR even when GitHub Actions may not open one: start it after the push has landed.
