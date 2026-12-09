@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.31.1
+
+The release step no longer stops on a tag from before the kit.
+
+- A tag with no PRD file gets its tag name as the title.
+- Tags below `SDD_RELEASES_FROM` get no release.
+- A tag that fails is reported and the next tags still go out.
+
 ## 0.31.0
 
 You can run SpecGate without GitHub Actions, so a solo repo spends no paid minutes.
