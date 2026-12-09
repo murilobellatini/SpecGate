@@ -30,11 +30,6 @@
 .github/main-ruleset.json
 .github/prompts/spec.prompt.md
 .github/pull_request_template.md
-.github/workflows/ci.yml
-.github/workflows/merge-queue.yml
-.github/workflows/open-items.yml
-.github/workflows/release.yml
-.github/workflows/writing-style.yml
 AGENTS.md
 CONSTITUTION.md
 scripts/README.md
@@ -101,6 +96,7 @@ tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py
+tests/sdd/test_local_gates.py
 tests/sdd/test_onboard.py
 tests/sdd/test_semver.py
 tests/sdd/test_writing_and_dedupe.py

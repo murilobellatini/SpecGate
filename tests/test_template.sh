@@ -33,5 +33,14 @@ for lang in python typescript other; do
   grep -q "^SDD_TRACEABILITY=true" .sdd/config.env
   echo "ok: $lang"
 done
+# Actions off: no workflow files, the setting is written, and the kit still checks itself
+dst="$work/noactions"; mkdir -p "$dst"; cd "$dst"
+git init -q . && git config user.email t@t && git config user.name t
+copier copy --trust --defaults --vcs-ref=HEAD -d project_name="Demo App" -d owner=demo -d owner_name=Demo -d github_actions=false "$here" . >/dev/null
+[ ! -e .github/workflows/ci.yml ] && [ ! -e .github/workflows/release.yml ] || { echo "workflow files must not exist with Actions off"; exit 1; }
+grep -q "^SDD_GITHUB_ACTIONS=false" .sdd/config.env
+grep -q "SDD_GITHUB_ACTIONS=false" scripts/hooks/pre-push
+[ -e "$work/python/.github/workflows/ci.yml" ] && grep -q "^SDD_GITHUB_ACTIONS=true" "$work/python/.sdd/config.env"
+git add -A && git commit -qm "feat: init" && python3 scripts/checks/check_consistency.py && echo "ok: actions off"
 # update path: change the answers file's template, run copier update, expect no failure
 cd "$work/python" && git add -A && git commit -qm "chore: checks" && copier update --trust --defaults --skip-answered --vcs-ref=HEAD >/dev/null && echo "ok: update"

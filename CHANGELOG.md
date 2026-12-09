@@ -5,6 +5,15 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.31.0
+
+You can run SpecGate without GitHub Actions, so a solo repo spends no paid minutes.
+
+- New copier option `github_actions` (default yes). Say no and no workflow files are copied.
+- The pre-push hook then runs the pull request checks CI would run.
+- The merge queue merges without waiting for checks.
+- Merging on main tags and publishes the release here; `dev.sh release` does it by hand.
+
 ## 0.30.0
 
 Your app's icon and colours now set the look of the README hero, banners and diagrams.
