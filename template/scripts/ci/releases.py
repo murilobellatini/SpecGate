@@ -133,13 +133,21 @@ def apply(step: Step) -> None:
     )
 
 
+def release_title(tag: str) -> str:
+    """Return the PRD title at the tag; the tag name when the tag has no PRD (a repo that adopted the kit later)."""
+    try:
+        text = sh("git", "show", f"{tag}:specs/releases/PRD-{tag}.md")
+    except RuntimeError:
+        return tag
+    head = next((x for x in text.splitlines() if x.startswith("# PRD")), tag)
+    return head.removeprefix("# PRD ")
+
+
 def publish_local(step: Step) -> None:
     """Publish the GitHub release on this machine (no Actions): the same notes and title release.yml writes."""
     if step.tag in release_names():
         return
-    title = sh("git", "show", f"{step.tag}:specs/releases/PRD-{step.tag}.md")
-    head = next((x for x in title.splitlines() if x.startswith("# PRD")), step.tag)
-    args = ["gh", "release", "create", step.tag, "--title", head.removeprefix("# PRD "), "--notes", notes(step.tag)]
+    args = ["gh", "release", "create", step.tag, "--title", release_title(step.tag), "--notes", notes(step.tag)]
     sh(*args, *(["--latest"] if step.latest else []))
 
 
@@ -147,6 +155,7 @@ def tag_main(argv: list[str]) -> int:
     """Print the plan and, with --apply, carry it out; return 1 on an error."""
     version = (ROOT / "VERSION").read_text().strip()
     versions = changelog_versions((ROOT / "CHANGELOG.md").read_text())
+    versions = [v for v in versions if key(v) >= key(RELEASES_FROM) or v == version]  # old tags never get a release by surprise
     try:
         steps = plan(
             versions,
@@ -159,12 +168,17 @@ def tag_main(argv: list[str]) -> int:
     except ValueError as err:
         print(f"release: {err}")
         return 1
+    failed = 0
     for s in steps:
         print(f"release: {s.kind} {s.tag} at {s.commit[:7]}")
         if "--apply" in argv:
-            apply(s)
+            try:
+                apply(s)
+            except RuntimeError as err:  # one bad tag is reported, the next tags still go out
+                failed += 1
+                print(f"release: {s.tag} failed: {err}")
     print(f"release: {len(steps)} step{'s' * (len(steps) != 1)}" if steps else "release: nothing to do")
-    return 0
+    return 1 if failed else 0
 
 
 # ---- check: one list of problems across files, indexes, tags and releases

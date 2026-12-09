@@ -56,3 +56,35 @@ def test_release_starts_the_workflow_when_actions_are_on(monkeypatch: pytest.Mon
     monkeypatch.setattr(releases, "sh", lambda *a: calls.append(a) or "")
     releases.apply(releases.Step("release", "v1.0.0", "abc", True, False))
     assert any("workflow" in c for c in calls)
+
+
+def test_title_falls_back_to_the_tag_without_a_prd(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A tag from before the kit has no PRD file: the title is the tag name."""
+
+    def no_file(*args: str) -> str:
+        raise RuntimeError("path exists on disk, but not in v0.1.0")
+
+    monkeypatch.setattr(releases, "sh", no_file)
+    assert releases.release_title("v0.1.0") == "v0.1.0"
+
+
+def test_one_failed_tag_does_not_stop_the_next(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Old tags below SDD_RELEASES_FROM are skipped; a failing tag is reported and the newest still goes out."""
+    (tmp_path / "VERSION").write_text("0.3.0\n")
+    (tmp_path / "CHANGELOG.md").write_text("## 0.3.0\n\nx\n\n## 0.2.0\n\nx\n\n## 0.1.0\n\nx\n")
+    done: list[str] = []
+
+    def apply(step: releases.Step) -> None:
+        if step.tag == "v0.2.0":
+            raise RuntimeError("boom")
+        done.append(step.tag)
+
+    monkeypatch.setattr(releases, "ROOT", tmp_path)
+    monkeypatch.setattr(releases, "RELEASES_FROM", "0.2.0")
+    monkeypatch.setattr(releases, "remote_tags", lambda: set())
+    monkeypatch.setattr(releases, "release_names", lambda: set())
+    monkeypatch.setattr(releases, "history", lambda: [("a" * 40, "0.2.0"), ("b" * 40, "0.3.0")])
+    monkeypatch.setattr(releases, "sh", lambda *a: "c" * 40)
+    monkeypatch.setattr(releases, "apply", apply)
+    assert releases.tag_main(["--apply"]) == 1
+    assert done == ["v0.3.0"]
