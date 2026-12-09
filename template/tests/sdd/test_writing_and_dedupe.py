@@ -4,6 +4,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / "scripts" / "checks"))
 sys.path.insert(0, str(root / "scripts" / "board"))
@@ -321,6 +323,12 @@ def test_sequence_check_follows_the_logic_folders(tmp_path: Path) -> None:
     assert cs.problem([folder + "engine.py", "specs/a.md"], tmp_path) == ""
 
 
+# Tests of the kit's own wording run in the kit source only; an adopted repo edits AGENTS.md and CONSTITUTION.md.
+KIT_SOURCE = (Path(__file__).resolve().parents[3] / "copier.yml").exists()
+kit_only = pytest.mark.skipif(not KIT_SOURCE, reason="reads the kit's own wording, which an adopted repo edits")
+
+
+@kit_only
 def test_new_skills_ship() -> None:
     """The tidy-up and cli-design skills are in the kit and named in the agent rules and the skills page."""
     root = Path(__file__).resolve().parents[2]
@@ -396,6 +404,7 @@ def test_skills_are_disambiguated() -> None:
     assert problems == []
 
 
+@kit_only
 def test_sub_agents_rule_and_worktree_skill() -> None:
     """The constitution says sub-agents first, AGENTS.md points to it, and the worktree skill ships."""
     root = Path(__file__).resolve().parents[2]
