@@ -181,6 +181,19 @@ def tag_main(argv: list[str]) -> int:
     return 1 if failed else 0
 
 
+NO_APP = re.compile(r"(?im)^No app change:\s*\S")  # a CHANGELOG line that waives the PRD and SPEC of that version
+
+
+def waived_versions(log: str) -> set[str]:
+    """Return the versions whose CHANGELOG entry says `No app change: <why>`; they need no PRD or SPEC."""
+    out = set()
+    for part in re.split(r"(?m)^## ", log)[1:]:
+        found = re.match(r"\[?(\d+\.\d+\.\d+)", part)
+        if found and NO_APP.search(part):
+            out.add(found.group(1))
+    return out
+
+
 # ---- check: one list of problems across files, indexes, tags and releases
 
 
@@ -196,10 +209,10 @@ def pr_problems(base: str, version: str, log: str, tags: set[str]) -> list[str]:
     return bad
 
 
-def file_problems(root: Path, versions: list[str]) -> list[str]:
-    """Return one line per missing PRD, or SPEC from 0.15.0 on."""
+def file_problems(root: Path, versions: list[str], waived: frozenset[str] | set[str] = frozenset()) -> list[str]:
+    """Return one line per missing PRD, or SPEC from 0.15.0 on; a waived version needs none."""
     bad = []
-    for v in versions:
+    for v in (v for v in versions if v not in waived):
         kinds = ["PRD", "SPEC"] if key(v) >= FIRST_WITH_SPEC else ["PRD"]
         bad += [
             f"releases: v{v} has no {k}-v{v}.md"
@@ -209,12 +222,12 @@ def file_problems(root: Path, versions: list[str]) -> list[str]:
     return bad
 
 
-def index_problems(root: Path, versions: list[str]) -> list[str]:
+def index_problems(root: Path, versions: list[str], waived: frozenset[str] | set[str] = frozenset()) -> list[str]:
     """Return one line per version missing from the release index, or from the spec index when it has a SPEC."""
     releases = (root / "specs/releases/README.md").read_text()
     index = (root / "specs/SPEC.md").read_text()
     bad = []
-    for v in versions:
+    for v in (v for v in versions if v not in waived):
         if f"[v{v}]" not in releases:
             bad.append(f"releases: v{v} is missing from specs/releases/README.md")
         if (root / "specs/releases" / f"SPEC-v{v}.md").exists() and f"| v{v} |" not in index:
@@ -268,7 +281,8 @@ def run(root: Path, version: str, log: str, tags: set[str], releases: set[str] |
     versions = sorted(set(changelog_versions(log)) | {version}, key=key, reverse=True)
     versions = [v for v in versions if key(v) >= key(RELEASES_FROM)]
     bad = pr_problems(base, version, log, tags) if base else []
-    bad += file_problems(root, versions) + index_problems(root, versions)
+    waived = waived_versions(log)
+    bad += file_problems(root, versions, waived) + index_problems(root, versions, waived)
     if releases is not None:
         bad += remote_problems(versions, version, tags, releases)
     for line in bad:
@@ -356,7 +370,9 @@ def notes(tag: str) -> str:
     link = lambda label, path: f"- [{label}]({REPO}/blob/{tag}/{path})" if exists(tag, path) else ""  # noqa: E731
     rp = f"specs/releases/PRD-{tag}.md"
     rows = [
-        link(f"PRD for {tag}", rp) if exists(tag, rp) else f"- [PRD for {tag} (backfilled)]({REPO}/blob/main/{rp})",
+        ""
+        if tag.lstrip("v") in waived_versions((ROOT / "CHANGELOG.md").read_text())
+        else link(f"PRD for {tag}", rp) if exists(tag, rp) else f"- [PRD for {tag} (backfilled)]({REPO}/blob/main/{rp})",
         link("Product requirements (product level)", "specs/PRD.md"),
     ]
     sp = f"specs/releases/SPEC-{tag}.md"

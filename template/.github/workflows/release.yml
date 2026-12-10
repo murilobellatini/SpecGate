@@ -44,6 +44,7 @@ jobs:
           # A squash merge can jump over versions: a skipped version is tagged at the first commit with a higher VERSION.
           have="$(git show "$TAG:VERSION")"
           [ "$(printf '%s\n%s\n' "${TAG#v}" "$have" | sort -V | head -1)" = "${TAG#v}" ] || { echo "tag $TAG is above its VERSION $have"; exit 1; }
+          git show "$TAG:CHANGELOG.md" | awk -v v="${TAG#v}" '$0 ~ "^## \\[?"v {f=1; next} /^## /{f=0} f' | grep -qiE '^No app change:' && exit 0  # waived: no PRD
           git cat-file -e "$TAG:specs/releases/PRD-$TAG.md" || { echo "missing specs/releases/PRD-$TAG.md"; exit 1; }
       - name: "4b. Release notes follow the writing style"
         run: python3 scripts/checks/check_writing.py release --version "${TAG#v}"
@@ -56,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG exists, skipping"; exit 0; fi
-          title="$(git show "$TAG:specs/releases/PRD-$TAG.md" | grep -m1 '^# PRD' | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"
+          title="$(git show "$TAG:specs/releases/PRD-$TAG.md" 2>/dev/null | grep -m1 '^# PRD' | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"; title="${title:-$TAG}"
           latest=""; [ "${{ inputs.latest }}" = "false" ] || latest="--latest"
           # A tag push and the dispatch of the tag step can both start this job: the second one waits (concurrency),
           # and if create still loses a race, a release that exists is done, not an error.

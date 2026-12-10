@@ -35,3 +35,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0025 | [The template board is a setting](0025-template-board-is-a-setting.md) | Accepted |
 | 0026 | [Brand look from the app icon](0026-brand-look-from-the-app-icon.md) | Accepted |
 | 0027 | [Gates can run without GitHub Actions](0027-gates-can-run-without-github-actions.md) | Accepted |
+| 0028 | [No app change needs no spec pair](0028-no-app-change-needs-no-spec-pair.md) | Accepted |

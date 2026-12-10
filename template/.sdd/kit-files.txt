@@ -102,6 +102,7 @@ tests/sdd/test_kit_files.py
 tests/sdd/test_less_friction.py
 tests/sdd/test_local_gates.py
 tests/sdd/test_mock_template.py
+tests/sdd/test_no_app_change.py
 tests/sdd/test_onboard.py
 tests/sdd/test_semver.py
 tests/sdd/test_writing_and_dedupe.py

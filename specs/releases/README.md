@@ -9,6 +9,7 @@ Every release has a PRD and a SPEC, written even when approval is skipped.
 
 | Release | PRD | SPEC |
 |---|---|---|
+| [v0.34.0](PRD-v0.34.0.md) | [PRD](PRD-v0.34.0.md) | [SPEC](SPEC-v0.34.0.md) |
 | [v0.33.0](PRD-v0.33.0.md) | [PRD](PRD-v0.33.0.md) | [SPEC](SPEC-v0.33.0.md) |
 | [v0.32.0](PRD-v0.32.0.md) | [PRD](PRD-v0.32.0.md) | [SPEC](SPEC-v0.32.0.md) |
 | [v0.31.2](PRD-v0.31.2.md) | [PRD](PRD-v0.31.2.md) | [SPEC](SPEC-v0.31.2.md) |

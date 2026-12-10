@@ -381,7 +381,8 @@ def test_existing_repo_fixes(tmp_path: Path) -> None:
 
     body = "Closes #1\n\nPRD: No PRD: mechanical merge"
     assert sp.problems(body, [], tmp_path, "1.0.0", True, "chore(kit): update") == []
-    assert "feat and fix" in sp.problems(body, [], tmp_path, "1.0.0", True, "feat(kit): x")[0]
+    assert "Skipped" in sp.problems(body, [], tmp_path, "1.0.0", True, "feat(kit): x")[0]  # no app file: waiver needs Skipped
+    assert "A feat or fix PR may too" in sp.problems(body, ["src/a.py"], tmp_path, "1.0.0", True, "feat(kit): x")[0]
     assert sp.adr_problem("", [], "feat: x") != [] and sp.adr_problem("ADR: none, small", [], "feat: x") == []
     assert sp.adr_problem("", ["docs/adr/0009-x.md"], "feat: x") == [] and sp.adr_problem("", [], "fix: x") == []
     assert sp.problems("Closes #1", [], tmp_path, "1.0.0", True) != []
