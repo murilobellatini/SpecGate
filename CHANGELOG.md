@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.34.0
+
+A release that changes no app file no longer needs a PRD and a SPEC. The files decide, not the agent.
+
+- A feat or fix PR may say `No PRD: <why>` with a `Skipped:` line when no file under the code folders changed.
+- A CHANGELOG entry with `No app change: <why>` needs no PRD or SPEC, and the release notes skip that link.
+- A changed app file blocks the waiver, whatever the PR says.
+
 ## 0.33.0
 
 Clickable mocks always look the same: one template, only the data changes.

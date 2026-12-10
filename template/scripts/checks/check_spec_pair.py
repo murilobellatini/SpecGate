@@ -11,6 +11,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from sddconfig import CODE_DIRS, CODE_SKIP, LOGIC_DIRS  # noqa: E402
+
 ROOT = Path.cwd() if (Path.cwd() / ".sdd" / "config.env").exists() else Path(__file__).resolve().parents[2]
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 FILE = re.compile(r"specs/releases/(PRD|SPEC)-v(\d+\.\d+\.\d+)\.md$")
@@ -67,6 +70,13 @@ def ac_problems(path: Path) -> list[str]:
 NO_CODE = ("chore", "docs", "ci", "test", "refactor", "style", "build")  # PR types that may say `No PRD: <why>`
 
 
+def app_files(files: list[str]) -> list[str]:
+    """Return the changed files that are the app's code: under SDD_CODE_DIRS or SDD_LOGIC_DIRS, not a kit-owned folder."""
+    dirs = tuple(d.rstrip("/") + "/" for d in (*CODE_DIRS, *LOGIC_DIRS))
+    skip = tuple(d.rstrip("/") + "/" for d in CODE_SKIP)
+    return [f for f in files if f.startswith(dirs) and not f.startswith(skip)]
+
+
 def title_type(title: str) -> str:
     """Return the Conventional Commit type of a PR title (`feat(kit)!: x` gives `feat`), or an empty string."""
     found = re.match(r"(\w+)(?:\([^)]*\))?!?:", title or "")
@@ -87,7 +97,12 @@ def problems(text: str, files: list[str], root: Path, version: str, ready: bool,
     if re.search(r"(?im)^\s*(?:PRD:\s*)?No PRD:\s*\S", text or ""):
         if title_type(title) in NO_CODE:
             return []  # the PR says why there is no pair (a kit update, a mechanical change)
-        return ["specs: only chore, docs, ci, test, refactor, style and build PRs may say `No PRD`. feat and fix PRs always get a PRD and a SPEC, even when approval is skipped"]
+        if title_type(title) in ("feat", "fix") and not app_files(files):
+            # No app file changed, so the files decide, not the agent: the waiver also needs a Skipped line for the card.
+            if re.search(r"(?im)^\s*Skipped:\s*\S", text or ""):
+                return []
+            return ["specs: a feat or fix PR with no app change may say `No PRD: <why>` only with a `Skipped: <what>` line"]
+        return ["specs: only chore, docs, ci, test, refactor, style and build PRs may say `No PRD`. A feat or fix PR may too when it changes no app file (" + ", ".join(app_files(files)[:3]) + ") and says `Skipped:`"]
     issues = list(dict.fromkeys(int(n) for n in CLOSING.findall(text or "")))
     if len(issues) != 1:
         return ["specs: the PR must close exactly one issue (`Closes #<n>`)"]
