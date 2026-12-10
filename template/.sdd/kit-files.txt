@@ -45,6 +45,7 @@ scripts/board/new_issue.py
 scripts/board/open_pr.py
 scripts/board/report_kit.py
 scripts/board/set_models.py
+scripts/board/start_card.py
 scripts/board/sync_board.py
 scripts/board/transition.py
 scripts/checks/approvals.py
@@ -96,6 +97,7 @@ tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py
+tests/sdd/test_less_friction.py
 tests/sdd/test_local_gates.py
 tests/sdd/test_onboard.py
 tests/sdd/test_semver.py

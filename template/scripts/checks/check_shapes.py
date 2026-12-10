@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from baseline import compare, gate  # noqa: E402,F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import CODE_DIRS  # noqa: E402
+from sddconfig import CODE_DIRS, CODE_SKIP  # noqa: E402
 
 ROOT = Path.cwd() if (Path.cwd() / ".sdd").exists() else Path(__file__).resolve().parents[2]
 DICT_ANY = "dict[str,Any]"
@@ -64,7 +64,7 @@ def scan(paths: list[Path], root: Path = ROOT) -> list[str]:
     found: list[str] = []
     for path in paths:
         for file in sorted([path] if path.is_file() else path.glob("**/*.py")):
-            if "__pycache__" not in file.parts:
+            if "__pycache__" not in file.parts and not any(f"/{k}/" in f"/{file.as_posix()}" for k in CODE_SKIP):
                 found += scan_source(file.read_text(), file.resolve().relative_to(root.resolve()).as_posix())
     return found
 
