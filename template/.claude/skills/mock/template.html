@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Example mock</title>
+<style>
+/* Walkthrough chrome. Every class here starts with j- so it never clashes with a spec's screen styles. */
+:root{--j-bg:#070a12;--j-panel:#141a2c;--j-ink:#eef2fb;--j-dim:#a7b2cb;--j-accent:#ffd166;--j-on:#1a1300;--screen-bg:#0f1424}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{font-family:-apple-system,system-ui,"Segoe UI",sans-serif;background:var(--j-bg);color:var(--j-ink);-webkit-user-select:none;user-select:none}
+textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,[data-tap]:focus-visible,textarea:focus-visible{outline:3px solid var(--j-accent);outline-offset:2px}
+[hidden]{display:none!important}
+.j-slide,.j-main{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+.j-slide{overflow-y:auto;padding:22px 20px max(16px,env(safe-area-inset-bottom))}
+.j-slide h1{font-size:27px;line-height:1.15;margin:8px 0 0}
+.j-slide h2{font-size:11px;letter-spacing:.14em;color:var(--j-accent);margin:16px 0 4px;text-transform:uppercase}
+.j-slide p,.j-slide li{color:var(--j-dim);line-height:1.45;font-size:15px}
+.j-slide ul{padding-left:18px}
+.j-brand{font-weight:800;color:var(--j-accent)}
+.j-go{flex:0 0 auto;position:sticky;bottom:0;min-height:52px;border-radius:15px;background:var(--j-accent);color:var(--j-on);font-weight:800;margin-top:auto;box-shadow:0 0 0 8px var(--j-bg)}
+.j-gap{flex:0 0 14px}
+.j-journeys button{display:flex;gap:10px;width:100%;text-align:left;padding:7px 10px;margin-top:5px;border-radius:12px;background:var(--j-panel);font-size:14px;line-height:1.35;color:var(--j-dim)}
+.j-journeys b{color:var(--j-ink);white-space:nowrap}
+.j-main{padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+.j-top{display:flex;align-items:center;gap:6px}
+.j-top>button{flex:0 0 auto;min-width:40px;height:42px;border-radius:12px;background:var(--j-panel);font-weight:700;font-size:14px}
+.j-top>#j-next{padding:0 12px}
+.j-map{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--j-panel);border-radius:12px;padding:3px}
+.j-map::-webkit-scrollbar{display:none}
+.j-map button{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:36px;padding:0 7px;border-radius:9px;font-size:12px;font-weight:700;color:var(--j-dim);white-space:nowrap}
+.j-map button i{font-style:normal;width:19px;height:19px;border-radius:50%;background:#26304c;display:grid;place-items:center;font-size:11px}
+.j-map button.done i{background:#1f6f4a;color:#fff}
+.j-map button[aria-current]{background:var(--j-ink);color:#0b0f1a}
+.j-map button[aria-current] i{background:var(--j-accent);color:var(--j-on)}
+.j-tip{padding:7px 2px 6px;font-size:14px;line-height:1.3;min-height:49px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.j-tip small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--j-accent)}
+.j-vs{display:flex;gap:4px;background:var(--j-panel);border-radius:11px;padding:3px;margin-bottom:6px}
+.j-vs button{flex:1;height:32px;border-radius:8px;font-size:13px;font-weight:700;color:var(--j-dim)}
+.j-vs button[aria-pressed=true]{background:#2a3555;color:#fff}
+.j-vs.old button[aria-pressed=true]{background:#5a2f36}
+.j-phone{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid #2a3354;border-radius:26px;background:var(--screen-bg)}
+.j-screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.j-screen.old [data-tap]{pointer-events:none}
+.j-screen:not(.old) [data-tap]{cursor:pointer;outline:3px solid var(--j-accent)!important;outline-offset:2px;animation:j-pulse 1.5s ease-in-out infinite}
+@keyframes j-pulse{50%{outline-offset:5px}}
+.j-picks{display:flex;gap:8px;margin-top:16px}
+.j-picks button{flex:1;min-height:48px;border-radius:13px;background:var(--j-panel);font-weight:700}
+.j-picks button[aria-pressed=true]{outline:2px solid var(--j-accent)}
+.j-slide textarea{margin-top:12px;min-height:96px;border-radius:13px;border:1px solid #2a3354;background:var(--j-panel);color:var(--j-ink);padding:12px;font:inherit;font-size:16px}
+.j-link{min-height:44px;text-decoration:underline;color:var(--j-dim);margin-top:6px;flex:0 0 auto}
+.j-said{text-align:center;min-height:20px;font-size:13px!important;margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* screen styles of this spec */
+:root{--screen-bg:#0a0e1a;}
+.j-phone{background:#0a0e1a}
+</style>
+</head>
+<body>
+<section class="j-slide" id="j-intro">
+  <div class="j-brand" id="j-brand"></div><h1 id="j-heading"></h1>
+  <h2>Why</h2><p id="j-why"></p>
+  <div id="j-approach-box"><h2>Approach</h2><ul id="j-approach"></ul></div>
+  <h2>Journeys (tap to jump)</h2><div class="j-journeys" id="j-journeys"></div>
+  <p id="j-note" style="margin-top:12px"></p><div class="j-gap"></div>
+  <button class="j-go" id="j-begin">Start the walkthrough</button>
+</section>
+<main class="j-main" id="j-main" hidden>
+  <div class="j-top"><button id="j-back" aria-label="Back one step">&#8249;</button><nav class="j-map" id="j-map" aria-label="Steps"></nav><button id="j-next">Next &#9654;</button></div>
+  <div class="j-tip" role="status"><small id="j-chapter"></small><span id="j-tip"></span></div>
+  <div class="j-vs" id="j-vs" role="group" aria-label="Compare"><button data-old="1">Today</button><button data-old="">New</button></div>
+  <div class="j-phone"><div class="j-screen" id="j-screen"></div></div>
+</main>
+<section class="j-slide" id="j-end" hidden>
+  <div class="j-brand" id="j-brand2"></div><h1 id="j-question"></h1><p id="j-ask">What would you keep, change or drop?</p>
+  <div class="j-picks"><button aria-pressed="false">Yes</button><button aria-pressed="false">Partly</button><button aria-pressed="false">Not yet</button></div>
+  <textarea id="j-comment" placeholder="One or two lines (optional)" aria-label="Your comment"></textarea>
+  <button class="j-link" id="j-replay">Watch again</button><div class="j-gap"></div>
+  <button class="j-go" id="j-send">Send my view</button><p class="j-said" id="j-said" role="status">Opens your share menu. Nothing is stored here.</p>
+</section>
+<script type="application/json" id="j-data">{"title": "Example mock", "brand": "Your app", "heading": "What this mock shows", "why": "One or two sentences: the problem today and the idea. Say what moves and what stays.", "approach": ["First idea, in a few words", "Second idea", "Third idea"], "journeys": [["Main journey", "today against new, 3 steps"]], "note": "Real screenshots of the current app, edited lightly. Spec only, nothing is built yet.", "steps": [{"journey": "Main journey", "label": "Home", "tip": "One line on what is new here. Tap the yellow button.", "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Today's plan<\/div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Start<\/span><\/div>", "today": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Plan<\/div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Stats<\/div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Links<\/div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">More<\/div><\/div>", "todayTip": "Today: too much on one screen."}, {"journey": "Main journey", "label": "Detail", "tip": "What the person sees next. Tap to go on.", "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Details, only what matters<\/div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Next<\/span><\/div>", "today": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Details and every option<\/div><\/div>", "todayTip": "Today: every option shows at once."}, {"journey": "Main journey", "label": "Done", "tip": "A step that is new has no Today view.", "added": true, "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">All done<\/div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Finish<\/span><\/div>"}]}</script>
+<script>
+(() => {
+  const spec = JSON.parse(document.getElementById('j-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const steps = spec.steps;
+  let at = 0, old = false;
+  const put = (id, text) => { $(id).textContent = text || ''; };
+  put('j-brand', spec.brand); put('j-brand2', spec.brand); put('j-heading', spec.heading); put('j-why', spec.why);
+  put('j-note', spec.note); put('j-question', spec.question || 'Does this work for you?');
+  $('j-approach-box').hidden = !(spec.approach || []).length;
+  for (const line of spec.approach || []) $('j-approach').appendChild(document.createElement('li')).textContent = line;
+  spec.journeys.forEach(([name, text]) => {
+    const b = $('j-journeys').appendChild(document.createElement('button'));
+    b.appendChild(document.createElement('b')).textContent = name;
+    b.appendChild(document.createElement('span')).textContent = text;
+    b.onclick = () => go(Math.max(0, steps.findIndex((s) => s.journey === name)));
+  });
+  steps.forEach((s, i) => {
+    const b = $('j-map').appendChild(document.createElement('button'));
+    b.appendChild(document.createElement('i')).textContent = i + 1;
+    b.appendChild(document.createElement('span')).textContent = s.label;
+    b.onclick = () => go(i);
+  });
+  function view(name) { for (const id of ['j-intro', 'j-main', 'j-end']) $(id).hidden = id !== name; }
+  function draw() {
+    const s = steps[at];
+    if (!s.today) old = false;
+    put('j-chapter', `${s.journey} · step ${at + 1} of ${steps.length}`);
+    put('j-tip', old ? (s.todayTip || 'How it looks today. Switch to New to go on.') : s.tip);
+    $('j-vs').children[0].hidden = !!s.added;
+    $('j-vs').children[1].hidden = !!s.same;
+    $('j-vs').classList.toggle('old', old || !!s.same);
+    for (const b of $('j-vs').children) b.setAttribute('aria-pressed', String(!!b.dataset.old === (old || !!s.same)));
+    const screen = $('j-screen');
+    screen.className = 'j-screen' + (old ? ' old' : '');
+    screen.innerHTML = old ? s.today : s.new;
+    const tap = screen.querySelector('[data-tap]');
+    if (tap && tap.tagName !== 'BUTTON') { tap.tabIndex = 0; tap.setAttribute('role', 'button'); }
+    [...$('j-map').children].forEach((b, i) => {
+      b.classList.toggle('done', i < at);
+      if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    const here = $('j-map').children[at], map = $('j-map');
+    map.scrollLeft += here.getBoundingClientRect().left - map.getBoundingClientRect().left - (map.clientWidth - here.offsetWidth) / 2;
+  }
+  function go(i, today) {
+    if (i >= steps.length) return view('j-end');
+    if (i < 0) return view('j-intro');
+    at = i; old = !!today; view('j-main'); draw();
+  }
+  $('j-begin').onclick = () => go(0);
+  $('j-replay').onclick = () => view('j-intro');
+  $('j-back').onclick = () => go(at - 1);
+  $('j-next').onclick = () => go(at + 1);
+  $('j-vs').onclick = (e) => { const b = e.target.closest('button'); if (b && !steps[at].same) { old = !!b.dataset.old; draw(); } };
+  $('j-screen').addEventListener('click', (e) => { if (!old && e.target.closest('[data-tap]')) go(at + 1); });
+  $('j-screen').addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-tap]') && e.target.tagName !== 'BUTTON') { e.preventDefault(); go(at + 1); }
+  });
+  let startX = null;
+  $('j-screen').addEventListener('touchstart', (e) => { startX = e.target.closest('[data-tap][data-swipe]') ? e.touches[0].clientX : null; }, { passive: true });
+  $('j-screen').addEventListener('touchend', (e) => { if (startX !== null && startX - e.changedTouches[0].clientX > 40) { e.preventDefault(); go(at + 1); } startX = null; });
+  document.addEventListener('keydown', (e) => {
+    if ($('j-main').hidden || e.target.matches('textarea')) return;
+    if (e.key === 'ArrowRight') go(at + 1); else if (e.key === 'ArrowLeft') go(at - 1);
+  });
+  const picks = [...document.querySelectorAll('.j-picks button')];
+  picks.forEach((b) => { b.onclick = () => picks.forEach((o) => o.setAttribute('aria-pressed', String(o === b))); });
+  $('j-send').onclick = () => {
+    const pick = picks.find((b) => b.getAttribute('aria-pressed') === 'true');
+    const text = `${spec.title}: ${pick ? pick.textContent : '-'}. ${$('j-comment').value}`.trim();
+    const copied = () => put('j-said', 'Copied. Paste it in the chat.');
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text).then(copied, () => put('j-said', text));
+    else put('j-said', text);
+  };
+
+  /** Things on a screen that stick out of the phone frame (areas marked data-scroll may run past their own box). */
+  function overflow() {
+    const frame = $('j-screen').getBoundingClientRect();
+    return [...$('j-screen').querySelectorAll('*')].filter((el) => {
+      if (el.parentElement.closest('[data-scroll],[data-bleed],svg')) return false;
+      if (el.closest('[data-bleed]')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width && r.height && (r.left < frame.left - 1 || r.right > frame.right + 1 || r.top < frame.top - 1 || r.bottom > frame.bottom + 1);
+    });
+  }
+  /** Boxes whose own content is cut: taller or wider than the box, and not meant to scroll or crop. */
+  function clipped() {
+    return [...$('j-screen').querySelectorAll('*')].filter((el) => {
+      if (el.closest('[data-scroll],[data-bleed],svg') || el.clientWidth === 0) return false;
+      return el.scrollHeight > el.clientHeight + 2 && getComputedStyle(el).overflowY !== 'visible'
+        || el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX !== 'visible';
+    });
+  }
+  /** `#test`: walk every step through its one highlighted tap and report in the title. */
+  function selfTest() {
+    const bad = [];
+    const name = (el) => el.tagName.toLowerCase() + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).split(' ')[0] : '');
+    go(0);
+    for (let i = 0; i < steps.length; i++) {
+      for (const today of steps[i].today ? [true, false] : [false]) {
+        old = today; draw();
+        const out = [...overflow(), ...clipped()];
+        if (out.length) bad.push(`${i + 1}${today ? 't' : ''}:overflow ${[...new Set(out.map(name))].slice(0, 4).join(' ')}`);
+      }
+      const taps = $('j-screen').querySelectorAll('[data-tap]');
+      if (taps.length !== 1) bad.push(`${i + 1}:taps=${taps.length}`);
+      if (document.documentElement.scrollWidth > innerWidth) bad.push(`${i + 1}:page scrolls sideways`);
+      if (taps[0]) taps[0].click();
+      if (!(i + 1 === steps.length ? !$('j-end').hidden : at === i + 1)) { bad.push(`${i + 1}:stuck`); go(i + 1); }
+    }
+    document.title = bad.length ? `TEST FAIL ${bad.join(' | ')}` : `TEST OK steps=${steps.length} end=${!$('j-end').hidden}`;
+  }
+  /** `#3` step 3, `#3-today` its today view, `#end`, `#test`. */
+  function route() {
+    const hash = location.hash.slice(1);
+    if (hash === 'test') return selfTest();
+    if (hash === 'end') return view('j-end');
+    const m = /^(\d+)(-today)?$/.exec(hash);
+    if (m) go(Number(m[1]) - 1, !!m[2]); else view('j-intro');
+  }
+  addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

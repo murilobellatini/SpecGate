@@ -59,6 +59,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 |---|---|
 | Methods under 70 lines, docstrings, nesting | `scripts/checks/check_code.py`, CI and pre-push (Python) |
 | Version mentions match `VERSION` | `check_versions.py` |
+| A clickable mock keeps the template's page engine, only its data changes | `check_mock.py` |
 | Every markdown file has OKF front matter; outside links end with ↗ | `check_okf.py`, `check_external.py` |
 | Work always has an issue in In Development; skipped steps flagged; every move has a comment with links (PRD, SPEC, PR, files) | `gates.py track` (column and comment trail), `board move`, Skipped pill and label |
 | Security reports and secrets never in issues or comments | `check_writing.py` security rule, `SECURITY.md`, issue config link |

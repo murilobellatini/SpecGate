@@ -23,8 +23,7 @@ A rule nothing enforces is a wish. Each rule has a check that fails the push or 
 | No secrets committed | gitleaks | pre-commit, CI |
 | Your writing style: lead, short, no sub-bullets | `check_writing.py` | PR text, release notes, issues, comments |
 | Every commit names an issue whose card is In Development | `gates.py track` | pre-push |
-| Every card move leaves a linked comment | `transition.py` (`board move`), `gates.py track` | pre-push |
-| Secrets stay out of issues and comments | `check_writing.py`, `SECURITY.md` | issues, comments |
+| Every card move leaves a linked comment; secrets stay out of issues | `transition.py`, `gates.py track`, `check_writing.py` | pre-push |
 | Every version mention matches `VERSION` | `check_versions.py` (`version --fix`) | pre-push, CI |
 | Kit updates come on a branch; a clash opens a Critical issue | `update_kit.py`, pre-push | `dev.sh update` |
 | Onboard and update check post-merge; a failure opens an issue | `check_post_merge.py` | `dev.sh postmerge` |
@@ -37,8 +36,9 @@ A rule nothing enforces is a wish. Each rule has a check that fails the push or 
 | New issues cite the related ADRs, PRDs and SPECs, or say none | `new_issue.py`, `context.py` | every new issue |
 | The name is written SpecGate in prose | `scripts/check_brand.py` (SpecGate repo only) | pre-push, CI |
 | Every markdown file starts with [OKF ↗](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) front matter | `check_okf.py` | pre-push, CI |
+| A mock keeps the template's page | `check_mock.py` | pre-push, CI |
 | Every link that leaves the project ends with ↗ | `check_external.py` | pre-push, CI |
-| A skipped step shows as a `Skipped` pill on the card, a label and a comment; `board skipped` counts them | `flag_skipped.py` | pre-push, CI |
+| A skipped step shows as a `Skipped` pill, a label and a comment; `board skipped` counts them | `flag_skipped.py` | pre-push, CI |
 | Docs stay small and in your style: line caps and a lead paragraph | `check_docs.py` | pre-push, CI |
 | No duplicate issues: search open and closed, then reopen, extend or explain | `new_issue.py` (`board new`) | every new issue |
 

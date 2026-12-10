@@ -12,6 +12,7 @@
 .claude/skills/issue/SKILL.md
 .claude/skills/kit-feedback/SKILL.md
 .claude/skills/mock/SKILL.md
+.claude/skills/mock/template.html
 .claude/skills/pick-model/SKILL.md
 .claude/skills/reverse-engineer/SKILL.md
 .claude/skills/spec/SKILL.md
@@ -58,6 +59,7 @@ scripts/checks/check_docs.py
 scripts/checks/check_external.py
 scripts/checks/check_kit_files.py
 scripts/checks/check_links.py
+scripts/checks/check_mock.py
 scripts/checks/check_okf.py
 scripts/checks/check_semver.py
 scripts/checks/check_sequence.py
@@ -99,6 +101,7 @@ tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py
 tests/sdd/test_less_friction.py
 tests/sdd/test_local_gates.py
+tests/sdd/test_mock_template.py
 tests/sdd/test_onboard.py
 tests/sdd/test_semver.py
 tests/sdd/test_writing_and_dedupe.py

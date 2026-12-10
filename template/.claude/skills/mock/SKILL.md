@@ -10,8 +10,8 @@ Challenge the idea with a mock. It is cheap to change and fast to decide. Nothin
 ## Steps
 1. **Guess, do not interrogate.** Draft a first mock from the request. One round is about a minute of thinking. Write one line first: who uses it and why.
 2. **Show it on real screens.** For a UI, take real screenshots of the current app and overlay only the new items in HTML. For a CLI, mock the grouped help screen first (skill `cli-design`). For an agent, show real sample output or a sample report. Use 3 or 4 frames side by side, each with a one-line caption.
-3. **Complex flow?** (several steps, interaction, animation) Build a clickable mock: one static HTML file, plain JS screens, tap to move between them, no backend, fake data.
-4. **Check it yourself.** Render to an image and look at it: fix overlap, cut-off and wrapped text before sending.
+3. **Complex flow?** (several steps, interaction, animation) Build a clickable mock from the template, always: copy `.claude/skills/mock/template.html` to `docs/mocks/<topic>/<name>.html` and change only the data block (`j-data`) and the `<title>`. Never rewrite the page engine. Each step has `journey`, `label`, `tip`, `new` (the screen with one `data-tap` target) and, to compare, `today` and `todayTip`. The page has an intro (why, approach, journeys), a step map, Today against New, and an end step (Yes, Partly, Not yet, a comment, share). Screens are real screenshots as images in the data, or small HTML.
+4. **Check it yourself.** Open `<mock>.html#test` in a browser: the title says `TEST OK` or lists what overflows. Then look at a rendered image of each step: fix overlap, cut-off and wrapped text before sending. `scripts/dev.sh check` fails a mock whose engine is not the template's (`check_mock.py`).
 5. **Iterate.** Each reply is one new round in a new file (`mock2`, `mock3`). Say in three bullets what changed. Keep what the owner liked.
 6. **Decide.** On "go" or "you decide", pick one and hand over to the `deliver` skill, with the approved mock path in the brief.
 
@@ -22,7 +22,7 @@ Challenge the idea with a mock. It is cheap to change and fast to decide. Nothin
 - Mind relative paths so images load from the mock folder.
 
 ## Output
-Put it in the SPEC, section Mock; only big files (PNG, HTML) go to `docs/mocks/<topic>/`. Never build or deploy before the go.
+Put it in the SPEC, section Mock; only big files (PNG, the clickable HTML) go to `docs/mocks/<topic>/`. Every HTML there follows the template. Never build or deploy before the go.
 
 ## See also
 One job per skill: `spec` (where the mock lives), `cli-design` (a CLI help screen), `decide` (a choice).
