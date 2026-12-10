@@ -3,7 +3,7 @@
 
 Usage: python scripts/checks/check_kit_files.py [--base origin/main]
 Reads `.sdd/kit-files.txt` (no file: skipped). For each non-merge commit from --base to HEAD:
-  - a `chore(kit)` commit may touch only manifest files;
+  - a `chore(kit)` commit may touch only manifest files and the update's settings (.copier-answers.yml, .sdd/config.env);
   - any other commit that touches a manifest file needs a trailer line `Kit-edit: <reason>`.
 """
 
@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 
 MANIFEST = Path(".sdd") / "kit-files.txt"
+# A kit update also rewrites the repo's own settings; those files travel in the same commit.
+UPDATE_FILES = {".copier-answers.yml", ".sdd/config.env"}
 HINT = (
     "put the change in a `chore(kit)` update, or add `Kit-edit: <why>` and report it to SpecGate "
     "with `scripts/dev.sh board report`"
@@ -45,7 +47,7 @@ def commit_problem(sha: str, kit: set[str]) -> str:
     message = git("log", "-1", "--format=%B", sha)
     files = touched(sha)
     if message.startswith("chore(kit)"):
-        others = [f for f in files if f not in kit]
+        others = [f for f in files if f not in kit and f not in UPDATE_FILES]
         return f"{sha[:8]}: a kit update commit holds other files: {', '.join(others)}" if others else ""
     hits = [f for f in files if f in kit]
     if hits and not has_reason(message):

@@ -20,7 +20,7 @@ from baseline import gate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import CODE_DIRS  # noqa: E402
+from sddconfig import CODE_DIRS, CODE_SKIP  # noqa: E402
 
 DEFAULT_DIRS = CODE_DIRS
 DEFAULT_PATHS = DEFAULT_DIRS
@@ -39,12 +39,18 @@ def missing_in_source(source: str, name: str) -> list[str]:
     return sorted(found, key=lambda s: int(s.split(":")[1]))
 
 
+def skipped(file: Path) -> bool:
+    """True for a file under a kit-owned folder (SDD_CODE_SKIP), which is not the project's code."""
+    posix = file.as_posix()
+    return any(f"/{skip}/" in f"/{posix}" for skip in CODE_SKIP)
+
+
 def missing_in_paths(paths: list[Path]) -> list[str]:
     """Return every missing docstring under the given files and folders."""
     found: list[str] = []
     for path in paths:
         files = sorted(path.rglob("*.py")) if path.is_dir() else [path]
-        for file in files:
+        for file in (f for f in files if not skipped(f)):
             found += missing_in_source(file.read_text(encoding="utf-8"), str(file))
     return found
 
@@ -94,7 +100,7 @@ def over_limit(source: str, name: str) -> list[str]:
 
 def python_files(paths: list[Path]) -> list[Path]:
     """Expand folders to their .py files."""
-    return [f for p in paths for f in (sorted(p.rglob("*.py")) if p.is_dir() else [p])]
+    return [f for p in paths for f in (sorted(p.rglob("*.py")) if p.is_dir() else [p]) if not skipped(f)]
 
 
 def nesting_main(argv: list[str]) -> int:

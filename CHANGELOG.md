@@ -5,6 +5,16 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.32.0
+
+Fewer failed pushes for small releases. Every gate stays on; the work around them gets shorter.
+
+- `dev.sh board start` opens the issue, writes the estimate and moves the card in one command.
+- `dev.sh branch` renames the branch so its prefix fits the VERSION bump.
+- A kit update commit may carry `.copier-answers.yml` and `.sdd/config.env`.
+- Lint and the code checks leave the kit's own `scripts` and `tests/sdd` alone.
+- With Actions off, the workflows are not copied (0.31.0).
+
 ## 0.31.2
 
 The kit's self-tests pass in an adopted repo.

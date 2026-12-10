@@ -44,6 +44,8 @@ usage() {
   row "docs" "check docs are small and in the owner's style"
   row "banners [--check]" "write the README banners and brand hero, or fail when one is stale"
   group "Board"
+  row "board start \"T\" --body T --estimate E --prd P --spec S" "open the issue, write the estimate, move it to In Development, in one go"
+  row "branch" "rename this branch so its prefix fits the VERSION bump (feat for minor, fix for patch)"
   row "board move N \"Column\" --note T --prd P --spec S --pr N --file F" "move a card and comment why, with links high to low; --skipped T flags it"
   row "board effort estimate|actual N T | report" "estimate before, actual after, and the ratio per card"
   row "board field N \"Field\" \"value\"" "fill one board field; a card moves on only with its fields filled"
@@ -134,6 +136,7 @@ board() {
     new) go "$PY" scripts/board/new_issue.py "$@" ;;
     effort) go "$PY" scripts/board/effort.py "$@" ;;
     limits) go gh api rate_limit --jq '.resources|"graphql: \(.graphql.remaining) of \(.graphql.limit) left, resets \(.graphql.reset|strftime("%H:%M:%S")) UTC\ncore:    \(.core.remaining) of \(.core.limit) left"' ;;
+    start) go "$PY" scripts/board/start_card.py "$@" ;;
     move) go "$PY" scripts/board/transition.py "$@" ;;
     skipped) go "$PY" scripts/board/flag_skipped.py report ;;
     *) usage >&2; exit 2 ;;
@@ -164,6 +167,7 @@ case "$cmd" in
   banners) go "$PY" scripts/generators/make_banners.py "$@" && go "$PY" scripts/generators/make_brand_hero.py "$@" ;;
   board) board "$@" ;;
   gate) gate "$@" ;;
+  branch) b="$(git branch --show-current)"; n="$("$PY" scripts/checks/check_semver.py --branch "$b" --suggest)"; if [ "$n" = "$b" ]; then echo "branch $b already fits"; else git branch -m "$n" && echo "branch $b -> $n"; fi ;;
   release) go "$PY" scripts/ci/releases.py tag --apply ;;
   version) go "$PY" scripts/checks/check_versions.py "$@" ;;
   context) go "$PY" scripts/checks/context.py "$@" ;;

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Branch and version rules, enforced: the change type decides how far VERSION must move (SemVer).
 
-Usage: python scripts/checks/check_semver.py --branch feat/dark-mode [--title "feat(ui): add dark mode"] [--base origin/main]
+Usage: python scripts/checks/check_semver.py --branch feat/dark-mode [--title "feat(ui): add dark mode"] [--base origin/main] [--suggest]
+       --suggest prints the branch name the VERSION bump asks for (feat for minor, fix for patch)
 Rules: branch is feat|fix|docs|ci|chore|refactor|test|perf / lowercase-topic. Title is type(scope): words.
        feat needs a minor bump, fix and perf a patch bump, a breaking change (type! or BREAKING) a major bump.
        A bump bigger than the type allows needs a breaking change. Other types may leave VERSION alone.
@@ -50,10 +51,21 @@ def problems(branch: str, title: str, old: str, new: str) -> list[str]:
     level = bump_level(old, new)
     need = 0 if breaking else NEEDS.get(kind)
     if need is not None and level > need:
-        found.append(f"{'breaking change' if breaking else kind} needs a {NAMES[need]} bump of VERSION: {old} -> {new} is {NAMES[level]}")
+        found.append(f"{'breaking change' if breaking else kind} needs a {NAMES[need]} bump of VERSION: {old} -> {new} is {NAMES[level]}; `scripts/dev.sh branch` renames the branch to fit the bump")
     if need is not None and not breaking and level < need:
         found.append(f"VERSION {old} -> {new} is a {NAMES[level]} bump, but '{kind}' allows at most {NAMES[need]}: mark a breaking change with '!'")
     return found
+
+
+def suggest(branch: str, old: str, new: str) -> str:
+    """Return the branch name its VERSION bump asks for: feat for minor or major, fix for patch; other types stay."""
+    kind, _, topic = branch.partition("/")
+    level = bump_level(old, new) if old else 3
+    if level in (0, 1):
+        return f"feat/{topic}"
+    if level == 2:
+        return f"fix/{topic}"
+    return branch if kind in ("docs", "ci", "chore", "refactor", "test") else f"chore/{topic}"
 
 
 def base_version(base: str) -> str:
@@ -72,6 +84,9 @@ def main(argv: list[str]) -> int:
     branch, title, base = arg(argv, "--branch"), arg(argv, "--title"), arg(argv, "--base", "origin/main")
     old = base_version(base)
     new = (ROOT / "VERSION").read_text().strip()
+    if "--suggest" in argv:
+        print(suggest(branch, old, new))
+        return 0
     found = problems(branch, title, old, new)
     for line in found:
         print(f"semver: {line}")
