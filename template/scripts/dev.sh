@@ -103,6 +103,7 @@ check() {
     sr consistency "$PY" scripts/checks/check_consistency.py
     sr "okf headers" "$PY" scripts/checks/check_okf.py
     sr "outside links" "$PY" scripts/checks/check_external.py
+    sr mocks "$PY" scripts/checks/check_mock.py
   fi
   if [ "$what" = all ] || [ "$what" = types ]; then shell_cmd types "${SDD_TYPES_CMD:-}"; fi
   if [ "$what" = trace ] || { [ "$what" = all ] && [ "${SDD_TRACEABILITY:-}" = true ]; }; then

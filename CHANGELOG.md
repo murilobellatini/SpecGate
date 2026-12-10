@@ -5,6 +5,15 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.33.0
+
+Clickable mocks always look the same: one template, only the data changes.
+
+- New `mock/template.html`, the page of the FitGo two-tabs mock: intro, step map, Today against New, and an end step with Yes, Partly, Not yet.
+- The `mock` skill copies it and edits only the data block.
+- `check_mock.py` fails a mock in `docs/mocks` whose page is not the template's; `dev.sh check` runs it.
+- Open any mock with `#test` to walk it in a browser.
+
 ## 0.32.0
 
 Fewer failed pushes for small releases. Every gate stays on; the work around them gets shorter.
