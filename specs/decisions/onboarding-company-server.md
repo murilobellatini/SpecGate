@@ -1,51 +1,67 @@
 ---
 type: Decision note
 title: Concept v0.35.1 Guide company repos, build the board
-description: Options for onboarding to guide company data to the company GitHub, and to build the board from scratch instead of copying it.
+description: Onboarding guides company data to the company GitHub, and builds the board from scratch instead of copying it.
 issue: 77
 ---
 # Concept: guide company repos, build the board
 
-v0.35.0 ([#75](https://github.com/murilobellatini/SpecGate/issues/75), [ADR 0029](../../docs/adr/0029-company-repos-keep-data-on-their-host.md)) only restricts what SpecGate does for a company repo, and the board is still a copy of a template ([ADR 0025](../../docs/adr/0025-template-board-is-a-setting.md)). This concept, for issue [#77](https://github.com/murilobellatini/SpecGate/issues/77), makes onboarding point company data to the company GitHub, and always builds the board itself. No code yet.
+v0.35.0 ([#75](https://github.com/murilobellatini/SpecGate/issues/75), [ADR 0029](../../docs/adr/0029-company-repos-keep-data-on-their-host.md)) only restricts what SpecGate does for a company repo, and the board is still a copy of a template ([ADR 0025](../../docs/adr/0025-template-board-is-a-setting.md)). This concept, for issue [#77](https://github.com/murilobellatini/SpecGate/issues/77), points company data to the company GitHub and always builds the board itself. Decided by the owner on 2026-12-13: options A and 1, no escape flag, `--template-board` and `SDD_TEMPLATE_BOARD` dropped fully, views by API on Enterprise Server 3.20 and newer, a manual fallback below.
 
 ## Key facts
 
-- **Tested** (2026-12-13, private throwaway board `ZZ-test` #8 on github.com, deleted after): the full board is built by API with no copy. Six Status columns, 9 fields, a `Board` view (board layout, columns by Status, filter `-status:Done`) and a `Backlog` view (table, grouped by Status, sorted by Priority), and the default `View 1` deleted. Read back by GraphQL: all as asked.
-- **Tested:** the REST view call needs the login in the path (`/users/LOGIN/projectsV2/N/views`); the numeric user id gave 404. The column order inside a view did not follow the order sent, with REST or with `updateProjectV2View`: it follows field order.
-- **Docs only:** the REST views endpoint exists on github.com ([↗](https://docs.github.com/en/rest/projects/views)), Enterprise Cloud ([↗](https://docs.github.com/en/enterprise-cloud@latest/rest/projects/views)) and Enterprise Server 3.20 and newer ([↗](https://docs.github.com/en/enterprise-server@3.20/rest/projects/views)); the 3.19 page does not exist. The GraphQL view mutations (`createProjectV2View`, `updateProjectV2View`, `deleteProjectV2View`) are on github.com ([↗](https://docs.github.com/en/graphql/reference/projects)) but not in the Enterprise Server docs up to 3.22 ([↗](https://docs.github.com/en/enterprise-server@3.22/graphql/reference/projects)). Project create, fields and copy exist on every version.
+- **Tested** (2026-12-13, private throwaway board `ZZ-test` #8 under the owner's **user** account on github.com, deleted after): the full board is built by API with no copy. Six Status columns, 9 fields, a `Board` view (board layout, columns by Status, filter `-status:Done`) and a `Backlog` view (table, grouped by Status, sorted by Priority), and the default `View 1` deleted. Read back by GraphQL: all as asked.
+- **Tested:** the REST view call needs the login in the path (`/users/LOGIN/projectsV2/N/views`); the numeric user id gave 404. The column order inside a view did not follow the order sent: it follows field order.
+- **Not tested:** company boards live under an **organisation**, path `/orgs/ORG/projectsV2/N/views`. Same test planned on a scratch organisation the owner creates (not done yet).
+- **Docs only:** the REST views endpoint exists on github.com ([↗](https://docs.github.com/en/rest/projects/views)), Enterprise Cloud ([↗](https://docs.github.com/en/enterprise-cloud@latest/rest/projects/views)) and Enterprise Server 3.20 and newer ([↗](https://docs.github.com/en/enterprise-server@3.20/rest/projects/views)); the 3.19 page does not exist. The GraphQL view mutations are on github.com ([↗](https://docs.github.com/en/graphql/reference/projects)) but not in the Server docs up to 3.22 ([↗](https://docs.github.com/en/enterprise-server@3.22/graphql/reference/projects)). Project create and fields exist on every version.
 - **Docs only:** `*.ghe.com` is Enterprise Cloud with data residency ([↗](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-github-enterprise-cloud-with-data-residency)). A company on plain Enterprise Cloud uses github.com itself, so github.com is not wrong by itself; a personal account is.
 
-## Part 1: guide to the company GitHub
+## Part 1: guide to the company GitHub (option A, decided)
 
-**Option A, guide then stop (recommended).** When the user says company data and the repo sits on github.com under a personal account, onboarding stops before any call and prints three steps: create the repo in your company organisation or server, `git remote set-url origin <company url>` ([↗](https://docs.github.com/en/get-started/git-basics/managing-remote-repositories)), `gh auth login --hostname <host>` ([↗](https://cli.github.com/manual/gh_auth_login)), then run again. An organisation owner gets one question: "Is ORG your company's GitHub? [y/N]". Effort small, risk low. Stop rule: users who must keep a personal repo complain; then add `--data company --here`.
+`install.sh` stops right after the "Company or confidential repo?" answer, before copier and `gh auth login`, when the repo is on github.com and its owner is a personal account. To know that it makes **one public, unauthenticated lookup**: `https://api.github.com/users/OWNER` (it sends only the owner name, to the host the remote already names). An organisation owner gets one question: "Is ORG your company's GitHub? [y/N]"; no means the same stop. It then asks "Did you push this repo to github.com already? [y/N]" and for the company address (Enter if unknown). `onboard.py` run by hand does the same check, so the stop holds either way.
 
-**Option B, warn and go on.** Same text, then continue in company mode. Effort tiny, but company data still lands on a personal account.
+The stop message, values filled in (example: owner `jdoe`, repo `billing`, company `git.corp.example`):
 
-**Option C, move it for them.** Onboarding creates the company repo and switches the remote. Most help, but it writes to a company server on a guess; rejected.
+```text
+Company data belongs on your company GitHub, not on github.com/jdoe. Nothing was created or sent.
+  1. Create an empty repo billing on git.corp.example
+  2. git remote set-url origin https://git.corp.example/YOUR-ORG/billing.git
+  3. gh auth login --hostname git.corp.example
+  4. git push -u origin --all
+  5. gh repo delete jdoe/billing     (you pushed it already: delete the personal copy)
+  6. Run the installer again
+```
 
-## Part 2: build the board, never copy
+Step 5 shows only when the answer was yes. No escape flag (decided). Rejected: B, warn and go on (company data stays on a personal account); C, move it for them (writes to a company server on a guess).
 
-**Option 1, always build (recommended).** `gh project create`, then columns and fields as today, then the two views by REST, then delete `View 1`. Same code for open and company repos; no public board is read. On a server older than 3.20 there is no view API: print the two-step fallback (add view `Board`, layout Board; rename `View 1` to `Backlog`). Effort medium (one new small file, `onboard.py` loses the copy path), risk low.
+## Part 2: build the board, never copy (option 1, decided)
 
-**Option 2, keep copy for open, build for company.** Today's split. Two code paths, and the public board stays a moving dependency.
+`gh project create`, then columns and fields as today, then the two views by REST, then delete `View 1`. One code path for every repo; no public board is read. The REST path uses `orgs/ORG` or `users/LOGIN` by the owner's type. When the views call fails (Server before 3.20; that it answers 404 there is **not tested**), onboarding prints four steps and goes on:
 
-**Option 3, copy only a company template.** Keep `--template-board` for a board the company owns. Simple on old servers, but every company must make and maintain one.
+1. Open the board: `https://HOST/orgs/ORG/projects/N`
+2. Rename `View 1` to `Backlog`
+3. Add a view `Board`, layout Board
+4. In `Board`, set Column by: Status
 
-## Recommendation
+`onboard.py --fields` (after a kit update) no longer picks a template; it reads the board and adds missing fields (**not tested** on an old repo with a copied board). Rejected: 2, copy for open and build for company (two paths, outside dependency); 3, copy a company template (every company must keep one).
 
-A and 1. Company data ends up on the company GitHub, not only fenced in, and every repo gets the same board from the same code, tested, with no outside board to read. `--template-board` and `SDD_TEMPLATE_BOARD` go (ADR 0025 superseded), unless you want them kept as an opt-in.
+## What we give up
 
-**What we give up:** the column order inside views (the API does not honour it; one drag in the UI), view widths and any polish on the public board that code cannot set; full views on servers before 3.20 (manual fallback); personal github.com repos for company data, unless an escape flag is added.
+- Column order inside views: the API does not keep it (tested); one drag in the UI fixes it (**not tested** that the drag sticks).
+- View widths and other polish that the copied public board had.
+- Full views on Server before 3.20: the four manual steps.
+- Personal github.com repos for company data: no escape flag.
+- `--template-board` and `SDD_TEMPLATE_BOARD`: gone; a set value is ignored with one note. ADR 0025 is superseded by ADR 0030.
+- Risk (estimate, **not tested**): low. The views call is new and the only part that may differ per host.
 
 ## Test plan
 
-- Unit, with fakes: personal owner plus company answer stops with the three steps and no `gh` call; org owner asks once; a no keeps the stop.
-- Unit, with fakes: the board builder sends create, columns, fields, two views, delete `View 1`, in that order, to the repo's host; on 404 from the views endpoint it prints the fallback and still passes.
-- Live, once, by hand: onboard a scratch repo on github.com with a `ZZ-test` board, read the board back, delete it by number (as done for this note).
-- Not testable here: Enterprise Cloud and Server. Ask one company user to run `onboard.py` on 3.20 or newer and on an older server, and send the printed log.
+- Unit, with fakes: a personal owner plus a company answer stops with the filled numbered list and no `gh` call; step 5 only after "pushed: yes"; an organisation owner is asked once; "no" stops too.
+- `tests/test_install.sh`, with a fake `curl` and `gh`: the stop comes before copier and `gh auth login`.
+- Unit, with fakes: the board builder sends create, columns, fields, two views, delete `View 1`, in that order, to the repo's host, on `users/` or `orgs/`; a failed views call prints the four steps and onboarding goes on.
+- Live, once, by hand: the `ZZ-test` board on a scratch organisation (owner creates it), read back, delete by number.
+- Not testable here: Enterprise Cloud and Server. Ask one company user for the printed log on 3.20 or newer and on an older server.
 
 ## Open questions
 
-1. Is a personal github.com repo ever fine for company data (Option A stops it), or do we need an escape flag?
-2. Drop `--template-board` fully, or keep it as an opt-in for companies with their own template?
-3. Which is the oldest Enterprise Server we promise views on: 3.20, or do older ones with the manual fallback count as supported?
+- None left from the owner. Still open for us: the scratch organisation for the live `orgs/` test.

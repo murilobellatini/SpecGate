@@ -9,6 +9,7 @@ SpecGate's own specs. They stay here and are not shipped. New work gets a PRD an
 
 | Release | PRD | SPEC |
 |---|---|---|
+| v0.35.1 | [PRD](releases/PRD-v0.35.1.md) | [SPEC](releases/SPEC-v0.35.1.md) |
 | v0.35.0 | [PRD](releases/PRD-v0.35.0.md) | [SPEC](releases/SPEC-v0.35.0.md) |
 | v0.34.0 | [PRD](releases/PRD-v0.34.0.md) | [SPEC](releases/SPEC-v0.34.0.md) |
 | v0.33.0 | [PRD](releases/PRD-v0.33.0.md) | [SPEC](releases/SPEC-v0.33.0.md) |
