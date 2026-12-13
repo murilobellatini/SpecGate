@@ -21,10 +21,10 @@ from pathlib import Path as _Path
 from typing import NamedTuple
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import GITHUB_ACTIONS, RELEASES_FROM  # noqa: E402
+from sddconfig import GITHUB_ACTIONS, RELEASES_FROM, WEB  # noqa: E402
 from sddconfig import REPO as _REPO  # noqa: E402
 
-REPO = f"https://github.com/{_REPO}"
+REPO = f"{WEB}/{_REPO}"
 
 ROOT = Path.cwd() if (Path.cwd() / ".sdd" / "config.env").exists() else Path(__file__).resolve().parents[2]
 FIRST_WITH_SPEC = (0, 1, 0)

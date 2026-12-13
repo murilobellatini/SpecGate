@@ -17,6 +17,21 @@ The installer needs `git`, `python3` and `gh`. It signs you in with the project 
 
 Then add the repo secret `BOARD_TOKEN` (repo and project scopes) so CI can read and move the board.
 
+## What leaves your machine
+
+Before it signs in or copies anything, the installer reads the host of `origin`, asks if the repo is a company or confidential one (Enter means yes), shows what goes where and waits for `yes`. With no terminal, as with an AI agent, it stops until the owner's answer comes as `--data company --yes` or `--data open --yes`. It is saved as `SDD_DATA_MODE` and `SDD_GH_HOST` in `.sdd/config.env`.
+
+| Goes to | What | Company mode |
+|---|---|---|
+| Your git host (github.com, `NAME.ghe.com` or your own server) | board, issues, labels, pull requests, checks | yes, the only place |
+| The public kit board | read once, copied as your board | no, built from scratch |
+| The public SpecGate repo | kit feedback, only when you run `board report` | no, refused |
+| github.com downloads | the installer, the kit and its updates; nothing of yours is sent | yes, or a mirror with `SPECGATE_SRC` |
+
+A repo on `NAME.ghe.com` or your own server is always company, and every `gh` call goes there. Empty `SDD_DATA_MODE` counts as company.
+
+Ask your company first about what SpecGate does not control: your AI tool (it sends your code to its provider), GitHub Actions with the `BOARD_TOKEN` secret, and outside links (↗).
+
 ## Existing repo
 
 Onboarding sets old findings aside in one step: docs go on a baseline that only shrinks, releases and commits older than the install are not judged, and a PR that says `No PRD: <why>` skips the spec pair.

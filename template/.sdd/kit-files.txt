@@ -88,6 +88,7 @@ scripts/lib/ghfriendly.py
 scripts/lib/sddconfig.py
 scripts/lib/ui.sh
 scripts/setup/check_post_merge.py
+scripts/setup/data_check.py
 scripts/setup/onboard.py
 scripts/setup/show_field.py
 scripts/setup/update_kit.py
@@ -97,6 +98,7 @@ tests/sdd/test_agent_worktree.py
 tests/sdd/test_approvals.py
 tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
+tests/sdd/test_data_check.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py
 tests/sdd/test_less_friction.py

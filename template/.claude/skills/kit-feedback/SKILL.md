@@ -18,6 +18,8 @@ Your own repo's bug or card: skill `issue`. A kit rule you disagree with: still 
 1. **Fix your side first** if you can (a baseline, a config key). Do not edit kit files in your repo to make a check pass.
 2. **Collect** the command you ran, the message, and what you expected. No secrets, tokens, private names or paths.
 3. **Report.** `scripts/dev.sh board report "Short title" --body "What happened. Command. Message. Expected."` It adds the kit version and language, searches SpecGate for the same issue first, and refuses anything that looks like a secret.
+3b. **Company repo?** The report goes to the public SpecGate repo, so it runs only with `SDD_DATA_MODE=open` in `.sdd/config.env`. Otherwise give the owner the text and let them decide.
+3b. **Company repo?** The report goes to the public SpecGate repo, so it runs only with `SDD_DATA_MODE=open` in `.sdd/config.env`. Otherwise give the owner the text and let them decide.
 4. **Security?** Never an issue: use the private advisory the command prints.
 5. **Tell the owner** the issue link, and carry on with a workaround.
 

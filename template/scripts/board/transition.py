@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "checks"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import REPO, ROOT  # noqa: E402
+from sddconfig import REPO, ROOT, WEB  # noqa: E402
 
 MOVE = re.compile(r"<!-- sdd-move to=([^>]+?) -->")
 APPROVAL = re.compile(r"<!-- sdd-approval gate=(\d) ")
@@ -56,7 +56,7 @@ def links_line(repo: str, branch: str, prd: str, spec: str, pr: str, files: list
 
     Files are linked by commit (`branch` is the ref passed in, see permanent_ref), so they still open after the branch is deleted.
     """
-    base = f"https://github.com/{repo}"
+    base = f"{WEB}/{repo}"
     parts = [f"[PRD]({base}/blob/{branch}/{prd})"] if prd else ([f"No PRD: {no_prd}"] if no_prd else [])
     parts += [f"[SPEC]({base}/blob/{branch}/{spec})"] if spec else []
     if pr.startswith("commit:"):

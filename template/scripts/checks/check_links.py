@@ -17,10 +17,10 @@ from pathlib import Path
 from pathlib import Path as _Path
 
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import REPO  # noqa: E402
+from sddconfig import GH_HOST, REPO  # noqa: E402
 
-FILE_LINK = re.compile(rf"https://github\.com/{REPO}/(?:blob|tree)/([^\s)\]]+)")
-ITEM_LINK = re.compile(rf"https://github\.com/{REPO}/(?:issues|pull)/(\d+)")
+FILE_LINK = re.compile(rf"https://{re.escape(GH_HOST)}/{REPO}/(?:blob|tree)/([^\s)\]]+)")
+ITEM_LINK = re.compile(rf"https://{re.escape(GH_HOST)}/{REPO}/(?:issues|pull)/(\d+)")
 
 
 def find_links(text: str) -> list[str]:

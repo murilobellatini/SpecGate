@@ -5,6 +5,15 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.35.0
+
+Onboarding asks where your code and data may go before it creates or sends anything, so a repo at work stays within company rules.
+
+- The installer and `onboard.py` read the host of `origin`, ask "company or confidential?" (Enter means yes), show what goes where and wait for `yes`.
+- Company mode, the default: every `gh` call goes to the repo's host, no public board copy, no kit feedback to the public SpecGate repo.
+- With no terminal, an AI agent must pass the owner's answer: `--data company --yes`.
+- Links in comments and release notes use the repo's host. Docs list what leaves your machine.
+
 ## 0.34.0
 
 A release that changes no app file no longer needs a PRD and a SPEC. The files decide, not the agent.

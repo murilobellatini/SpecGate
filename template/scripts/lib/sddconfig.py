@@ -39,5 +39,12 @@ LANGUAGE = _CFG.get("SDD_LANGUAGE", "python")
 GATE_MODE = _CFG.get("SDD_GATE_MODE", "chat")
 # manual mode: GitHub logins of agents or bots that must never be the one who moved a card (comma separated, optional).
 AGENT_LOGINS = [a.strip() for a in _CFG.get("SDD_AGENT_LOGINS", "").split(",") if a.strip()]
+# company: nothing goes to public SpecGate (no board copy, no kit feedback). open: both allowed. Empty: not asked yet, treated as company.
+DATA_MODE = _CFG.get("SDD_DATA_MODE", "")
+# The repo's git host; gh calls go there, links point there. Onboarding fills it from the origin remote.
+GH_HOST = _CFG.get("SDD_GH_HOST", "") or "github.com"
+WEB = f"https://{GH_HOST}"
+if GH_HOST != "github.com":
+    os.environ["GH_HOST"] = GH_HOST  # gh and every script it starts talk to the company host, never github.com
 # false: no workflow files exist, so hooks and dev.sh run the gates, the merge queue and the release locally.
 GITHUB_ACTIONS = _CFG.get("SDD_GITHUB_ACTIONS", "true").lower() != "false"

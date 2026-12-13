@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.34.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.35.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -71,7 +71,7 @@ Every change takes six steps. You decide at three gates; the AI does the rest. T
 Copy this into your AI coding tool, inside the repo:
 
 ```text
-Make this repo spec-driven with SpecGate: run `curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash`, then read AGENTS.md and open my first issue.
+Make this repo spec-driven with SpecGate: ask me if the repo is company or confidential, then run `curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash -s -- --data company --yes` (`--data open` if not), then read AGENTS.md and open my first issue.
 ```
 
 To update later, copy this:
@@ -80,7 +80,7 @@ To update later, copy this:
 Update SpecGate here: run `scripts/dev.sh update`, fix any conflicts it lists, and tell me what is new.
 ```
 
-No AI? Run the `curl` command yourself. It copies the template, creates the board and installs the hooks, without `sudo`, in about two minutes. Verified live on a private scratch repo.
+No AI? Run the `curl` command yourself, no flags. It asks if the repo is a company one ([what leaves](docs/install.md#what-leaves-your-machine)), then copies the template, creates the board and installs the hooks, without `sudo`.
 
 ## Read more
 
