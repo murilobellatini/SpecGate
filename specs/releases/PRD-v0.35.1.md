@@ -20,5 +20,6 @@ version: 0.35.1
 - [x] Ask "pushed already?" and the company address; yes adds the step to delete the personal repo
 - [x] `onboard.py` run by hand makes the same stop
 - [x] Board always built: create, columns, fields, views `Backlog` and `Board` by REST (`users/` or `orgs/`), `View 1` deleted; a failed views call prints four manual steps and goes on
+- [x] The built board equals the template board (fields, options, colours, views, workflows), defined in the kit's code, checked against a recorded snapshot
 - [x] Remove `--template-board`, `SDD_TEMPLATE_BOARD` and the copy path; a set value is ignored with one note
 - [x] ADR 0030, docs (`install.md`), CHANGELOG, VERSION 0.35.1

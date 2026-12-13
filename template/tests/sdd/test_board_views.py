@@ -9,41 +9,45 @@ for folder in ("setup", "lib"):
     sys.path.insert(0, str(root / "scripts" / folder))
 import board_views  # noqa: E402
 
-FIELDS = [{"id": 10, "name": "Title"}, {"id": 11, "name": "Status"}, {"id": 12, "name": "Priority"}, {"id": 13, "name": "Waiting on"}]
+NAMES = ("Title", "Assignees", "Status", "Linked pull requests", "Sub-issues progress", "Created", "Updated", "Package", "Waiting on", "Priority", "Skipped")
 
 
 class FakeGh:
-    """A fake gh for one kind of host: github.com or Enterprise Cloud (all APIs), Server 3.20+ (no GraphQL view
-    mutations), or an older Server (no REST views either). Records every call."""
+    """A fake gh for one kind of host: github.com or Enterprise Cloud ("cloud", all APIs), Server 3.20+ ("server-3.20",
+    REST views but no GraphQL view or workflow mutations), or an older Server ("old-server", no views API). Records calls."""
 
-    def __init__(self, host: str, owner_type: str = "Organization") -> None:
-        """Remember the kind of host and the owner type; start with only the default view."""
+    def __init__(self, host: str, owner_type: str = "Organization", workflows: tuple = (("Auto-add sub-issues to project", True),)) -> None:
+        """Remember the kind of host, the owner type and the workflows; start with only the default view."""
         self.host, self.owner_type, self.calls, self.views = host, owner_type, [], ["View 1"]
+        self.workflows = [{"id": f"W{i}", "name": n, "enabled": on} for i, (n, on) in enumerate(workflows)]
 
     def __call__(self, *args: str, body: dict | None = None) -> str:
         """Answer like gh would on this host, or raise RuntimeError like run_gh does."""
         self.calls.append((args, body))
-        path = args[-1] if args[:2] != ("api", "-X") else args[3]
         if args == ("api", "graphql", "--input", "-"):
-            return self.graphql(body or {})
+            return self.graphql((body or {})["query"])
+        path = args[3] if args[:2] == ("api", "-X") else args[-1]
         if path.startswith("users/") and "/projectsV2" not in path:
             return json.dumps({"type": self.owner_type})
         if self.host == "old-server":
             raise RuntimeError("HTTP 404: Not Found")
-        if path.endswith("/views"):
-            self.views.append((body or {})["name"])
-            return "{}"
-        return json.dumps(FIELDS)
+        hidden = {i for i, n in enumerate(NAMES) if n in ("Created", "Updated")}
+        if set((body or {}).get("visible_fields", [])) & hidden:
+            raise RuntimeError("Field validation errors (HTTP 400)")
+        self.views.append((body or {})["name"])
+        return json.dumps({"node_id": f"PVTV_{len(self.views)}"})
 
-    def graphql(self, body: dict) -> str:
-        """Read views anywhere; delete a view only where the GraphQL view mutations exist."""
-        if "deleteProjectV2View" in body["query"]:
-            if self.host != "cloud":
-                raise RuntimeError("Field 'deleteProjectV2View' doesn't exist on type 'Mutation'")
+    def graphql(self, query: str) -> str:
+        """Read the board anywhere; the view and workflow mutations exist only on github.com and Enterprise Cloud."""
+        if "mutation" in query and self.host != "cloud":
+            raise RuntimeError("Field doesn't exist on type 'Mutation'")
+        if "deleteProjectV2View" in query:
             self.views.remove("View 1")
+        if "mutation" in query:
             return "{}"
-        nodes = [{"id": f"V{i}", "name": n} for i, n in enumerate(self.views)]
-        return json.dumps({"data": {"repositoryOwner": {"projectV2": {"views": {"nodes": nodes}}}}})
+        fields = [{"id": f"F{i}", "databaseId": i, "name": n} for i, n in enumerate(NAMES)]
+        project = {"views": {"nodes": [{"id": f"V{i}", "name": n} for i, n in enumerate(self.views)]}, "fields": {"nodes": fields}, "workflows": {"nodes": self.workflows}}
+        return json.dumps({"data": {"repositoryOwner": {"projectV2": project}}})
 
 
 def rest_paths(gh: FakeGh) -> list[str]:
@@ -51,15 +55,33 @@ def rest_paths(gh: FakeGh) -> list[str]:
     return [args[3] for args, _ in gh.calls if args[:2] == ("api", "-X")]
 
 
+def mutations(gh: FakeGh) -> list[str]:
+    """Return the names of the GraphQL mutations sent, in order."""
+    return [b["query"].split("(input")[0].split("{")[-1] for a, b in gh.calls if b and "mutation" in b.get("query", "")]
+
+
 def test_views_built_in_order() -> None:
-    """AC6: github.com and Enterprise Cloud: Backlog then Board on orgs/ORG, then View 1 deleted; a second run adds nothing."""
+    """AC6: github.com and Enterprise Cloud: Backlog then Board on orgs/ORG with the definition's filter, sort and columns,
+    Created and Updated shown by GraphQL, View 1 deleted; a second run adds nothing."""
     gh = FakeGh("cloud")
     done = board_views.build("acme", 4, gh, "https://corp.ghe.com")
-    assert done == ["view created: Backlog", "view created: Board", "view deleted: View 1"]
+    assert done == ["view created: Backlog", "view fields set: Backlog", "view created: Board", "view deleted: View 1"]
     assert rest_paths(gh) == ["orgs/acme/projectsV2/4/views"] * 2
-    board = next(b for a, b in gh.calls if b and b.get("name") == "Board")
-    assert board["layout"] == "board" and board["vertical_group_by"] == [11]
+    backlog, board = (b for a, b in gh.calls if a[:2] == ("api", "-X"))
+    assert backlog["filter"] == "status:Backlog" and backlog["sort_by"] == [[NAMES.index("Priority"), "asc"], [NAMES.index("Package"), "asc"]]
+    assert board["layout"] == "board" and board["filter"] == "-status:Backlog" and board["vertical_group_by"] == [NAMES.index("Status")]
+    assert mutations(gh) == ["updateProjectV2View", "deleteProjectV2View"]
     assert board_views.build("acme", 4, gh, "https://corp.ghe.com") == []
+
+
+def test_new_board_matches_workflows() -> None:
+    """AC9: on a new board, a workflow that is on but off in the template is removed; a missing one is named for the owner."""
+    gh = FakeGh("cloud", workflows=(("Item closed", True), ("Auto-add sub-issues to project", False)))
+    done = board_views.build("acme", 4, gh, "https://github.com", new=True)
+    assert "workflow removed: Item closed" in done
+    assert any("turn on the workflow 'Auto-add sub-issues to project'" in d for d in done)
+    assert "deleteProjectV2Workflow" in mutations(gh)
+    assert not [d for d in board_views.build("acme", 4, FakeGh("cloud", workflows=(("Item closed", True),)), "https://github.com") if "workflow" in d]
 
 
 def test_personal_owner_uses_users_path() -> None:
@@ -70,11 +92,11 @@ def test_personal_owner_uses_users_path() -> None:
 
 
 def test_server_320_keeps_view_1_with_a_note() -> None:
-    """AC7: Server 3.20+: views by REST; GraphQL cannot delete View 1, so it says to delete it by hand."""
+    """AC7: Server 3.20+: views by REST; GraphQL cannot show Created and Updated or delete View 1, so it says what to do by hand."""
     gh = FakeGh("server-3.20")
     done = board_views.build("acme", 4, gh, "https://git.example.com")
-    assert done[:2] == ["view created: Backlog", "view created: Board"]
-    assert "delete View 1 by hand" in done[2]
+    assert done[0] == "view created: Backlog" and "show Created, Updated by hand" in done[1]
+    assert done[2] == "view created: Board" and "delete View 1 by hand" in done[3]
 
 
 def test_failed_views_print_steps() -> None:

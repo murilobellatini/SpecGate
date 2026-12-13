@@ -49,3 +49,16 @@ def test_missing_board_is_created_from_scratch(monkeypatch) -> None:
     assert onboard.ensure_project()["number"] == 3
     assert made[0][:2] == ("project", "create")
     assert not [c for c in made if c[:2] == ("project", "copy")]
+
+
+def test_fields_created_in_order_existing_kept(monkeypatch) -> None:
+    """AC9: missing fields are created in the template's order with option colours; a field that exists (an older
+    board's text Package) is never changed."""
+    sent: list[dict] = []
+    monkeypatch.setattr(onboard, "field_list", lambda project: [{"name": "Status"}, {"name": "Package", "type": "ProjectV2Field"}])
+    monkeypatch.setattr(onboard, "graphql", lambda query, variables: sent.append(variables) or type("Done", (), {"returncode": 0})())
+    onboard.ensure_fields({"number": 4, "id": "PVT_4"})
+    assert [v["n"] for v in sent] == [f.name for f in onboard.board_spec.FIELDS if f.name != "Package"]
+    priority = next(v for v in sent if v["n"] == "Priority")
+    assert priority["t"] == "SINGLE_SELECT" and priority["o"][0] == {"name": "1 Critical", "color": "RED", "description": ""}
+    assert next(v for v in sent if v["n"] == "PRD")["o"] is None

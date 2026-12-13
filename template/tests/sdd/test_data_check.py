@@ -24,7 +24,7 @@ with open(os.environ["FAKE_LOG"], "a") as log:
 state = os.environ["FAKE_LOG"] + ".made"
 if args[:2] == ["project", "list"]:
     made = os.path.exists(state)
-    print(json.dumps({"projects": [{"number": 4, "title": "App Board"}] if made else []}))
+    print(json.dumps({"projects": [{"number": 4, "title": "App Board", "id": "PVT_4"}] if made else []}))
 elif args[:2] in (["project", "create"], ["project", "copy"]):
     open(state, "w").close()
     print("{}")
@@ -32,10 +32,14 @@ elif args[:2] == ["project", "field-list"]:
     columns = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
     print(json.dumps({"fields": [{"name": "Status", "id": "S", "options": [{"name": c} for c in columns]}]}))
 elif args[:2] == ["api", "graphql"]:  # FAKE_SERVER: cloud (all APIs), server (3.20+, no GraphQL view mutations), old (< 3.20)
-    query = sys.stdin.read() if "--input" in args else ""
-    if "views(first:20){nodes{id name}}}" in query:
-        print(json.dumps({"data": {"repositoryOwner": {"projectV2": {"views": {"nodes": [{"id": "V1", "name": "View 1"}]}}}}}))
-    elif "deleteProjectV2View" in query and os.environ.get("FAKE_SERVER") == "cloud":
+    query = json.loads(sys.stdin.read() or "{}").get("query", "") if "--input" in args else ""
+    cloud = os.environ.get("FAKE_SERVER") == "cloud"
+    if "databaseId" in query:
+        names = ["Title", "Status", "Created", "Updated", "Priority", "Package"]
+        fields = [{"id": f"F{i}", "databaseId": i + 1, "name": n} for i, n in enumerate(names)]
+        project = {"views": {"nodes": [{"id": "V1", "name": "View 1"}]}, "fields": {"nodes": fields}, "workflows": {"nodes": []}}
+        print(json.dumps({"data": {"repositoryOwner": {"projectV2": project}}}))
+    elif "createProjectV2Field" in query or (cloud and "mutation" in query):
         print("{}")
     else:
         print(json.dumps({"errors": [{"message": "fake"}]}))
@@ -48,7 +52,7 @@ elif args[:1] == ["api"] and os.environ.get("FAKE_SERVER") == "old":
 elif args[:1] == ["api"] and "/fields" in args[-1]:
     print(json.dumps([{"id": 1, "name": "Title"}, {"id": 2, "name": "Status"}, {"id": 3, "name": "Priority"}]))
 elif args[:1] == ["api"]:
-    print("{}")
+    print(json.dumps({"node_id": "PVTV_1"}))
 '''
 
 
@@ -209,7 +213,7 @@ def test_enterprise_hosts_run_on_their_own_host(tmp_path: Path, host: str, serve
     assert not [c for c in calls if c["args"][:2] == ["project", "copy"] or any("github.com" in a for a in c["args"])]
     assert expect in done.stdout
     posts = [c["args"][3] for c in calls if c["args"][:3] == ["api", "-X", "POST"]]
-    assert posts == ([] if server == "old" else ["orgs/team/projectsV2/4/views"] * 2)
+    assert posts == ["orgs/team/projectsV2/4/views"] * (1 if server == "old" else 2)  # old: the first post is refused
 
 
 def test_report_sends_nothing_unless_open(monkeypatch, capsys) -> None:

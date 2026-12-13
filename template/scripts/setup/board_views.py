@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build the board's two views by API: Backlog (table) and Board (columns by Status), then delete the default View 1.
+"""Build the board's views by API, exactly as scripts/setup/board_spec.py defines them, then delete the default View 1.
 
 Usage: python scripts/setup/board_views.py [--project N]     onboarding runs it; safe to run again (views that exist stay)
 Uses the REST views endpoint (github.com, GitHub Enterprise Cloud, GitHub Enterprise Server 3.20 and newer).
-Where it is missing, it prints four steps to add the views by hand. The API does not keep the column order inside a view.
+Where it is missing, it prints four steps to add the views by hand. On a board made in this run it also matches the
+workflows where the API allows (it can delete a workflow, not turn one on or off). The API cannot order a view's fields.
 """
 
 from __future__ import annotations
@@ -16,14 +17,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sddconfig import OWNER, PROJECT, WEB  # noqa: E402
+import board_spec  # noqa: E402
 
-BACKLOG_FIELDS = ("Title", "Status", "Package", "Priority", "Skipped", "Waiting on", "Created", "Updated")
-BOARD_FIELDS = ("Title", "Priority", "Skipped", "Waiting on")
 DEFAULT_VIEW = "View 1"
 READ = """query($o:String!,$n:Int!){repositoryOwner(login:$o){... on ProjectV2Owner{projectV2(number:$n){
-  views(first:20){nodes{id name}}}}}}"""
+  views(first:20){nodes{id name}} fields(first:60){nodes{... on ProjectV2FieldCommon{id databaseId name}}}
+  workflows(first:30){nodes{id name enabled}}}}}}"""
 DELETE = "mutation($v:ID!){deleteProjectV2View(input:{viewId:$v}){projectV2View{id}}}"
+SHOW = "mutation($v:ID!,$f:[ID!]!){updateProjectV2View(input:{viewId:$v,configuration:{visibleFieldIds:$f}}){projectV2View{id}}}"
+REST_HIDDEN = ("Created", "Updated")  # the REST views call refuses these as visible fields (tested): added by GraphQL after
+DELETE_WORKFLOW = "mutation($w:ID!){deleteProjectV2Workflow(input:{workflowId:$w}){deletedWorkflowId}}"
 
 
 @dataclass(frozen=True)
@@ -32,6 +37,25 @@ class View:
 
     id: str
     name: str
+
+
+@dataclass(frozen=True)
+class Workflow:
+    """A built-in automation of the board."""
+
+    id: str
+    name: str
+    enabled: bool
+
+
+@dataclass(frozen=True)
+class Board:
+    """What the board has now: views by name, field ids (REST) and node ids (GraphQL) by name, workflows."""
+
+    views: dict[str, View]
+    field_ids: dict[str, int]
+    workflows: tuple[Workflow, ...]
+    node_ids: dict[str, str]
 
 
 Gh = Callable[..., str]
@@ -51,64 +75,99 @@ def owner_path(owner: str, gh: Gh = run_gh) -> str:
     return f"orgs/{owner}" if kind == "Organization" else f"users/{owner}"
 
 
-def views(owner: str, number: int, gh: Gh = run_gh) -> list[View]:
-    """Return the views the board has now."""
-    body = {"query": READ, "variables": {"o": owner, "n": number}}
-    data = json.loads(gh("api", "graphql", "--input", "-", body=body) or "{}")
-    nodes = (((data.get("data") or {}).get("repositoryOwner") or {}).get("projectV2") or {}).get("views", {}).get("nodes", [])
-    return [View(n["id"], n["name"]) for n in nodes if n]
+def read_board(owner: str, number: int, gh: Gh = run_gh) -> Board:
+    """Read the board's views, field ids and workflows with one GraphQL call."""
+    data = json.loads(gh("api", "graphql", "--input", "-", body={"query": READ, "variables": {"o": owner, "n": number}}) or "{}")
+    project = ((data.get("data") or {}).get("repositoryOwner") or {}).get("projectV2") or {}
+    nodes = lambda key: [n for n in (project.get(key) or {}).get("nodes", []) if n]  # noqa: E731
+    return Board(
+        {n["name"]: View(n["id"], n["name"]) for n in nodes("views")},
+        {n["name"]: n["databaseId"] for n in nodes("fields") if n.get("databaseId")},
+        tuple(Workflow(n["id"], n["name"], n["enabled"]) for n in nodes("workflows")),
+        {n["name"]: n["id"] for n in nodes("fields") if n.get("id")},
+    )
 
 
-def field_ids(path: str, number: int, gh: Gh = run_gh) -> dict[str, int]:
-    """Return the board's field names and their REST ids."""
-    return {f["name"]: f["id"] for f in json.loads(gh("api", f"{path}/projectsV2/{number}/fields?per_page=50") or "[]")}
+def view_body(view: board_spec.View, ids: dict[str, int]) -> dict:
+    """Return the REST body that creates one view of the definition, with the fields the board has."""
+    body: dict = {"name": view.name, "layout": view.layout.split("_")[0].lower(), "filter": view.filter}
+    body["visible_fields"] = [ids[n] for n in view.visible if n in ids and n not in REST_HIDDEN]
+    body["sort_by"] = [[ids[s.field], s.direction.lower()] for s in view.sort if s.field in ids]
+    if view.column_by:
+        body["vertical_group_by"] = [ids[n] for n in view.column_by if n in ids]
+    if view.group_by:
+        body["group_by"] = [ids[n] for n in view.group_by if n in ids]
+    return body
 
 
-def view_bodies(ids: dict[str, int]) -> list[dict]:
-    """Return the REST bodies of the Backlog and Board views, with the fields the board has."""
-    status, priority = ids.get("Status"), ids.get("Priority")
-    backlog = {"name": "Backlog", "layout": "table", "visible_fields": [ids[n] for n in BACKLOG_FIELDS if n in ids]}
-    if status and priority:
-        backlog.update(sort_by=[[priority, "asc"]], group_by=[status])
-    board = {"name": "Board", "layout": "board", "visible_fields": [ids[n] for n in BOARD_FIELDS if n in ids]}
-    if status:
-        board["vertical_group_by"] = [status]
-    return [backlog, board]
+def create_missing(path: str, number: int, board: Board, gh: Gh = run_gh) -> list[str]:
+    """Post the views of the definition the board lacks, then show the fields REST cannot; return what was done."""
+    wanted = [v for v in board_spec.VIEWS if v.name not in board.views]
+    if wanted and "Status" not in board.field_ids:
+        raise RuntimeError("no field ids from the board")
+    done = []
+    for view in wanted:
+        made = json.loads(gh("api", "-X", "POST", f"{path}/projectsV2/{number}/views", "--input", "-", body=view_body(view, board.field_ids)) or "{}")
+        done.append(f"view created: {view.name}")
+        if set(view.visible) & set(REST_HIDDEN):
+            done.append(show_all(made.get("node_id", ""), view, board, gh))
+    return done
 
 
-def create_missing(path: str, number: int, have: dict[str, View], gh: Gh = run_gh) -> list[str]:
-    """Post the Backlog and Board views the board lacks; return what was created."""
-    bodies = [b for b in view_bodies(field_ids(path, number, gh)) if b["name"] not in have]
-    for body in bodies:
-        gh("api", "-X", "POST", f"{path}/projectsV2/{number}/views", "--input", "-", body=body)
-    return [f"view created: {b['name']}" for b in bodies]
+def show_all(view_id: str, view: board_spec.View, board: Board, gh: Gh = run_gh) -> str:
+    """Make the view show every field of the definition with GraphQL; where it cannot, say which to add by hand."""
+    ids = [board.node_ids[n] for n in view.visible if n in board.node_ids]
+    try:
+        gh("api", "graphql", "--input", "-", body={"query": SHOW, "variables": {"v": view_id, "f": ids}})
+    except RuntimeError:
+        return f"note: in {view.name}, show {', '.join(REST_HIDDEN)} by hand (+ at the end of the header)"
+    return f"view fields set: {view.name}"
+
+
+def match_workflows(board: Board, gh: Gh = run_gh) -> list[str]:
+    """New board only: delete the workflows that are on but off in the definition; say what must be turned on by hand."""
+    done = []
+    for flow in (w for w in board.workflows if w.enabled and w.name not in board_spec.WORKFLOWS_ON):
+        try:
+            gh("api", "graphql", "--input", "-", body={"query": DELETE_WORKFLOW, "variables": {"w": flow.id}})
+            done.append(f"workflow removed: {flow.name}")
+        except RuntimeError:
+            done.append(f"note: turn off the workflow '{flow.name}' by hand (board menu, Workflows)")
+    on = {w.name for w in board.workflows if w.enabled}
+    done += [f"note: turn on the workflow '{n}' by hand (board menu, Workflows)" for n in board_spec.WORKFLOWS_ON if n not in on]
+    return done
 
 
 def manual_steps(owner_web: str, number: int) -> str:
-    """Return the four steps that add the views by hand, for a host without the views API."""
+    """Return the four steps that add the views by hand, for a host without the views API, from the definition."""
+    backlog, board = board_spec.VIEWS
+    shown = lambda view: ", ".join(view.visible)  # noqa: E731
     return "\n".join(
         [
-            "note: this GitHub has no API for views, add them by hand (1 minute):",
+            "note: this GitHub has no API for views, add them by hand (2 minutes):",
             f"  1. Open the board: {owner_web}/projects/{number}",
-            f"  2. Rename {DEFAULT_VIEW} to Backlog",
-            "  3. Add a view Board, layout Board",
+            f"  2. Rename {DEFAULT_VIEW} to Backlog; filter {backlog.filter}; sort by Priority, then Package; fields: {shown(backlog)}",
+            f"  3. Add a view Board, layout Board; filter {board.filter}; sort by Priority; fields: {shown(board)}",
             "  4. In Board, set Column by: Status",
         ]
     )
 
 
-def build(owner: str = OWNER, number: int = PROJECT, gh: Gh = run_gh, web: str = WEB) -> list[str]:
-    """Create the views that are missing and delete View 1; return what was done, or the manual steps on failure."""
+def build(owner: str = OWNER, number: int = PROJECT, gh: Gh = run_gh, web: str = WEB, new: bool = False) -> list[str]:
+    """Create the views that are missing and delete View 1 (and, on a new board, match the workflows).
+
+    Returns what was done, or the manual steps when this GitHub has no views API.
+    """
     path = f"users/{owner}"
     try:
         path = owner_path(owner, gh)
-        have = {v.name: v for v in views(owner, number, gh)}
-        done = create_missing(path, number, have, gh)
+        board = read_board(owner, number, gh)
+        done = create_missing(path, number, board, gh)
     except (RuntimeError, ValueError, KeyError, TypeError) as error:
         return [f"views not built ({str(error)[:80]})", manual_steps(f"{web}/{path}", number)]
-    if DEFAULT_VIEW in have:
-        done.append(delete_default(have[DEFAULT_VIEW], gh))
-    return done
+    if DEFAULT_VIEW in board.views:
+        done.append(delete_default(board.views[DEFAULT_VIEW], gh))
+    return done + (match_workflows(board, gh) if new else [])
 
 
 def delete_default(view: View, gh: Gh = run_gh) -> str:

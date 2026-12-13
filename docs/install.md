@@ -50,7 +50,7 @@ Every answer lives in `.sdd/config.env`. Change it any time, no re-install.
 
 ## The board you get
 
-Onboarding builds the board on your git host, never copies one: six columns, the kit's fields, a **Backlog** table and a **Board** view.
+Onboarding builds the board on your git host, never copies one: the same fields, views and workflows as the kit's template board, defined in code.
 
 Views are built by API on github.com, Enterprise Cloud and Server 3.20+ (there, delete `View 1` by hand); before 3.20 four steps are printed. Tested live on github.com only; Enterprise Cloud and Server only with a fake `gh`.
 

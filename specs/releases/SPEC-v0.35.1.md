@@ -9,7 +9,7 @@ prd: PRD-v0.35.1.md
 # SPEC v0.35.1
 
 **Issue:** [#77](https://github.com/murilobellatini/SpecGate/issues/77). **PRD:** [PRD-v0.35.1](PRD-v0.35.1.md). **Concept:** [onboarding-company-server](../decisions/onboarding-company-server.md).
-**Files:** `install.sh`, `tests/test_install.sh`, `template/scripts/setup/data_check.py`, `template/scripts/setup/onboard.py`, `template/scripts/setup/board_views.py`, `template/scripts/setup/show_field.py`, `template/.sdd/kit-files.txt`, `template/scripts/lib/sddconfig.py`, `template/.sdd/config.env.jinja`, `template/tests/sdd/test_data_check.py`, `template/tests/sdd/test_onboard.py`, `template/tests/sdd/test_board_views.py`, `docs/install.md`, `docs/adr/`, `docs/assets/banners/`, `README.md`, `specs/`, `CHANGELOG.md`, `VERSION`.
+**Files:** `install.sh`, `tests/test_install.sh`, `template/scripts/setup/data_check.py`, `template/scripts/setup/onboard.py`, `template/scripts/setup/board_views.py`, `template/scripts/setup/board_spec.py`, `template/tests/sdd/test_board_spec.py`, `template/tests/sdd/data/`, `template/scripts/setup/show_field.py`, `template/.sdd/kit-files.txt`, `template/scripts/lib/sddconfig.py`, `template/.sdd/config.env.jinja`, `template/tests/sdd/test_data_check.py`, `template/tests/sdd/test_onboard.py`, `template/tests/sdd/test_board_views.py`, `docs/install.md`, `docs/adr/`, `docs/assets/banners/`, `README.md`, `specs/`, `CHANGELOG.md`, `VERSION`.
 
 ## Mock
 
@@ -37,12 +37,14 @@ An organisation owner is asked `Is acme your company's GitHub? [y/N]`; no gives 
 On a server with no views API, onboarding goes on and prints:
 
 ```text
-note: this GitHub has no API for views, add them by hand (1 minute):
+note: this GitHub has no API for views, add them by hand (2 minutes):
   1. Open the board: https://git.corp.example/orgs/acme/projects/4
-  2. Rename View 1 to Backlog
-  3. Add a view Board, layout Board
+  2. Rename View 1 to Backlog; filter status:Backlog; sort by Priority, then Package; fields: Title, Status, Created, Updated, Package, Waiting on, Priority, Skipped
+  3. Add a view Board, layout Board; filter -status:Backlog; sort by Priority; fields: Title, Assignees, Status, Linked pull requests, Sub-issues progress, Package, Waiting on, Priority, Skipped
   4. In Board, set Column by: Status
 ```
+
+The built board equals the template board, defined in `board_spec.py`: the same 12 custom fields in the same order (types, options, colours, descriptions), `Backlog` (filter `status:Backlog`, sort Priority then Package) and `Board` (filter `-status:Backlog`, columns by Status, sort Priority) with the same visible fields, and only "Auto-add sub-issues to project" on. The kit adds one field, `Files`. The API cannot set view numbers or turn a workflow on; REST refuses Created and Updated as visible fields, so GraphQL adds them.
 
 ## Flow
 
@@ -91,3 +93,4 @@ Everything with fakes: a fake `curl` and `gh` in `tests/test_install.sh`, a fake
 - **AC6** Given a new board on github.com, Enterprise Cloud or Server 3.20+, then onboarding sends create, columns, fields, views `Backlog` and `Board`, delete `View 1`, in that order, on `users/LOGIN` or `orgs/ORG`, and never `project copy` (*Test: `test_board_views.py::test_views_built_in_order`, `test_data_check.py::test_enterprise_hosts_run_on_their_own_host`*)
 - **AC7** Given Server before 3.20 (views call fails), then the four steps print with the board URL and onboarding goes on; on Server 3.20+ View 1 stays with a note (*Test: `test_board_views.py::test_failed_views_print_steps`, `test_board_views.py::test_server_320_keeps_view_1_with_a_note`*)
 - **AC8** Given `SDD_TEMPLATE_BOARD` set or `--template-board` passed, then it is ignored with one note (*Test: `test_onboard.py::test_template_board_is_ignored`*)
+- **AC9** Given a new board, then its fields, options with colours, views and workflows equal the recorded template board, except the kit's `Files` field; an existing field is never changed (*Test: `test_board_spec.py::test_definition_matches_template_snapshot`, `test_board_views.py::test_new_board_matches_workflows`, `test_onboard.py::test_fields_created_in_order_existing_kept`*)

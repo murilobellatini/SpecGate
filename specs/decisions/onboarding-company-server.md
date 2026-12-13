@@ -37,7 +37,9 @@ Step 5 shows only when the answer was yes. No escape flag (decided). Rejected: B
 
 ## Part 2: build the board, never copy (option 1, decided)
 
-`gh project create`, then columns and fields as today, then the two views by REST, then delete `View 1`. One code path for every repo; no public board is read. The REST path uses `orgs/ORG` or `users/LOGIN` by the owner's type. When the views call fails (Server before 3.20; that it answers 404 there is **not tested**), onboarding prints four steps and goes on:
+The board equals the template board, defined in the kit's code (`board_spec.py`), and a test fails when the definition drifts from a recorded snapshot of the template. **Tested** 2026-12-13 on a third throwaway board under the test organisation: `board_spec.py --diff` found 0 differences in fields, options, colours, descriptions, views, filters, sorts, column field, visible fields and their order, and workflows; the only extras are the kit's `Files` field and view numbers (#2, #3 instead of #1, #2). The API cannot set view numbers or turn a workflow on (it can only delete one); REST refuses Created and Updated as visible fields, so GraphQL adds them, which Enterprise Server cannot (a note says to add them by hand).
+
+`gh project create`, then columns and fields as today, then the two views by REST, then delete `View 1`. One code path for every repo; no public board is read. The REST path uses `orgs/ORG` or `users/LOGIN` by the owner's type. When the views call fails (Server before 3.20; that it answers 404 there is **not tested**), onboarding prints four steps and goes on (each step names the filter, sort and fields):
 
 1. Open the board: `https://HOST/orgs/ORG/projects/N`
 2. Rename `View 1` to `Backlog`
