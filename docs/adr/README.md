@@ -36,3 +36,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0026 | [Brand look from the app icon](0026-brand-look-from-the-app-icon.md) | Accepted |
 | 0027 | [Gates can run without GitHub Actions](0027-gates-can-run-without-github-actions.md) | Accepted |
 | 0028 | [No app change needs no spec pair](0028-no-app-change-needs-no-spec-pair.md) | Accepted |
+| 0029 | [Company repos keep data on their host](0029-company-repos-keep-data-on-their-host.md) | Accepted |
