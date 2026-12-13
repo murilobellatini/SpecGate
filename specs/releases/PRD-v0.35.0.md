@@ -16,8 +16,8 @@ version: 0.35.0
 **Non-goals:** checking a company's policy for them, scanning the code, changing repo visibility or settings.
 
 ## Tasks
-- [ ] Detect the host from the `origin` remote: github.com, `*.ghe.com` (Enterprise Cloud) or a self-hosted server
-- [ ] Ask "company or confidential?" (safe default yes), show what goes where, get a clear yes; no terminal needs `--data` and `--yes`
-- [ ] Company mode: no public board copy, no kit feedback, every `gh` call goes to the repo's host
-- [ ] `install.sh` asks the same before it signs in or copies
-- [ ] Docs say what leaves the machine and what needs company approval
+- [x] Detect the host from the `origin` remote: github.com, `*.ghe.com` (Enterprise Cloud) or a self-hosted server
+- [x] Ask "company or confidential?" (safe default yes), show what goes where, get a clear yes; no terminal needs `--data` and `--yes`
+- [x] Company mode: no public board copy, no kit feedback, every `gh` call goes to the repo's host
+- [x] `install.sh` asks the same before it signs in or copies
+- [x] Docs say what leaves the machine and what needs company approval
