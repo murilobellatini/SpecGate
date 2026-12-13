@@ -24,11 +24,12 @@ Before it signs in or copies anything, the installer reads the host of `origin`,
 | Goes to | What | Company mode |
 |---|---|---|
 | Your git host (github.com, `NAME.ghe.com` or your own server) | board, issues, labels, pull requests, checks | yes, the only place |
-| The public kit board | read once, copied as your board | no, built from scratch |
 | The public SpecGate repo | kit feedback, only when you run `board report` | no, refused |
 | github.com downloads | the installer, the kit and its updates; nothing of yours is sent | yes, or a mirror with `SPECGATE_SRC` |
 
 A repo on `NAME.ghe.com` or your own server is always company, and every `gh` call goes there. Empty `SDD_DATA_MODE` counts as company.
+
+On github.com, company data may live only in your company's organisation: one public lookup (`api.github.com/users/OWNER`) checks it. A personal account stops with steps to move the repo to your company GitHub.
 
 Ask your company first about what SpecGate does not control: your AI tool (it sends your code to its provider), GitHub Actions with the `BOARD_TOKEN` secret, and outside links (↗).
 
@@ -49,9 +50,9 @@ Every answer lives in `.sdd/config.env`. Change it any time, no re-install.
 
 ## The board you get
 
-Onboarding copies a template board into your account. It has a **Backlog** table view, a **Board** Kanban view, six columns and fields for priority, package, PRD, waiting on and models.
+Onboarding builds the board on your git host, never copies one: the same fields, views and workflows as the kit's template board, defined in code.
 
-The copy comes from the kit's public board by default. To use your own, public or private, run `onboard.py --template-board OWNER/NUMBER` or set `SDD_TEMPLATE_BOARD` in `.sdd/config.env`. `none` builds the board from scratch. A private template needs a `gh` login that can read it.
+Views are built by API on github.com, Enterprise Cloud and Server 3.20+ (there, delete `View 1` by hand); before 3.20 four steps are printed. Tested live on github.com only; Enterprise Cloud and Server only with a fake `gh`.
 
 <details>
 <summary><b>Install by hand</b></summary>

@@ -32,8 +32,9 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0022 | [Obsolete branches go by content](0022-obsolete-branches-go-by-content.md) | Accepted |
 | 0023 | [Kit files change only in a kit update](0023-kit-files-change-only-in-a-kit-update.md) | Accepted |
 | 0024 | [Skip tests for code that already passed](0024-skip-tests-for-code-that-already-passed.md) | Accepted |
-| 0025 | [The template board is a setting](0025-template-board-is-a-setting.md) | Accepted |
+| 0025 | [The template board is a setting](0025-template-board-is-a-setting.md) | Superseded by 0030 |
 | 0026 | [Brand look from the app icon](0026-brand-look-from-the-app-icon.md) | Accepted |
 | 0027 | [Gates can run without GitHub Actions](0027-gates-can-run-without-github-actions.md) | Accepted |
 | 0028 | [No app change needs no spec pair](0028-no-app-change-needs-no-spec-pair.md) | Accepted |
 | 0029 | [Company repos keep data on their host](0029-company-repos-keep-data-on-their-host.md) | Accepted |
+| 0030 | [The board is built, never copied](0030-board-is-built-never-copied.md) | Accepted |

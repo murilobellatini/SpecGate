@@ -3,15 +3,19 @@
 
 Usage: python scripts/setup/data_check.py [--data company|open] [--yes]     only show the plan and ask (onboard.py runs it first)
 The host comes from the `origin` remote: github.com, NAME.ghe.com (GitHub Enterprise Cloud) or your own server.
-A ghe.com or own server is always company. company: every gh call goes to the repo's host, no public board copy,
-no kit feedback to the public SpecGate repo. open: the public board is copied and kit feedback is allowed.
+A ghe.com or own server is always company. company: every gh call goes to the repo's host, no kit feedback to the
+public SpecGate repo. open: kit feedback is allowed. The board is always built by code, never copied.
 No terminal (an AI agent): pass --data and --yes after the owner said yes, else it stops. Saved as SDD_DATA_MODE and SDD_GH_HOST.
+Company data on github.com: one public lookup (api.github.com/users/OWNER) tells a personal account from an organisation.
+A personal account, or an organisation the user says is not the company's, stops with numbered steps to the company GitHub.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
+import urllib.request
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -24,6 +28,8 @@ from sddconfig import DATA_MODE, ROOT  # noqa: E402
 Mode = Literal["company", "open"]
 Kind = Literal["public", "enterprise-cloud", "server"]
 PUBLIC_HOST = "github.com"
+OwnerType = Literal["User", "Organization", ""]
+LOOKUP = "https://api.github.com/users/{owner}"
 KIND_TEXT = {"public": "github.com", "enterprise-cloud": "GitHub Enterprise Cloud", "server": "your own GitHub server"}
 
 
@@ -41,6 +47,69 @@ def remote_host(root: Path = ROOT) -> str:
     url = done.stdout.strip() if done.returncode == 0 else ""
     found = re.match(r"^(?:[a-z+]+://)?(?:[^@/]+@)?([^:/]+)", url)
     return found.group(1).lower() if url and found else PUBLIC_HOST
+
+
+@dataclass(frozen=True)
+class RepoPath:
+    """Owner and name of the repo, from the `origin` remote; empty when there is none."""
+
+    owner: str
+    repo: str
+
+
+def remote_path(root: Path = ROOT) -> RepoPath:
+    """Return the owner and repo name from the `origin` remote, or empty ones when there is none."""
+    done = subprocess.run(["git", "remote", "get-url", "origin"], cwd=root, capture_output=True, text=True)
+    found = re.search(r"[:/]([^/:]+)/([^/]+?)(?:\.git)?/?$", done.stdout.strip()) if done.returncode == 0 else None
+    return RepoPath(found.group(1), found.group(2)) if found else RepoPath("", "")
+
+
+def owner_type(owner: str) -> OwnerType:
+    """Ask github.com, unauthenticated, whether the owner is a personal account or an organisation; "" when unknown."""
+    try:
+        with urllib.request.urlopen(LOOKUP.format(owner=owner), timeout=5) as reply:  # noqa: S310 (fixed https URL)
+            kind = json.load(reply).get("type", "")
+    except (OSError, ValueError):
+        return ""
+    return kind if kind in ("User", "Organization") else ""
+
+
+def guide(owner: str, repo: str, company: str, pushed: bool | None) -> str:
+    """Return the numbered steps that move a company repo from github.com to the company GitHub, values filled in."""
+    host = company or "<your company GitHub>"
+    delete = f"gh repo delete {owner}/{repo}"
+    steps = [
+        f"Create an empty repo {repo} on {host}",
+        f"git remote set-url origin https://{host}/YOUR-ORG/{repo}.git",
+        f"gh auth login --hostname {host}",
+        "git push -u origin --all",
+    ]
+    if pushed is None:
+        steps.append(f"If you pushed it already: {delete}")
+    elif pushed:
+        steps.append(f"{delete}     (you pushed it already: delete the personal copy)")
+    steps.append("Run the installer again")
+    head = f"Company data belongs on your company GitHub, not on github.com/{owner}. Nothing was created or sent."
+    return "\n".join([head] + [f"  {i}. {s}" for i, s in enumerate(steps, 1)])
+
+
+def check_home(root: Path, interactive: bool, ask: Callable[[str], str], lookup: Callable[[str], OwnerType]) -> None:
+    """Company data on github.com: go on only for an organisation that is the company's; else stop with the steps."""
+    found = remote_path(root)
+    owner, repo = found.owner, found.repo
+    if not owner:
+        return
+    kind = lookup(owner)
+    what = {"Organization": "an organisation", "User": "a personal account", "": "not known"}[kind]
+    print(f"  github.com/{owner} is {what} (one public lookup: api.github.com/users/{owner}).")
+    if kind == "Organization" and not interactive:
+        print(f"  Taken as your company's organisation: {owner}.")
+        return
+    if kind != "User" and interactive and ask(f"  Is {owner} your company's GitHub? [y/N] ").strip().lower() in ("y", "yes"):
+        return
+    pushed = ask("  Did you push this repo to github.com already? [y/N] ").strip().lower() in ("y", "yes") if interactive else None
+    company = ask("  Your company GitHub address (Enter if unknown): ").strip() if interactive else ""
+    sys.exit(guide(owner, repo, company, pushed))
 
 
 def host_kind(host: str) -> Kind:
@@ -61,9 +130,9 @@ def plan(host: str, mode: Mode) -> str:
         "  - outside links in the docs (marked ↗): opened only when someone clicks",
     ]
     if mode == "company":
-        lines.append("Company mode: no public board copy, no kit feedback to the public SpecGate repo, nothing made public.")
+        lines.append("Company mode: no kit feedback to the public SpecGate repo, nothing made public.")
     else:
-        lines.append("Open mode: the public kit board is copied, and `board report` may post kit feedback to the public SpecGate repo.")
+        lines.append("Open mode: `board report` may post kit feedback to the public SpecGate repo.")
     return "\n".join(lines)
 
 
@@ -89,7 +158,9 @@ def pick_mode(argv: list[str], kind: Kind, interactive: bool, ask: Callable[[str
     return "open" if answer in ("n", "no") else "company"
 
 
-def confirm(argv: list[str], interactive: bool | None = None, ask: Callable[[str], str] = input, root: Path = ROOT) -> Choice:
+def confirm(
+    argv: list[str], interactive: bool | None = None, ask: Callable[[str], str] = input, root: Path = ROOT, lookup: Callable[[str], OwnerType] | None = None
+) -> Choice:
     """Show the host and the plan, and return the choice only after a clear yes; otherwise stop with nothing done."""
     tty = sys.stdin.isatty() and sys.stdout.isatty() if interactive is None else interactive
     host = remote_host(root)
@@ -99,12 +170,14 @@ def confirm(argv: list[str], interactive: bool | None = None, ask: Callable[[str
         return Choice(host, "company" if DATA_MODE == "company" or kind != "public" else "open")
     print(f"Where your code and data go\n  Your repo lives on {host} ({KIND_TEXT[kind]}).")
     mode = pick_mode(argv, kind, tty, ask)
+    if not tty and "--yes" not in argv:
+        hint = " (or --data open --yes for a personal or open source repo)" if kind == "public" else ""
+        sys.exit(f"Stopped, nothing was created or sent. Ask the owner, then run again with --data {mode} --yes{hint}")
+    if kind == "public" and mode == "company":
+        check_home(root, tty, ask, lookup or owner_type)
     print("\n" + plan(host, mode) + "\n")
     if "--yes" in argv:
         return Choice(host, mode)
-    if not tty:
-        hint = " (or --data open --yes for a personal or open source repo)" if kind == "public" else ""
-        sys.exit(f"Stopped, nothing was created or sent. Ask the owner, then run again with --data {mode} --yes{hint}")
     if ask("Go ahead? Type yes: ").strip().lower() not in ("y", "yes"):
         sys.exit("Stopped, nothing was created or sent.")
     return Choice(host, mode)

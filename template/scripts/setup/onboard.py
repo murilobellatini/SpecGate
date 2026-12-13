@@ -3,14 +3,13 @@
 
 Usage: python scripts/setup/onboard.py            first asks where code and data may go (company or open), then creates what is missing
        python scripts/setup/onboard.py --data company|open --yes   the owner's answer, for a run with no terminal (an AI agent)
-       python scripts/setup/onboard.py --template-board OWNER/NUMBER   copy this board instead of the public one ("none": build from scratch)
        python scripts/setup/onboard.py --brand   only the look: asks about the app icon and palette (a terminal), then saves them
          flags: --icon PATH  --brand-from HEX  --brand-to HEX  --app-name TEXT  --tagline TEXT  (no flag and no terminal: nothing changes)
        python scripts/setup/onboard.py --fields   only add the board fields that are missing (runs after a kit update)
        python scripts/setup/onboard.py --adopt    only set old docs, releases and commits aside (runs after a kit update)
        python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
        python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
-Template board: --template-board, else SDD_TEMPLATE_BOARD in .sdd/config.env, else the public kit board. A private one works when gh can read it.
+Board: always built by code, never copied: columns, fields, and the views Backlog and Board (scripts/setup/board_views.py).
 Look: colours come from --brand-from/--brand-to, else are picked from the icon (.svg or .png), else the kit pair; saved as SDD_BRAND_* in .sdd/config.env.
 Needs: gh signed in with the `project` scope (gh auth refresh -s project). Settings come from .sdd/config.env.
 After it: add the repo secret BOARD_TOKEN (a token with repo and project scopes) so CI can read and move the board.
@@ -30,18 +29,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "generators"))
 from ghfriendly import explain  # noqa: E402
 import brand  # noqa: E402
 from brand import clean_hex, resolve  # noqa: E402
-from sddconfig import DATA_MODE, LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT, TEMPLATE_BOARD  # noqa: E402
+from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT, TEMPLATE_BOARD  # noqa: E402
+import board_spec  # noqa: E402
+import board_views  # noqa: E402
 import data_check  # noqa: E402
 
-COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
-TEXT_FIELDS = ["Waiting on", "PRD", "Package", "Files"]
-NUMBER_FIELDS = ["Estimate (k tokens)", "Actual (k tokens)", "Ratio"]
-SELECT_FIELDS = {
-    "Priority": ["1 Critical", "2 High", "3 Medium", "4 Low"],
-    "Spec model": ["Haiku", "Sonnet", "Opus"],
-    "Build model": ["Haiku", "Sonnet", "Opus"],
-    "Skipped": ["Spec", "Approval", "Spec + approval", "Other"],
-}
+COLUMNS = [o.name for o in board_spec.STATUS]
 LABELS = {
     "needs-rewrite": ("fbca04", "Text breaks the writing style: shorten it (skill write-short)"),"kit-update": ("d93f0b", "A kit update clashed with local edits: resolve it first"), "skipped-step": ("b60205", "A step (spec, approval) was skipped on purpose: the owner can step in"), "needs-fix": ("d73a4a", "Red or conflicting PR: an agent fixes it, then re-queues")}
 
@@ -60,63 +53,24 @@ def find_project() -> dict | None:
     return next((p for p in rows if p["title"] == PROJECT_TITLE), None)
 
 
-PUBLIC_TEMPLATE_BOARD = "murilobellatini/2"  # the kit's public board with the Backlog table and Kanban board views
+def template_note(argv: list[str], configured: str = TEMPLATE_BOARD) -> str:
+    """Return one note when an old template board setting is given: it is ignored, the board is built by code."""
+    if "--template-board" in argv or configured.strip():
+        return "note: --template-board and SDD_TEMPLATE_BOARD are gone, the board is built by code (remove the setting)"
+    return ""
 
 
-def parse_board(text: str) -> tuple[str, str] | None:
-    """Turn "owner/number" into (owner, number); "none" or an empty text means no template, anything else stops."""
-    text = text.strip()
-    if text.lower() in ("", "none"):
-        return None
-    owner, _, number = text.partition("/")
-    if not owner or not number.isdigit():
-        sys.exit(f"template board must read OWNER/NUMBER or none, got: {text}")
-    return owner, number
-
-
-def pick_template(argv: list[str], mode: str = DATA_MODE) -> tuple[str, str] | None:
-    """The board to copy: the --template-board flag, else SDD_TEMPLATE_BOARD, else the public kit board.
-
-    The public kit board is copied only in open mode; a company repo (or one not asked yet) builds from scratch.
-    """
-    if "--template-board" in argv:
-        index = argv.index("--template-board") + 1
-        board = parse_board(argv[index] if index < len(argv) else "")
-    else:
-        board = parse_board(TEMPLATE_BOARD or PUBLIC_TEMPLATE_BOARD)
-    if board == parse_board(PUBLIC_TEMPLATE_BOARD) and mode != "open":
-        print("company mode: the public kit board is not copied, the board is built from scratch")
-        return None
-    return board
-
-
-def copy_template_board(template: tuple[str, str]) -> bool:
-    """Copy the template board (both views, all fields) to the owner; return False when it cannot be read."""
-    done = subprocess.run(
-        ["gh", "project", "copy", template[1], "--source-owner", template[0], "--target-owner", OWNER, "--title", PROJECT_TITLE, "--format", "json"],
-        capture_output=True,
-        text=True,
-    )
-    return done.returncode == 0
-
-
-def ensure_project(template: tuple[str, str] | None = None) -> dict:
-    """Create the board when missing (copy of the template board, else from scratch), link it, and return it."""
+def ensure_project() -> dict:
+    """Create the board from scratch when missing, link it to the repo, and return it ("new": True when made now)."""
     project = find_project()
     if project:
         print(f"board exists: #{project['number']} {PROJECT_TITLE}")
         return project
-    if template and copy_template_board(template):
-        print("board copied from the template: Backlog table and Kanban board views")
-    else:
-        gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
-        print(
-            "note: no readable template board, created from scratch: add two views by hand, Backlog (table) and Board (Kanban)"
-        )
+    gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
     project = find_project() or sys.exit("board was created but not found")
     gh("project", "link", str(project["number"]), "--owner", OWNER, "--repo", REPO, check=False)
     print(f"board created: #{project['number']} {PROJECT_TITLE}")
-    return project
+    return {**project, "new": True}
 
 
 def save_project_number(number: int) -> None:
@@ -132,56 +86,59 @@ def save_project_number(number: int) -> None:
         print(f"SDD_PROJECT_NUMBER set to {number} in .sdd/config.env: commit it")
 
 
+CREATE_FIELD = """mutation($p:ID!,$n:String!,$t:ProjectV2CustomFieldType!,$o:[ProjectV2SingleSelectFieldOptionInput!]){
+  createProjectV2Field(input:{projectId:$p,name:$n,dataType:$t,singleSelectOptions:$o}){projectV2Field{... on ProjectV2FieldCommon{id}}}}"""
+SET_OPTIONS = """mutation($f:ID!,$o:[ProjectV2SingleSelectFieldOptionInput!]){
+  updateProjectV2Field(input:{fieldId:$f,singleSelectOptions:$o}){projectV2Field{... on ProjectV2FieldCommon{id}}}}"""
+
+
+def graphql(query: str, variables: dict) -> subprocess.CompletedProcess[str]:
+    """Run one GraphQL call through gh with typed variables; the caller reads returncode."""
+    body = json.dumps({"query": query, "variables": variables})
+    return subprocess.run(["gh", "api", "graphql", "--input", "-"], input=body, capture_output=True, text=True)
+
+
+def options_input(options: tuple[board_spec.Option, ...]) -> list[dict[str, str]] | None:
+    """Return the options as GraphQL input (name, colour, description), or None for a field without options."""
+    return [{"name": o.name, "color": o.color, "description": o.description} for o in options] or None
+
+
+def field_list(project: dict) -> list[dict]:
+    """Return the board's fields as gh lists them."""
+    return json.loads(gh("project", "field-list", str(project["number"]), "--owner", OWNER, "--format", "json", "--limit", "60"))["fields"]
+
+
 def set_columns(project: dict) -> None:
-    """Replace the options of the built-in Status field with the six columns."""
-    fields = json.loads(gh("project", "field-list", str(project["number"]), "--owner", OWNER, "--format", "json"))[
-        "fields"
-    ]
-    status = next(f for f in fields if f["name"] == "Status")
+    """Give the built-in Status field the six columns with their colours and descriptions; a board that has them stays."""
+    status = next(f for f in field_list(project) if f["name"] == "Status")
     if [o["name"] for o in status.get("options", [])] == COLUMNS:
         print("columns ok")
         return
-    options = ",".join(["{name:" + json.dumps(c) + ',color:GRAY,description:""}' for c in COLUMNS])
-    field_id = json.dumps(status["id"])
-    query = (
-        "mutation{updateProjectV2Field(input:{fieldId:" + field_id + ",singleSelectOptions:[" + options + "]})"
-        "{projectV2Field{... on ProjectV2SingleSelectField{id}}}}"
-    )
-    gh("api", "graphql", "-f", f"query={query}")
+    done = graphql(SET_OPTIONS, {"f": status["id"], "o": options_input(board_spec.STATUS)})
+    if done.returncode != 0:  # an older GitHub Enterprise Server may not take new options by API
+        print(f"note: columns not set by API ({explain(done.stderr)[:80]}): edit the Status field by hand to " + ", ".join(COLUMNS))
+        return
     print("columns set: " + ", ".join(COLUMNS))
 
 
+def project_node_id(project: dict) -> str:
+    """Return the board's node id (from the list, else from gh project view)."""
+    return project.get("id") or json.loads(gh("project", "view", str(project["number"]), "--owner", OWNER, "--format", "json"))["id"]
+
+
 def ensure_fields(project: dict) -> None:
-    """Create the text and select fields that are missing."""
-    number = str(project["number"])
-    have = {
-        f["name"]
-        for f in json.loads(gh("project", "field-list", number, "--owner", OWNER, "--format", "json"))["fields"]
-    }
-    for name in TEXT_FIELDS:
-        if name not in have:
-            gh("project", "field-create", number, "--owner", OWNER, "--name", name, "--data-type", "TEXT")
-            print(f"field created: {name}")
-    for name in NUMBER_FIELDS:
-        if name not in have:
-            gh("project", "field-create", number, "--owner", OWNER, "--name", name, "--data-type", "NUMBER")
-            print(f"field created: {name}")
-    for name, options in SELECT_FIELDS.items():
-        if name not in have:
-            gh(
-                "project",
-                "field-create",
-                number,
-                "--owner",
-                OWNER,
-                "--name",
-                name,
-                "--data-type",
-                "SINGLE_SELECT",
-                "--single-select-options",
-                ",".join(options),
-            )
-            print(f"field created: {name}")
+    """Create the fields of the kit's board that are missing, in the defined order, options with colours.
+
+    A field that exists stays as it is (an older board may have Package as text: the board scripts handle both).
+    """
+    have = {f["name"] for f in field_list(project)}
+    missing = [f for f in board_spec.FIELDS if f.name not in have]
+    node = project_node_id(project) if missing else ""
+    for spec in missing:
+        done = graphql(CREATE_FIELD, {"p": node, "n": spec.name, "t": spec.data_type, "o": options_input(spec.options)})
+        if done.returncode != 0:
+            sys.exit(f"field {spec.name} not created: {explain(done.stderr)}")
+        print(f"field created: {spec.name}")
 
 
 def adopt_old_work() -> None:
@@ -333,7 +290,7 @@ def main(argv: list[str]) -> int:
         ruleset(True)
         return 0
     if "--fields" in argv:  # after a kit update: add the board fields a newer kit needs
-        ensure_fields(ensure_project(pick_template(argv)))
+        ensure_fields(ensure_project())
         return 0
     if "--adopt" in argv:  # after a kit update: only set aside what an older repo cannot satisfy
         adopt_old_work()
@@ -343,10 +300,14 @@ def main(argv: list[str]) -> int:
     if choice.host != data_check.PUBLIC_HOST:
         os.environ["GH_HOST"] = choice.host
     setup_brand(argv)
-    project = ensure_project(pick_template(argv, choice.mode))
+    if note := template_note(argv):
+        print(note)
+    project = ensure_project()
     save_project_number(int(project["number"]))
     set_columns(project)
     ensure_fields(project)
+    for line in board_views.build(OWNER, int(project["number"]), board_views.run_gh, new=bool(project.get("new"))):
+        print(line)
     ensure_labels()
     adopt_old_work()
     language_issue()
