@@ -29,7 +29,7 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "lib"))
 from ghfriendly import explain  # noqa: E402
 from boardcache import field_list, forget, item_list, project_id  # noqa: E402
-from sddconfig import GATE_MODE, OWNER, PROJECT, PROJECT_TITLE, REPO  # noqa: E402
+from sddconfig import GATE_MODE, OWNER, PROJECT, PROJECT_TITLE, REPO, WEB  # noqa: E402
 
 # ---- board and column names: the one source (the constitution says what they mean)
 
@@ -269,7 +269,7 @@ def main(argv: list[str]) -> int:
         if found["state"].upper() == "OPEN" and number not in on_board and "Backlog" in options:
             print(f"#{number}: new issue, added to Backlog")
             if not dry:
-                added = gh_json("project", "item-add", str(PROJECT), "--owner", OWNER, "--url", f"https://github.com/{REPO}/issues/{number}", "--format", "json")
+                added = gh_json("project", "item-add", str(PROJECT), "--owner", OWNER, "--url", f"{WEB}/{REPO}/issues/{number}", "--format", "json")
                 move_item(added["id"], board_id, status_field["id"], options["Backlog"])  # type: ignore[index]
     for item in items["items"]:  # type: ignore[index]
         number = item["content"].get("number")

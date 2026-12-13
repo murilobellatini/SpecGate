@@ -4,6 +4,7 @@
 Usage: python scripts/board/report_kit.py "Short title" --body "What happened, the command, the message" [--dry-run]
 Adds the kit version and language itself. Searches open and closed SpecGate issues first and stops when one looks the same.
 Refuses text that looks like a secret, and tells you to use the private security advisory instead. Needs gh.
+Sends nothing unless SDD_DATA_MODE=open in .sdd/config.env: a company repo (or one not asked yet) keeps its text in-house.
 Skill: kit-feedback.
 """
 
@@ -15,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import LANGUAGE, ROOT  # noqa: E402
+from sddconfig import DATA_MODE, LANGUAGE, ROOT  # noqa: E402
 
 KIT_REPO = "murilobellatini/SpecGate"
 SECRET = re.compile(r"(?i)(password|passwd|secret|token|api[_-]?key|private key|BEGIN [A-Z ]*KEY|ghp_\w+|sk-\w{10,})")
@@ -66,6 +67,10 @@ def main(argv: list[str]) -> int:
     if not title or not body:
         print((__doc__ or "").strip())
         return 2
+    if DATA_MODE != "open":
+        print("report: this repo keeps its data in-house (SDD_DATA_MODE is not open), so nothing goes to the public SpecGate repo. "
+              "Tell the owner; set SDD_DATA_MODE=open in .sdd/config.env only if your company allows it.")
+        return 1
     if why := refusal(title, body):
         print(f"report: {why}")
         return 1

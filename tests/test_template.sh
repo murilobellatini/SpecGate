@@ -44,3 +44,5 @@ grep -q "SDD_GITHUB_ACTIONS=false" scripts/hooks/pre-push
 git add -A && git commit -qm "feat: init" && python3 scripts/checks/check_consistency.py && echo "ok: actions off"
 # update path: change the answers file's template, run copier update, expect no failure
 cd "$work/python" && git add -A && git commit -qm "chore: checks" && copier update --trust --defaults --skip-answered --vcs-ref=HEAD >/dev/null && echo "ok: update"
+# install.sh on a company server: stops before the yes, then talks to that host only
+bash "$here/tests/test_install.sh"

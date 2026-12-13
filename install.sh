@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # SpecGate installer: checks the tools, installs what it can, copies the template into the current repo, onboards it.
 # Usage: curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
-#        bash install.sh [--no-onboard] [--dry-run] [copier answers, e.g. -d language=python]
+#        bash install.sh [--no-onboard] [--dry-run] [--data company|open --yes] [copier answers, e.g. -d language=python]
 # Run it inside the git repo you want to make spec-driven. It never uses sudo.
+# Before it signs in or copies anything it asks whether this is a company repo and shows what goes where (docs/install.md).
+# No terminal (an AI agent): pass --data and --yes after the owner said yes, else it stops.
 set -euo pipefail
 SRC="${SPECGATE_SRC:-gh:murilobellatini/SpecGate}"
 if [ -t 1 ]; then B=$'\e[34m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'; else B="" G="" Y="" R="" N=""; fi
@@ -11,8 +13,11 @@ ok() { printf '  %sok%s     %s\n' "$G" "$N" "$*"; }
 warn() { printf '  %swarn%s   %s\n' "$Y" "$N" "$*"; }
 die() { printf '  %sfailed%s %s\n' "$R" "$N" "$*" >&2; exit 1; }
 
-dry=0 onboard=1 pass=()
-for a in "$@"; do case "$a" in --dry-run) dry=1 ;; --no-onboard) onboard=0 ;; *) pass+=("$a") ;; esac; done
+dry=0 onboard=1 pass=() data="" yes=0 next=""
+for a in "$@"; do
+  if [ "$next" = data ]; then data="$a"; next=""; continue; fi
+  case "$a" in --dry-run) dry=1 ;; --no-onboard) onboard=0 ;; --data) next=data ;; --yes) yes=1 ;; *) pass+=("$a") ;; esac
+done
 run() { if [ "$dry" = 1 ]; then echo "  + $*"; else "$@"; fi; }
 
 say "SpecGate: checking your tools"
@@ -25,9 +30,34 @@ ok "python3 $(python3 -c 'import platform; print(platform.python_version())')"
 command -v gh >/dev/null || die "gh (GitHub CLI) is missing: https://cli.github.com, then run this again"
 ok "gh $(gh --version | head -1 | cut -d' ' -f3)"
 
+say "Where your code and data go"
+url="$(git remote get-url origin 2>/dev/null || true)"
+host="$(printf '%s' "$url" | sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#[:/].*##' | tr 'A-Z' 'a-z')"
+host="${host:-github.com}"
+tty=0; { : </dev/tty; } 2>/dev/null && tty=1
+ask() { local reply=""; [ "$tty" = 1 ] && read -r -p "  $1" reply </dev/tty; printf '%s' "$reply"; }
+echo "  Your repo lives on $host."
+case "$data" in ""|company|open) ;; *) die "--data must be company or open" ;; esac
+if [ "$host" != github.com ]; then data=company
+elif [ -z "$data" ] && [ "$tty" = 1 ]; then case "$(ask 'Company or confidential repo? [Y/n] ')" in n|N|no|No) data=open ;; *) data=company ;; esac
+fi
+data="${data:-company}"
+echo "  SpecGate sends data only to $host: board, issues, labels, pull requests, checks."
+echo "  Ask your company first about: your AI tool (it sends your code to its provider), GitHub Actions and the secret BOARD_TOKEN,"
+echo "  and downloads from github.com (this kit, nothing of yours is sent; a mirror avoids it: SPECGATE_SRC)."
+if [ "$data" = company ]; then echo "  Company mode: no public board copy, no kit feedback to the public SpecGate repo, nothing made public."
+else echo "  Open mode: the public kit board is copied, and kit feedback may go to the public SpecGate repo."; fi
+if [ "$yes" != 1 ]; then
+  hint="--data $data --yes"; [ "$host" = github.com ] && hint="--data company --yes (or --data open --yes for a personal or open source repo)"
+  [ -f "$0" ] || hint="curl ... | bash -s -- $hint"
+  [ "$tty" = 1 ] || die "stopped, nothing was created or sent. Ask the owner, then run again with $hint"
+  case "$(ask 'Go ahead? Type yes: ')" in y|Y|yes|Yes|YES) ;; *) die "stopped, nothing was created or sent" ;; esac
+fi
+ok "$data mode on $host"
+
 say "GitHub login"
-if ! gh auth status >/dev/null 2>&1; then run gh auth login; fi
-if ! gh auth status 2>&1 | grep -q "project"; then warn "adding the 'project' scope for the board"; run gh auth refresh -s project; fi
+if ! gh auth status --hostname "$host" >/dev/null 2>&1; then run gh auth login --hostname "$host"; fi
+if ! gh auth status --hostname "$host" 2>&1 | grep -q "project"; then warn "adding the 'project' scope for the board"; run gh auth refresh --hostname "$host" -s project; fi
 ok "signed in with the project scope"
 
 say "Copier"
@@ -43,7 +73,7 @@ run copier copy --trust "$SRC" . "${pass[@]+"${pass[@]}"}"
 
 if [ "$onboard" = 1 ]; then
   say "Onboarding: board, columns, fields, labels, hooks"
-  run python3 scripts/setup/onboard.py
+  run env GH_HOST="$host" python3 scripts/setup/onboard.py --data "$data" --yes
   say "Installing project packages"
   run bash scripts/dev.sh setup
 fi

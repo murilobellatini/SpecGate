@@ -48,7 +48,7 @@ def test_bad_board_text_stops() -> None:
 def test_flag_beats_config_beats_public(monkeypatch) -> None:
     """The flag wins, then the config value, then the public kit board."""
     monkeypatch.setattr(onboard, "TEMPLATE_BOARD", "")
-    assert onboard.pick_template([]) == ("murilobellatini", "2")
+    assert onboard.pick_template([], "open") == ("murilobellatini", "2")
     monkeypatch.setattr(onboard, "TEMPLATE_BOARD", "me/9")
     assert onboard.pick_template([]) == ("me", "9")
     assert onboard.pick_template(["--template-board", "you/4"]) == ("you", "4")
