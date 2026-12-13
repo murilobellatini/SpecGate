@@ -9,7 +9,7 @@ prd: PRD-v0.35.1.md
 # SPEC v0.35.1
 
 **Issue:** [#77](https://github.com/murilobellatini/SpecGate/issues/77). **PRD:** [PRD-v0.35.1](PRD-v0.35.1.md). **Concept:** [onboarding-company-server](../decisions/onboarding-company-server.md).
-**Files:** `install.sh`, `tests/test_install.sh`, `template/scripts/setup/data_check.py`, `template/scripts/setup/onboard.py`, `template/scripts/setup/board_views.py`, `template/scripts/lib/sddconfig.py`, `template/.sdd/config.env.jinja`, `template/tests/sdd/test_data_check.py`, `template/tests/sdd/test_onboard.py`, `template/tests/sdd/test_board_views.py`, `docs/install.md`, `docs/adr/`, `specs/`, `CHANGELOG.md`, `VERSION`.
+**Files:** `install.sh`, `tests/test_install.sh`, `template/scripts/setup/data_check.py`, `template/scripts/setup/onboard.py`, `template/scripts/setup/board_views.py`, `template/scripts/setup/show_field.py`, `template/.sdd/kit-files.txt`, `template/scripts/lib/sddconfig.py`, `template/.sdd/config.env.jinja`, `template/tests/sdd/test_data_check.py`, `template/tests/sdd/test_onboard.py`, `template/tests/sdd/test_board_views.py`, `docs/install.md`, `docs/adr/`, `docs/assets/banners/`, `README.md`, `specs/`, `CHANGELOG.md`, `VERSION`.
 
 ## Mock
 
@@ -79,15 +79,15 @@ sequenceDiagram
 
 ## Test strategy
 
-Everything with fakes: a fake `curl` and `gh` in `tests/test_install.sh`, monkeypatched `gh` calls in pytest. No network, no cost. Live checks by hand only on a `ZZ-test` board, deleted after (concept, Test plan).
+Everything with fakes: a fake `curl` and `gh` in `tests/test_install.sh`, a fake `gh` per kind of host in pytest (Enterprise Cloud, Server 3.20+, Server before 3.20). No network, no cost. Live by hand, once: a `ZZ-test` board under a personal account and under a test organisation on github.com, both deleted after. Not tested on a real Enterprise Server or Enterprise Cloud.
 
 ## Acceptance criteria
 
 - **AC1** Given github.com, a company answer and a personal owner, when install runs, then it stops before copier and any `gh` call except `--version`, with the numbered list and the owner and repo filled in (*Test: `tests/test_install.sh`*)
 - **AC2** Given the same in `onboard.py`, then it stops before any `gh` call; "pushed: yes" adds the delete step, "no" leaves it out (*Test: `test_data_check.py::test_personal_owner_stops_with_steps`*)
 - **AC3** Given an organisation owner, when the user says it is not the company's, then the same stop; yes goes on (*Test: `test_data_check.py::test_org_owner_is_asked_once`*)
-- **AC4** Given a company host (ghe.com or own server) or open mode, then no lookup is made (*Test: `test_data_check.py::test_no_lookup_off_github_com`*)
+- **AC4** Given a company host (ghe.com or own server) or open mode, then no lookup is made and every call goes to that host (*Test: `test_data_check.py::test_no_lookup_off_github_com`, `tests/test_install.sh`*)
 - **AC5** Given a failed lookup (offline), then the user is asked as for an organisation; with no terminal it stops (*Test: `test_data_check.py::test_failed_lookup_asks`*)
-- **AC6** Given a new board, then onboarding sends create, columns, fields, views `Backlog` and `Board`, delete `View 1`, in that order, on `users/LOGIN` or `orgs/ORG`, and never `project copy` (*Test: `test_board_views.py::test_views_built_in_order`*)
-- **AC7** Given the views call fails, then the four steps print with the board URL and onboarding goes on (*Test: `test_board_views.py::test_failed_views_print_steps`*)
+- **AC6** Given a new board on github.com, Enterprise Cloud or Server 3.20+, then onboarding sends create, columns, fields, views `Backlog` and `Board`, delete `View 1`, in that order, on `users/LOGIN` or `orgs/ORG`, and never `project copy` (*Test: `test_board_views.py::test_views_built_in_order`, `test_data_check.py::test_enterprise_hosts_run_on_their_own_host`*)
+- **AC7** Given Server before 3.20 (views call fails), then the four steps print with the board URL and onboarding goes on; on Server 3.20+ View 1 stays with a note (*Test: `test_board_views.py::test_failed_views_print_steps`, `test_board_views.py::test_server_320_keeps_view_1_with_a_note`*)
 - **AC8** Given `SDD_TEMPLATE_BOARD` set or `--template-board` passed, then it is ignored with one note (*Test: `test_onboard.py::test_template_board_is_ignored`*)

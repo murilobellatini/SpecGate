@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.35.1
+
+Company data now ends up on the company GitHub, and every board is built by code on your own host.
+
+- Company data on a personal github.com account stops with numbered steps to move it to your company GitHub, filled in.
+- The board is never copied: columns, fields and the Backlog and Board views are built by API.
+- Enterprise Server before 3.20 gets four manual steps for the views. `--template-board` and `SDD_TEMPLATE_BOARD` are gone.
+
 ## 0.35.0
 
 Onboarding asks where your code and data may go before it creates or sends anything, so a repo at work stays within company rules.

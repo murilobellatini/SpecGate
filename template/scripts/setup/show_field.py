@@ -16,9 +16,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from sddconfig import OWNER, PROJECT  # noqa: E402
 
-READ = """query($o:String!,$n:Int!){user(login:$o){projectV2(number:$n){
+READ = """query($o:String!,$n:Int!){repositoryOwner(login:$o){... on ProjectV2Owner{projectV2(number:$n){
   fields(first:50){nodes{... on ProjectV2FieldCommon{id name} ... on ProjectV2SingleSelectField{id name}}}
-  views(first:20){nodes{id name visibleFields(first:50){nodes{... on ProjectV2FieldCommon{name}}}}}}}}"""
+  views(first:20){nodes{id name visibleFields(first:50){nodes{... on ProjectV2FieldCommon{name}}}}}}}}}"""
 WRITE = "mutation($v:ID!,$f:[ID!]!){updateProjectV2View(input:{viewId:$v,configuration:{visibleFieldIds:$f}}){projectV2View{id}}}"
 
 
@@ -36,7 +36,7 @@ def show(field: str, owner: str = OWNER, number: int = int(PROJECT)) -> list[str
 
     Field ids come from the project's field list by name: the ids a view reports for single-select fields have the wrong type.
     """
-    project = gh_graphql(READ, {"o": owner, "n": number})["user"]["projectV2"]
+    project = gh_graphql(READ, {"o": owner, "n": number})["repositoryOwner"]["projectV2"]
     ids = {f["name"]: f["id"] for f in project["fields"]["nodes"] if f}
     if field not in ids:
         raise RuntimeError(f"the board has no field '{field}': run scripts/setup/onboard.py first")
@@ -54,7 +54,7 @@ BACKLOG_COLUMNS = ("Title", "Status", "Package", "Priority", "Skipped", "Waiting
 
 def arrange(owner: str = OWNER, number: int = int(PROJECT)) -> bool:
     """Make the Backlog table show exactly BACKLOG_COLUMNS (those the board has); return True when it changed. The API cannot set the order."""
-    project = gh_graphql(READ, {"o": owner, "n": number})["user"]["projectV2"]
+    project = gh_graphql(READ, {"o": owner, "n": number})["repositoryOwner"]["projectV2"]
     ids = {f["name"]: f["id"] for f in project["fields"]["nodes"] if f}
     view = next((v for v in project["views"]["nodes"] if v["name"] == "Backlog"), None)
     if view is None:

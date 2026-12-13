@@ -87,6 +87,7 @@ scripts/lib/boardcache.py
 scripts/lib/ghfriendly.py
 scripts/lib/sddconfig.py
 scripts/lib/ui.sh
+scripts/setup/board_views.py
 scripts/setup/check_post_merge.py
 scripts/setup/data_check.py
 scripts/setup/onboard.py
@@ -96,6 +97,7 @@ src/__init__.py
 tests/sdd/test_agent_overlap.py
 tests/sdd/test_agent_worktree.py
 tests/sdd/test_approvals.py
+tests/sdd/test_board_views.py
 tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_data_check.py

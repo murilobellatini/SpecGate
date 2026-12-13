@@ -16,9 +16,9 @@ version: 0.35.1
 **Non-goals:** moving the repo for the user, creating repos on the company server, setting the column order inside views (the API does not keep it).
 
 ## Tasks
-- [ ] `install.sh`: after the company answer, before copier and `gh auth login`, one public lookup of the owner type; personal account, or an organisation the user says is not the company's, stops with a numbered list of commands, values filled in
-- [ ] Ask "pushed already?" and the company address; yes adds the step to delete the personal repo
-- [ ] `onboard.py` run by hand makes the same stop
-- [ ] Board always built: create, columns, fields, views `Backlog` and `Board` by REST (`users/` or `orgs/`), `View 1` deleted; a failed views call prints four manual steps and goes on
-- [ ] Remove `--template-board`, `SDD_TEMPLATE_BOARD` and the copy path; a set value is ignored with one note
-- [ ] ADR 0030, docs (`install.md`), CHANGELOG, VERSION 0.35.1
+- [x] `install.sh`: after the company answer, before copier and `gh auth login`, one public lookup of the owner type; personal account, or an organisation the user says is not the company's, stops with a numbered list of commands, values filled in
+- [x] Ask "pushed already?" and the company address; yes adds the step to delete the personal repo
+- [x] `onboard.py` run by hand makes the same stop
+- [x] Board always built: create, columns, fields, views `Backlog` and `Board` by REST (`users/` or `orgs/`), `View 1` deleted; a failed views call prints four manual steps and goes on
+- [x] Remove `--template-board`, `SDD_TEMPLATE_BOARD` and the copy path; a set value is ignored with one note
+- [x] ADR 0030, docs (`install.md`), CHANGELOG, VERSION 0.35.1

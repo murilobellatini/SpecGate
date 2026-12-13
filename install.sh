@@ -4,6 +4,7 @@
 #        bash install.sh [--no-onboard] [--dry-run] [--data company|open --yes] [copier answers, e.g. -d language=python]
 # Run it inside the git repo you want to make spec-driven. It never uses sudo.
 # Before it signs in or copies anything it asks whether this is a company repo and shows what goes where (docs/install.md).
+# Company data on a personal github.com account stops here with steps to move it to the company GitHub.
 # No terminal (an AI agent): pass --data and --yes after the owner said yes, else it stops.
 set -euo pipefail
 SRC="${SPECGATE_SRC:-gh:murilobellatini/SpecGate}"
@@ -42,11 +43,33 @@ if [ "$host" != github.com ]; then data=company
 elif [ -z "$data" ] && [ "$tty" = 1 ]; then case "$(ask 'Company or confidential repo? [Y/n] ')" in n|N|no|No) data=open ;; *) data=company ;; esac
 fi
 data="${data:-company}"
+guide() {  # company data on a personal github.com account: numbered steps to the company GitHub, then stop
+  local co="${3:-<your company GitHub>}" n=5
+  printf '\n  Company data belongs on your company GitHub, not on github.com/%s. Nothing was created or sent.\n' "$1"
+  printf '    1. Create an empty repo %s on %s\n    2. git remote set-url origin https://%s/YOUR-ORG/%s.git\n' "$2" "$co" "$co" "$2"
+  printf '    3. gh auth login --hostname %s\n    4. git push -u origin --all\n' "$co"
+  case "$4" in yes) printf '    5. gh repo delete %s/%s     (you pushed it already: delete the personal copy)\n' "$1" "$2"; n=6 ;;
+    unknown) printf '    5. If you pushed it already: gh repo delete %s/%s\n' "$1" "$2"; n=6 ;; esac
+  printf '    %s. Run the installer again\n' "$n"; exit 1
+}
+if [ "$host" = github.com ] && [ "$data" = company ] && { [ "$yes" = 1 ] || [ "$tty" = 1 ]; }; then
+  owner="$(printf '%s' "$url" | sed -E 's#\.git$##; s#/$##' | awk -F'[/:]' '{print $(NF-1)}')"; name="$(basename "${url%.git}")"
+  kind="$(curl -fsS --max-time 5 "https://api.github.com/users/$owner" 2>/dev/null | sed -nE 's/.*"type": *"([A-Za-z]+)".*/\1/p' | head -1 || true)"
+  case "$kind" in User) what="a personal account" ;; Organization) what="an organisation" ;; *) what="not known" ;; esac
+  echo "  github.com/$owner is $what (one public lookup: api.github.com/users/$owner)."
+  if [ "$kind" = Organization ] && [ "$tty" != 1 ]; then echo "  Taken as your company's organisation: $owner."
+  elif [ "$kind" != User ] && [ "$tty" = 1 ] && case "$(ask "Is $owner your company's GitHub? [y/N] ")" in y|Y|yes|Yes) true ;; *) false ;; esac; then :
+  elif [ "$tty" = 1 ]; then
+    case "$(ask 'Did you push this repo to github.com already? [y/N] ')" in y|Y|yes|Yes) pushed=yes ;; *) pushed=no ;; esac
+    guide "$owner" "$name" "$(ask 'Your company GitHub address (Enter if unknown): ')" "$pushed"
+  else guide "$owner" "$name" "" unknown; fi
+fi
 echo "  SpecGate sends data only to $host: board, issues, labels, pull requests, checks."
 echo "  Ask your company first about: your AI tool (it sends your code to its provider), GitHub Actions and the secret BOARD_TOKEN,"
 echo "  and downloads from github.com (this kit, nothing of yours is sent; a mirror avoids it: SPECGATE_SRC)."
-if [ "$data" = company ]; then echo "  Company mode: no public board copy, no kit feedback to the public SpecGate repo, nothing made public."
-else echo "  Open mode: the public kit board is copied, and kit feedback may go to the public SpecGate repo."; fi
+if [ "$data" = company ]; then echo "  Company mode: no kit feedback to the public SpecGate repo, nothing made public."
+else echo "  Open mode: kit feedback may go to the public SpecGate repo."; fi
+echo "  The board is built by code on $host, never copied."
 if [ "$yes" != 1 ]; then
   hint="--data $data --yes"; [ "$host" = github.com ] && hint="--data company --yes (or --data open --yes for a personal or open source repo)"
   [ -f "$0" ] || hint="curl ... | bash -s -- $hint"

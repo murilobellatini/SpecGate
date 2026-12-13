@@ -5,7 +5,7 @@ description: Onboarding copies a board named in config, public by default, priva
 ---
 # 0025 The template board is a setting
 
-**Status:** Accepted | **Date:** 2026-12-08
+**Status:** Superseded by 0030 | **Date:** 2026-12-08
 
 ## Context
 Onboarding copied one hard-coded board, the owner's public one. A team or a private fork could not use its own, and the kit never said who decides a board's visibility. ADR 0006: the kit ships instructions, each repo keeps its identity.

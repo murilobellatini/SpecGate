@@ -3,14 +3,13 @@
 
 Usage: python scripts/setup/onboard.py            first asks where code and data may go (company or open), then creates what is missing
        python scripts/setup/onboard.py --data company|open --yes   the owner's answer, for a run with no terminal (an AI agent)
-       python scripts/setup/onboard.py --template-board OWNER/NUMBER   copy this board instead of the public one ("none": build from scratch)
        python scripts/setup/onboard.py --brand   only the look: asks about the app icon and palette (a terminal), then saves them
          flags: --icon PATH  --brand-from HEX  --brand-to HEX  --app-name TEXT  --tagline TEXT  (no flag and no terminal: nothing changes)
        python scripts/setup/onboard.py --fields   only add the board fields that are missing (runs after a kit update)
        python scripts/setup/onboard.py --adopt    only set old docs, releases and commits aside (runs after a kit update)
        python scripts/setup/onboard.py --ruleset  also apply the main ruleset (ask the owner in chat first)
        python scripts/setup/onboard.py --disable-ruleset   turn the ruleset off at once
-Template board: --template-board, else SDD_TEMPLATE_BOARD in .sdd/config.env, else the public kit board. A private one works when gh can read it.
+Board: always built by code, never copied: columns, fields, and the views Backlog and Board (scripts/setup/board_views.py).
 Look: colours come from --brand-from/--brand-to, else are picked from the icon (.svg or .png), else the kit pair; saved as SDD_BRAND_* in .sdd/config.env.
 Needs: gh signed in with the `project` scope (gh auth refresh -s project). Settings come from .sdd/config.env.
 After it: add the repo secret BOARD_TOKEN (a token with repo and project scopes) so CI can read and move the board.
@@ -30,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "generators"))
 from ghfriendly import explain  # noqa: E402
 import brand  # noqa: E402
 from brand import clean_hex, resolve  # noqa: E402
-from sddconfig import DATA_MODE, LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT, TEMPLATE_BOARD  # noqa: E402
+from sddconfig import LANGUAGE, OWNER, PROJECT_TITLE, REPO, REPO_NAME, ROOT, TEMPLATE_BOARD  # noqa: E402
+import board_views  # noqa: E402
 import data_check  # noqa: E402
 
 COLUMNS = ["Backlog", "Specification", "Spec Review", "In Development", "Acceptance", "Done"]
@@ -60,59 +60,20 @@ def find_project() -> dict | None:
     return next((p for p in rows if p["title"] == PROJECT_TITLE), None)
 
 
-PUBLIC_TEMPLATE_BOARD = "murilobellatini/2"  # the kit's public board with the Backlog table and Kanban board views
+def template_note(argv: list[str], configured: str = TEMPLATE_BOARD) -> str:
+    """Return one note when an old template board setting is given: it is ignored, the board is built by code."""
+    if "--template-board" in argv or configured.strip():
+        return "note: --template-board and SDD_TEMPLATE_BOARD are gone, the board is built by code (remove the setting)"
+    return ""
 
 
-def parse_board(text: str) -> tuple[str, str] | None:
-    """Turn "owner/number" into (owner, number); "none" or an empty text means no template, anything else stops."""
-    text = text.strip()
-    if text.lower() in ("", "none"):
-        return None
-    owner, _, number = text.partition("/")
-    if not owner or not number.isdigit():
-        sys.exit(f"template board must read OWNER/NUMBER or none, got: {text}")
-    return owner, number
-
-
-def pick_template(argv: list[str], mode: str = DATA_MODE) -> tuple[str, str] | None:
-    """The board to copy: the --template-board flag, else SDD_TEMPLATE_BOARD, else the public kit board.
-
-    The public kit board is copied only in open mode; a company repo (or one not asked yet) builds from scratch.
-    """
-    if "--template-board" in argv:
-        index = argv.index("--template-board") + 1
-        board = parse_board(argv[index] if index < len(argv) else "")
-    else:
-        board = parse_board(TEMPLATE_BOARD or PUBLIC_TEMPLATE_BOARD)
-    if board == parse_board(PUBLIC_TEMPLATE_BOARD) and mode != "open":
-        print("company mode: the public kit board is not copied, the board is built from scratch")
-        return None
-    return board
-
-
-def copy_template_board(template: tuple[str, str]) -> bool:
-    """Copy the template board (both views, all fields) to the owner; return False when it cannot be read."""
-    done = subprocess.run(
-        ["gh", "project", "copy", template[1], "--source-owner", template[0], "--target-owner", OWNER, "--title", PROJECT_TITLE, "--format", "json"],
-        capture_output=True,
-        text=True,
-    )
-    return done.returncode == 0
-
-
-def ensure_project(template: tuple[str, str] | None = None) -> dict:
-    """Create the board when missing (copy of the template board, else from scratch), link it, and return it."""
+def ensure_project() -> dict:
+    """Create the board from scratch when missing, link it to the repo, and return it."""
     project = find_project()
     if project:
         print(f"board exists: #{project['number']} {PROJECT_TITLE}")
         return project
-    if template and copy_template_board(template):
-        print("board copied from the template: Backlog table and Kanban board views")
-    else:
-        gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
-        print(
-            "note: no readable template board, created from scratch: add two views by hand, Backlog (table) and Board (Kanban)"
-        )
+    gh("project", "create", "--owner", OWNER, "--title", PROJECT_TITLE, "--format", "json")
     project = find_project() or sys.exit("board was created but not found")
     gh("project", "link", str(project["number"]), "--owner", OWNER, "--repo", REPO, check=False)
     print(f"board created: #{project['number']} {PROJECT_TITLE}")
@@ -147,7 +108,10 @@ def set_columns(project: dict) -> None:
         "mutation{updateProjectV2Field(input:{fieldId:" + field_id + ",singleSelectOptions:[" + options + "]})"
         "{projectV2Field{... on ProjectV2SingleSelectField{id}}}}"
     )
-    gh("api", "graphql", "-f", f"query={query}")
+    done = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}"], capture_output=True, text=True)
+    if done.returncode != 0:  # an older GitHub Enterprise Server may not take new options by API
+        print(f"note: columns not set by API ({explain(done.stderr)[:80]}): edit the Status field by hand to " + ", ".join(COLUMNS))
+        return
     print("columns set: " + ", ".join(COLUMNS))
 
 
@@ -333,7 +297,7 @@ def main(argv: list[str]) -> int:
         ruleset(True)
         return 0
     if "--fields" in argv:  # after a kit update: add the board fields a newer kit needs
-        ensure_fields(ensure_project(pick_template(argv)))
+        ensure_fields(ensure_project())
         return 0
     if "--adopt" in argv:  # after a kit update: only set aside what an older repo cannot satisfy
         adopt_old_work()
@@ -343,10 +307,14 @@ def main(argv: list[str]) -> int:
     if choice.host != data_check.PUBLIC_HOST:
         os.environ["GH_HOST"] = choice.host
     setup_brand(argv)
-    project = ensure_project(pick_template(argv, choice.mode))
+    if note := template_note(argv):
+        print(note)
+    project = ensure_project()
     save_project_number(int(project["number"]))
     set_columns(project)
     ensure_fields(project)
+    for line in board_views.build(OWNER, int(project["number"]), board_views.run_gh):
+        print(line)
     ensure_labels()
     adopt_old_work()
     language_issue()

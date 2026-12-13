@@ -12,7 +12,8 @@ v0.35.0 ([#75](https://github.com/murilobellatini/SpecGate/issues/75), [ADR 0029
 
 - **Tested** (2026-12-13, private throwaway board `ZZ-test` #8 under the owner's **user** account on github.com, deleted after): the full board is built by API with no copy. Six Status columns, 9 fields, a `Board` view (board layout, columns by Status, filter `-status:Done`) and a `Backlog` view (table, grouped by Status, sorted by Priority), and the default `View 1` deleted. Read back by GraphQL: all as asked.
 - **Tested:** the REST view call needs the login in the path (`/users/LOGIN/projectsV2/N/views`); the numeric user id gave 404. The column order inside a view did not follow the order sent: it follows field order.
-- **Not tested:** company boards live under an **organisation**, path `/orgs/ORG/projectsV2/N/views`. Same test planned on a scratch organisation the owner creates (not done yet).
+- **Tested** (2026-12-13, private throwaway board under a test organisation on github.com, deleted after): the kit's own code (`onboard.py` columns and fields, then `board_views.py`) built the board on `/orgs/ORG/projectsV2/N/views`: six columns, 11 fields, `Backlog` grouped by Status and sorted by Priority, `Board` with columns by Status, `View 1` deleted. A second run changed nothing.
+- **Tested with a fake `gh` only:** Enterprise Cloud (`*.ghe.com`), Server 3.20+ and Server before 3.20 (`test_data_check.py::test_enterprise_hosts_run_on_their_own_host`, `test_board_views.py`). **Not tested on a real Server or Enterprise Cloud**: we have none.
 - **Docs only:** the REST views endpoint exists on github.com ([↗](https://docs.github.com/en/rest/projects/views)), Enterprise Cloud ([↗](https://docs.github.com/en/enterprise-cloud@latest/rest/projects/views)) and Enterprise Server 3.20 and newer ([↗](https://docs.github.com/en/enterprise-server@3.20/rest/projects/views)); the 3.19 page does not exist. The GraphQL view mutations are on github.com ([↗](https://docs.github.com/en/graphql/reference/projects)) but not in the Server docs up to 3.22 ([↗](https://docs.github.com/en/enterprise-server@3.22/graphql/reference/projects)). Project create and fields exist on every version.
 - **Docs only:** `*.ghe.com` is Enterprise Cloud with data residency ([↗](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-github-enterprise-cloud-with-data-residency)). A company on plain Enterprise Cloud uses github.com itself, so github.com is not wrong by itself; a personal account is.
 
@@ -59,9 +60,9 @@ Step 5 shows only when the answer was yes. No escape flag (decided). Rejected: B
 - Unit, with fakes: a personal owner plus a company answer stops with the filled numbered list and no `gh` call; step 5 only after "pushed: yes"; an organisation owner is asked once; "no" stops too.
 - `tests/test_install.sh`, with a fake `curl` and `gh`: the stop comes before copier and `gh auth login`.
 - Unit, with fakes: the board builder sends create, columns, fields, two views, delete `View 1`, in that order, to the repo's host, on `users/` or `orgs/`; a failed views call prints the four steps and onboarding goes on.
-- Live, once, by hand: the `ZZ-test` board on a scratch organisation (owner creates it), read back, delete by number.
+- Live, once, by hand: the `ZZ-test` board on a test organisation, read back, delete by number. Done 2026-12-13, passed.
 - Not testable here: Enterprise Cloud and Server. Ask one company user for the printed log on 3.20 or newer and on an older server.
 
 ## Open questions
 
-- None left from the owner. Still open for us: the scratch organisation for the live `orgs/` test.
+- None left from the owner. Still open: a run on a real Enterprise Server (3.20+ and older) and Enterprise Cloud by a user who has one.
