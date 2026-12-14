@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
 """Tell SpecGate about a kit problem or an idea, as an issue on the SpecGate repo (public).
 
-Usage: python scripts/board/report_kit.py "Short title" --body "What happened, the command, the message" [--dry-run]
-Adds the kit version and language itself. Searches open and closed SpecGate issues first and stops when one looks the same.
-Refuses text that looks like a secret, and tells you to use the private security advisory instead. Needs gh.
+Usage: python scripts/board/report_kit.py "Short title" --body "What happened" [--use-case "What you were doing"] [--approve CODE] [--new]
+Without --approve it only shows the text: private info removed, nothing sent or searched. Never add --approve without the user's yes
+to that exact text in this session. Adds the kit version and language. Refuses security problems (report those privately).
 Sends nothing unless SDD_DATA_MODE=open in .sdd/config.env: a company repo (or one not asked yet) keeps its text in-house.
 Skill: kit-feedback.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from sddconfig import DATA_MODE, LANGUAGE, ROOT  # noqa: E402
+from sddconfig import DATA_MODE, LANGUAGE, OWNER, REPO, ROOT  # noqa: E402
 
 KIT_REPO = "murilobellatini/SpecGate"
+FORM_URL = ""  # web form for people with no GitHub account (docs/user-reports.md)
+PRIVATE = (
+    ("email", re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")),
+    ("link", re.compile(r"(https?://|git@)\S+")),
+    ("path", re.compile(r"(/home/|/Users/|[A-Z]:\\Users\\)\S+")),
+    ("address", re.compile(r"\b\d{1,3}(\.\d{1,3}){3}\b")),
+    ("key", re.compile(r"\b(ghp_|gho_|github_pat_|sk-|AKIA)[\w-]{8,}|\b[A-Za-z0-9+_-]{32,}\b")),
+)
 SECRET = re.compile(r"(?i)(password|passwd|secret|token|api[_-]?key|private key|BEGIN [A-Z ]*KEY|ghp_\w+|sk-\w{10,})")
 SECURITY = re.compile(r"(?i)\b(vulnerab\w*|exploit|CVE-\d+|security hole)\b")
 
@@ -42,14 +52,45 @@ def refusal(title: str, body: str) -> str:
     return ""
 
 
+def own_names() -> list[str]:
+    """Names that give this repo or its people away: owner, repo, folder and git user."""
+    user = ""
+    if DATA_MODE == "open":  # a company repo runs no command at all
+        user = subprocess.run(["git", "config", "user.name"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    names = [OWNER, REPO, ROOT.name, user]
+    return [n for n in dict.fromkeys(names) if len(n) > 2 and n.lower() not in ("specgate", "murilobellatini")]
+
+
+def scrub(text: str, names: list[str]) -> tuple[str, list[str]]:
+    """Replace private info with [kind]; return the clean text and the kinds removed."""
+    removed: list[str] = []
+    rules = [*PRIVATE, *(("name", re.compile(rf"(?i)(?<!\w){re.escape(n)}(?!\w)")) for n in names)]
+    for kind, rule in rules:
+        text, count = rule.subn(f"[{kind}]", text)
+        if count and kind not in removed:
+            removed.append(kind)
+    return text, removed
+
+
+def code_for(title: str, text: str) -> str:
+    """Tie a yes to this exact text."""
+    return hashlib.sha256(f"{title}\n{text}".encode()).hexdigest()[:8]
+
+
+def signed_in() -> bool:
+    """True when gh is installed and signed in to github.com."""
+    try:
+        return subprocess.run(["gh", "auth", "status", "--hostname", "github.com"], capture_output=True).returncode == 0
+    except FileNotFoundError:
+        return False
+
+
 def similar(title: str) -> list[str]:
     """Return lines for SpecGate issues whose title shares words with the title."""
     done = subprocess.run(
         ["gh", "issue", "list", "--repo", KIT_REPO, "--state", "all", "--search", title, "--limit", "5", "--json", "number,title,state"],
         capture_output=True, text=True,
     )
-    import json  # noqa: PLC0415
-
     rows = json.loads(done.stdout) if done.returncode == 0 and done.stdout.strip() else []
     return [f"#{r['number']} [{r['state'].lower()}] {r['title']}" for r in rows]
 
@@ -59,29 +100,44 @@ def build_body(body: str) -> str:
     return f"{body.strip()}\n\n---\nKit: {kit_version()} | language: {LANGUAGE}\nReported with `scripts/dev.sh board report`."
 
 
+def option(argv: list[str], name: str) -> str:
+    """Return the value after a flag, or an empty string."""
+    at = argv.index(name) + 1 if name in argv else len(argv)
+    return argv[at] if at < len(argv) else ""
+
+
 def main(argv: list[str]) -> int:
-    """Check the text, look for a duplicate, then create the issue (or only show it with --dry-run)."""
-    args = [a for a in argv if not a.startswith("--")]
-    body = argv[argv.index("--body") + 1] if "--body" in argv else ""
-    title = next((a for a in args if a != body), "")
+    """Scrub the text and show it; create the issue only with the code of that exact text."""
+    title = argv[0] if argv and not argv[0].startswith("--") else ""
+    body, use_case = option(argv, "--body"), option(argv, "--use-case")
     if not title or not body:
         print((__doc__ or "").strip())
         return 2
-    if DATA_MODE != "open":
-        print("report: this repo keeps its data in-house (SDD_DATA_MODE is not open), so nothing goes to the public SpecGate repo. "
-              "Tell the owner; set SDD_DATA_MODE=open in .sdd/config.env only if your company allows it.")
-        return 1
-    if why := refusal(title, body):
+    if why := refusal(title, f"{body}\n{use_case}"):
         print(f"report: {why}")
         return 1
-    if found := similar(title):
-        print("report: SpecGate already has something close. Add to it instead of a new issue:\n  " + "\n  ".join(found))
-        if "--new" not in argv:
-            return 1
+    if use_case:
+        body = f"{body.strip()}\nUse case: {use_case}"
+    names = own_names()
+    title, gone_title = scrub(title, names)
+    body, gone_body = scrub(body, names)
     text = build_body(body)
-    if "--dry-run" in argv:
-        print(f"{title}\n\n{text}")
+    print(f"{title}\n\n{text}\n")
+    if gone := list(dict.fromkeys(gone_title + gone_body)):
+        print(f"Removed: {', '.join(gone)}")
+    if DATA_MODE != "open":
+        print("Not sent: nothing goes to the public SpecGate repo. Ask your owner before sharing this.")
+        return 1
+    if not signed_in():
+        print(f"Not sent: no GitHub sign-in. Send it with the web form: {FORM_URL}" if FORM_URL else "Not sent: no GitHub sign-in.")
+        return 1
+    code = code_for(title, text)
+    if option(argv, "--approve") != code:
+        print(f"Public, under your GitHub name. Send it?\n(agent: only after the user's yes, add --approve {code})")
         return 0
+    if (found := similar(title)) and "--new" not in argv:
+        print("report: not sent, SpecGate already has something close. Add to it, or repeat with --new:\n  " + "\n  ".join(found))
+        return 1
     done = subprocess.run(["gh", "issue", "create", "--repo", KIT_REPO, "--title", title, "--body", text], capture_output=True, text=True)
     print(done.stdout.strip() or f"report: gh failed: {done.stderr.strip()}")
     return done.returncode

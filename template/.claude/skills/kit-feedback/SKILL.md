@@ -14,14 +14,18 @@ The kit is shared. A problem you hit is one others will hit. Report it once, ups
 
 Your own repo's bug or card: skill `issue`. A kit rule you disagree with: still report it, say why.
 
+## Offer it
+When you see something in the kit worth improving, ask once per session: "Want me to draft a report for SpecGate? You see it before it goes." A no ends it.
+
 ## Steps
 1. **Fix your side first** if you can (a baseline, a config key). Do not edit kit files in your repo to make a check pass.
-2. **Collect** the command you ran, the message, and what you expected. No secrets, tokens, private names or paths.
-3. **Report.** `scripts/dev.sh board report "Short title" --body "What happened. Command. Message. Expected."` It adds the kit version and language, searches SpecGate for the same issue first, and refuses anything that looks like a secret.
-3b. **Company repo?** The report goes to the public SpecGate repo, so it runs only with `SDD_DATA_MODE=open` in `.sdd/config.env`. Otherwise give the owner the text and let them decide.
-3b. **Company repo?** The report goes to the public SpecGate repo, so it runs only with `SDD_DATA_MODE=open` in `.sdd/config.env`. Otherwise give the owner the text and let them decide.
-4. **Security?** Never an issue: use the private advisory the command prints.
-5. **Tell the owner** the issue link, and carry on with a workaround.
+2. **Write** what happened, what was expected and the use case. Leave out names of people, companies and products.
+3. **Preview.** `scripts/dev.sh board report "Short title" --body "..." --use-case "..."` removes private info and sends nothing.
+4. **Ask.** Show the user the exact text, read it for names the tool missed, and ask "Send it?".
+5. **Send** only after their yes in this session: the same command with `--approve <code>`. Never add it on your own.
+6. **No GitHub sign-in:** give them the text and the web form link. **Company repo:** give the owner the text and let them decide.
+7. **Security?** Never an issue: use the private advisory the command prints.
+8. **Tell the user** the issue link, and carry on with a workaround.
 
 Write the text with skill `write-short`: one short paragraph, facts first.
 

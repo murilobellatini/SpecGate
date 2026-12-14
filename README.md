@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.36.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.37.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -100,7 +100,7 @@ No AI? Run the `curl` command yourself, no flags. It asks if the repo is a compa
 
 ## Contribute
 
-CI builds a sample project for each language and gate mode. Read [CONTRIBUTING.md](CONTRIBUTING.md), open an issue, or send a PR.
+CI builds a sample project for each language and gate mode. Read [CONTRIBUTING.md](CONTRIBUTING.md), [report a problem](docs/user-reports.md), or send a PR.
 
 ## License
 
