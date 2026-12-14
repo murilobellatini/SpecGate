@@ -11,7 +11,7 @@ permissions:
 jobs:
   style:
     name: style
-    if: github.actor != 'github-actions[bot]' && !contains(github.event.comment.body, '<!--')
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.comment.body, '<!--') && !contains(github.event.issue.body, 'board report') && !contains(github.event.issue.body, 'Sent with the web form')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:

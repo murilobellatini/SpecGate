@@ -16,3 +16,4 @@ Extend `board report`: scrub, preview, send with a code of the exact text. Peopl
 ## Consequences
 - The code ties a yes to the text; it cannot prove a human gave it, so the skill and constitution forbid sending without one.
 - Scrubbing does not catch every name.
+- v0.38.0: with no GitHub account, the yes posts to the web form; the owner still reads it first.

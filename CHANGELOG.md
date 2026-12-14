@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.38.0
+
+People with no GitHub account can now send a report with one yes.
+
+- Your AI tool sends it to the web form. Nothing to paste.
+- A name or email is optional and stays private.
+- The owner reads each one before it goes public.
+
 ## 0.37.0
 
 Reporting a problem to SpecGate now takes one yes, and private info is removed first.
