@@ -54,7 +54,9 @@ def refusal(title: str, body: str) -> str:
 
 def own_names() -> list[str]:
     """Names that give this repo or its people away: owner, repo, folder and git user."""
-    user = subprocess.run(["git", "config", "user.name"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    user = ""
+    if DATA_MODE == "open":  # a company repo runs no command at all
+        user = subprocess.run(["git", "config", "user.name"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     names = [OWNER, REPO, ROOT.name, user]
     return [n for n in dict.fromkeys(names) if len(n) > 2 and n.lower() not in ("specgate", "murilobellatini")]
 
