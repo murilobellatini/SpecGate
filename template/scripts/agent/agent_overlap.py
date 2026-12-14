@@ -26,7 +26,8 @@ def files_of(prompt: str) -> set[str]:
     """Return the paths named on the `Files:` line of a brief."""
     found = GRAIN.search(prompt)
     parts = re.split(r"[,\s]+", found.group(1)) if found else []
-    return {p.strip("`'\"*.;").removeprefix("./").rstrip("/") for p in parts if p.strip("`'\"*.;")}
+    cleaned = (p.strip("`'\"*;").rstrip(".").removeprefix("./").rstrip("/") for p in parts)
+    return {p for p in cleaned if p}
 
 
 def overlaps(a: set[str], b: set[str]) -> set[str]:

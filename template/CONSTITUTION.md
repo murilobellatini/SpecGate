@@ -25,6 +25,11 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **No secrets:** never in code, git or output. `.env` is git-ignored.
 - **Low token use:** small one-job files, no dead code, NEW KIT WORDS.
 
+## Design
+
+- **Least text:** a screen is understood by sight. A fix that only adds words is not a fix.
+- **Reuse and extend:** one component for one kind of thing, configured. No second interface.
+
 ## Docs
 
 - **Evidence:** numbers, not adjectives.

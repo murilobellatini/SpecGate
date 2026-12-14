@@ -12,7 +12,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-from brand import resolve
+from brand import background, config_values, icon_markup, resolve
 
 ROOT = Path(__file__).resolve().parents[2]
 BANNER_OUT = ROOT / "docs" / "assets" / "banners"
@@ -65,6 +65,12 @@ def mark(icon: str, size: float) -> str:
     )
 
 
+def logo(size: float) -> str:
+    """The repo's own logo (SDD_BRAND_ICON) at `size` px, or an empty text when none is set."""
+    name = config_values(ROOT).get("SDD_BRAND_ICON", "")
+    return icon_markup(ROOT / name, 0, 0, size) if name and (ROOT / name).is_file() else ""
+
+
 def brand() -> tuple[str, str]:
     """Return the banner gradient colours: the palette in .sdd/config.env, else picked from the app icon, else the kit pair."""
     return resolve(ROOT).pair
@@ -82,14 +88,14 @@ def banner_svg(b: dict, version: str) -> str:
     ty = h / 2 + (6 if large else 4)
     start, end = brand()
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(b["title"])}" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
-{DEFS}<rect width="{w}" height="{h}" rx="22" fill="url(#bg)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgA)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgB)"/>
+{background(DEFS, resolve(ROOT)).replace(CYAN, start).replace(VIOLET, end)}<rect width="{w}" height="{h}" rx="22" fill="url(#bg)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgA)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgB)"/>
 <g stroke="#ffffff" stroke-opacity=".04">{grid}</g>
-<g transform="translate(60 {my})">{mark(b["icon"], msz - 24)}</g>
+<g transform="translate(60 {my})">{logo(msz - 24) or mark(b["icon"], msz - 24).replace(CYAN, start).replace(VIOLET, end)}</g>
 <text x="{tx}" y="{ty}" font-size="{tsz}" font-weight="700" fill="#ffffff" letter-spacing="-1">{escape(b["title"])}</text>
 <text x="{tx + 3}" y="{ty + ssz + 14}" font-size="{ssz}" fill="#a9c1e0">{escape(b["subtitle"])}</text>
 <text x="{w - 44}" y="{h - 26}" font-size="13" fill="{MUTE}" text-anchor="end" letter-spacing="3">AI-NATIVE  ·  SPEC-DRIVEN  ·  v{escape(version)}</text>
 </svg>
-'''.replace(CYAN, start).replace(VIOLET, end)
+'''
 
 
 def expected(version: str) -> dict[str, str]:

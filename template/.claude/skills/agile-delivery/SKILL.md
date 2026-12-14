@@ -15,6 +15,13 @@ Every time a slice is testable, it lands on the test environment as a minor or p
 5. **Say "live" only after checking it** (release output, health, version), then tell the owner.
 6. **Report** in the owner's format: a bold topic, a table `What | Status` (done, failed, waiting), a **Next:** line and a short question. Include behaviour changes and what is untested.
 
+## Finish fast
+When the owner asks to finish as soon as possible:
+- Keep building: push each slice and start the next, do not wait.
+- Read-only helpers check finished slices in parallel.
+- A second builder only for files nobody else touches, in its own worktree.
+- Nothing extra: no new scope, no skipped tests.
+
 ## Environments
 The repo names its own environments and deploy command in its docs; use those words, not a vendor's. If the repo has no test or production environment, ship through the release flow of the skill `close` only.
 

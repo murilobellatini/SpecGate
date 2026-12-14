@@ -35,3 +35,12 @@ def test_docs_may_leave_version_alone_and_bad_branch_fails() -> None:
 def test_first_version_passes() -> None:
     """No base VERSION yet: only the branch name is checked."""
     assert not cs.problems("feat/x", "feat: add x", "", "0.1.0")
+
+
+def test_release_tags_skip_other_tags(monkeypatch) -> None:
+    """A tag that is not a version, such as a backup, does not break the release notes."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "ci"))
+    import releases
+
+    monkeypatch.setattr(releases, "git", lambda *args: "v0.10.0\nbackup-before-kitedit\nv0.9.0")
+    assert releases.release_tags() == ["v0.9.0", "v0.10.0"]
