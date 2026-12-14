@@ -1,0 +1,27 @@
+name: User report
+# Reports from kit users get a label and a card on the public board.
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  triage:
+    if: contains(github.event.issue.body, 'board report') || contains(github.event.issue.body, 'Sent with the web form')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      URL: ${{ github.event.issue.html_url }}
+      BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+    steps:
+      - name: "Label"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue edit "$URL" --add-label user-report
+      - name: "Add to the public board"
+        if: env.BOARD_TOKEN != '' && vars.USER_BOARD_NUMBER != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          NUMBER: ${{ vars.USER_BOARD_NUMBER }}
+          OWNER: ${{ github.repository_owner }}
+        run: gh project item-add "$NUMBER" --owner "$OWNER" --url "$URL"

@@ -5,6 +5,15 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.37.0
+
+Reporting a problem to SpecGate now takes one yes, and private info is removed first.
+
+- `board report` shows the text and sends nothing until you approve that exact text.
+- Emails, links, paths, keys and your repo's names are removed.
+- Your AI tool offers a report when it sees something to improve.
+- Reports are labelled for a public board. A web form script covers people with no account.
+
 ## 0.36.0
 
 Six backlog fixes: safer pushes and releases, plus clearer design, speed and brand rules.
