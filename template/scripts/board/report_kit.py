@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Tell SpecGate about a kit problem or an idea, as an issue on the SpecGate repo (public).
 
-Usage: python scripts/board/report_kit.py "Short title" --body "What happened" [--use-case "What you were doing"] [--approve CODE] [--new]
+Usage: python scripts/board/report_kit.py "Short title" --body "What happened" [--use-case "What you were doing"] [--contact "name or email"] [--approve CODE] [--new]
 Without --approve it only shows the text: private info removed, nothing sent or searched. Never add --approve without the user's yes
 to that exact text in this session. Adds the kit version and language. Refuses security problems (report those privately).
 Sends nothing unless SDD_DATA_MODE=open in .sdd/config.env: a company repo (or one not asked yet) keeps its text in-house.
+With no GitHub sign-in the yes sends it to the web form; the owner reads it before it goes public. --contact goes to the form only.
 Skill: kit-feedback.
 """
 
@@ -15,13 +16,18 @@ import json
 import re
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from sddconfig import DATA_MODE, LANGUAGE, OWNER, REPO, ROOT  # noqa: E402
 
 KIT_REPO = "murilobellatini/SpecGate"
-FORM_URL = ""  # web form for people with no GitHub account (docs/user-reports.md)
+FORM_URL = "https://forms.gle/T7dRCC5Sw7o1KefVA"  # web form for people with no GitHub account (docs/user-reports.md)
+FORM_POST = "https://docs.google.com/forms/d/e/1FAIpQLSdoN7bBqmhGi8zA-BhvumCRUdjVrqidznSnhQ523kojxCtDDA/formResponse"
+FORM_FIELDS = ("entry.1457456437", "entry.1785488382", "entry.1589378050")  # problem, use case, contact
 PRIVATE = (
     ("email", re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")),
     ("link", re.compile(r"(https?://|git@)\S+")),
@@ -50,6 +56,19 @@ def refusal(title: str, body: str) -> str:
     if SECRET.search(text):
         return "the text looks like it holds a secret or a key: remove it, the issue is public"
     return ""
+
+
+def send_form(problem: str, use_case: str, contact: str) -> int:
+    """Post the report to the web form; on failure give the link to fill in by hand."""
+    data = urllib.parse.urlencode(dict(zip(FORM_FIELDS, (problem, use_case, contact)))).encode()
+    try:
+        with urllib.request.urlopen(FORM_POST, data=data, timeout=20):
+            pass
+    except (urllib.error.URLError, TimeoutError) as error:
+        print(f"report: not sent ({error}). Fill in the web form instead: {FORM_URL}")
+        return 1
+    print("Sent. SpecGate's owner reads it before it goes public.")
+    return 0
 
 
 def own_names() -> list[str]:
@@ -116,25 +135,32 @@ def main(argv: list[str]) -> int:
     if why := refusal(title, f"{body}\n{use_case}"):
         print(f"report: {why}")
         return 1
-    if use_case:
-        body = f"{body.strip()}\nUse case: {use_case}"
+    contact = option(argv, "--contact")
     names = own_names()
     title, gone_title = scrub(title, names)
     body, gone_body = scrub(body, names)
-    text = build_body(body)
+    use_case, gone_use = scrub(use_case, names)
+    report = build_body(body)
+    text = build_body(f"{body.strip()}\nUse case: {use_case}" if use_case else body)
     print(f"{title}\n\n{text}\n")
-    if gone := list(dict.fromkeys(gone_title + gone_body)):
+    if gone := list(dict.fromkeys(gone_title + gone_body + gone_use)):
         print(f"Removed: {', '.join(gone)}")
     if DATA_MODE != "open":
         print("Not sent: nothing goes to the public SpecGate repo. Ask your owner before sharing this.")
         return 1
-    if not signed_in():
-        print(f"Not sent: no GitHub sign-in. Send it with the web form: {FORM_URL}" if FORM_URL else "Not sent: no GitHub sign-in.")
-        return 1
-    code = code_for(title, text)
+    github = signed_in()
+    code = code_for(title, f"{text}\n{contact}")
     if option(argv, "--approve") != code:
-        print(f"Public, under your GitHub name. Send it?\n(agent: only after the user's yes, add --approve {code})")
+        if github:
+            print("Public, under your GitHub name. Send it?")
+        else:
+            if contact:
+                print(f"Contact, private to SpecGate's owner: {contact}")
+            print("Goes to SpecGate's owner, who reads it before it is public. Send it?")
+        print(f"(agent: only after the user's yes, add --approve {code})")
         return 0
+    if not github:
+        return send_form(f"{title}\n\n{report}", use_case, contact)
     if (found := similar(title)) and "--new" not in argv:
         print("report: not sent, SpecGate already has something close. Add to it, or repeat with --new:\n  " + "\n  ".join(found))
         return 1

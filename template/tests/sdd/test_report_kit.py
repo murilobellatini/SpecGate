@@ -1,7 +1,9 @@
 """Reports to SpecGate: private info is removed and nothing is sent without the code of that exact text. No network."""
 
+import contextlib
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -53,16 +55,32 @@ def test_private_info_is_removed() -> None:
     assert removed == ["email", "link", "path", "address", "key", "name"]
 
 
-def test_closed_or_signed_out_sends_nothing(calls, capsys, monkeypatch) -> None:
-    """A company repo gets no form link; a signed-out user does."""
-    monkeypatch.setattr(rk, "FORM_URL", "https://form.example")
+def test_company_repo_sends_nothing(calls, capsys, monkeypatch) -> None:
+    """A company repo gets no code and no form link."""
     monkeypatch.setattr(rk, "DATA_MODE", "company")
     assert rk.main(ARGS) == 1
-    assert "form.example" not in capsys.readouterr().out
-    monkeypatch.setattr(rk, "DATA_MODE", "open")
+    out = capsys.readouterr().out
+    assert rk.FORM_URL not in out and "--approve" not in out
+
+
+def test_signed_out_sends_to_the_form_after_a_yes(calls, capsys, monkeypatch) -> None:
+    """With no GitHub sign-in nothing is posted before the code; the code posts once to the form."""
+    posted: list[dict] = []
+
+    def fake(url, data, timeout):
+        posted.append(urllib.parse.parse_qs(data.decode()))
+        return contextlib.nullcontext()
+
+    monkeypatch.setattr(rk.urllib.request, "urlopen", fake)
     monkeypatch.setattr(rk, "signed_in", lambda: False)
-    assert rk.main(ARGS) == 1
-    assert "form.example" in capsys.readouterr().out and calls == []
+    args = [*ARGS, "--contact", "ann@corp.example"]
+    assert rk.main(args) == 0
+    code = capsys.readouterr().out.split("--approve ")[1][:8]
+    assert posted == []
+    assert rk.main([*args, "--approve", code]) == 0
+    problem, use_case, contact = (posted[0][field][0] for field in rk.FORM_FIELDS)
+    assert problem.startswith("Release fails") and use_case == "Old tags" and contact == "ann@corp.example"
+    assert len(posted) == 1 and calls == []
 
 
 def test_security_stays_private(calls, capsys) -> None:
