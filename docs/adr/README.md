@@ -38,3 +38,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0028 | [No app change needs no spec pair](0028-no-app-change-needs-no-spec-pair.md) | Accepted |
 | 0029 | [Company repos keep data on their host](0029-company-repos-keep-data-on-their-host.md) | Accepted |
 | 0030 | [The board is built, never copied](0030-board-is-built-never-copied.md) | Accepted |
+| 0031 | [Design rules and mock review](0031-design-rules-and-mock-review.md) | Accepted |

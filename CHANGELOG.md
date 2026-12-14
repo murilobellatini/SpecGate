@@ -5,6 +5,17 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.36.0
+
+Six backlog fixes: safer pushes and releases, plus clearer design, speed and brand rules.
+
+- A push from a worktree no longer lets the tests touch your real repo.
+- A tag that is not a version no longer breaks the release notes.
+- New design rules: least text, and reuse before adding a second interface.
+- Mocks get a design review before you see them.
+- Agile delivery says how to finish fast without skipping tests.
+- Banners show your own logo and tint the background with your colours. `Files:` lines keep a leading dot.
+
 ## 0.35.1
 
 Company data now ends up on the company GitHub, and every board is built by code on your own host.

@@ -95,6 +95,7 @@ scripts/setup/onboard.py
 scripts/setup/show_field.py
 scripts/setup/update_kit.py
 src/__init__.py
+tests/sdd/conftest.py
 tests/sdd/data/template-board.json
 tests/sdd/test_agent_overlap.py
 tests/sdd/test_agent_worktree.py
@@ -104,6 +105,7 @@ tests/sdd/test_board_views.py
 tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_data_check.py
+tests/sdd/test_git_env.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py
 tests/sdd/test_less_friction.py

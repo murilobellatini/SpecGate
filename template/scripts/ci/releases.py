@@ -331,8 +331,9 @@ def exists(tag: str, path: str) -> bool:
 
 
 def release_tags() -> list[str]:
-    """Tags."""
-    return sorted(git("tag").split(), key=lambda t: [int(x) for x in t.lstrip("v").split(".")])
+    """Version tags (vN.N.N), oldest first; other tags, such as a backup, are ignored."""
+    tags = [t for t in git("tag").split() if re.fullmatch(r"v?\d+\.\d+\.\d+", t)]
+    return sorted(tags, key=lambda t: [int(x) for x in t.lstrip("v").split(".")])
 
 
 def changelog_parts(version: str) -> tuple[str, str]:

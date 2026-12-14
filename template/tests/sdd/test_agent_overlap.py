@@ -75,3 +75,10 @@ def test_cards_are_planned_from_their_files(tmp_path: Path) -> None:
     tasks, empty, fill = pa.card_tasks(cards, tmp_path)
     assert empty == ["#9 three"] and fill == {7: "docs/b.md, x"}
     assert len(pa.group(tasks)) == 1  # #5 and #7 share the folder x
+
+
+def test_files_line_keeps_leading_dot() -> None:
+    """A dot folder such as .github keeps its dot; the full stop ending a sentence is dropped."""
+    import agent_overlap
+
+    assert agent_overlap.files_of("Files: `.github/`, .sdd/config.env, src/a.py.") == {".github", ".sdd/config.env", "src/a.py"}

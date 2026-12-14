@@ -5,6 +5,7 @@ Pure standard library. Banners, the brand hero and any diagram generator call `r
 
 from __future__ import annotations
 
+import base64
 import colorsys
 import re
 import struct
@@ -239,3 +240,30 @@ def resolve(root: Path, brand_from: str = "", brand_to: str = "", icon: str = ""
     if start or end:
         return Brand(start or DEFAULT[0], end or DEFAULT[1], "palette", note)
     return Brand(*DEFAULT, "default", note)
+
+
+def icon_markup(path: Path, x: float, y: float, size: float) -> str:
+    """Return the app logo drawn in a square at (x, y): an SVG nested as is, a PNG embedded as a data URI."""
+    box = f'x="{x}" y="{y}" width="{size}" height="{size}"'
+    if path.suffix.lower() == ".png":
+        data = base64.b64encode(path.read_bytes()).decode()
+        return f'<image {box} href="data:image/png;base64,{data}"/>'
+    text = path.read_text()
+    root = re.search(r"<svg\b[^>]*>", text)
+    head = root.group(0) if root else ""
+    inner = re.sub(r"^.*?<svg\b[^>]*>|</svg>\s*$", "", text.strip(), flags=re.S)
+    view = re.search(r'viewBox="([^"]+)"', head)
+    return f'<svg {box} viewBox="{view.group(1) if view else "0 0 64 64"}">{inner}</svg>'
+
+
+def tint(base: str, colour: str, share: float) -> str:
+    """Mix `share` of `colour` into `base`, both #rrggbb."""
+    mixed = (round(a + (b - a) * share) for a, b in zip(to_rgb(base), to_rgb(colour)))
+    return to_hex(tuple(mixed))  # type: ignore[arg-type]
+
+
+def background(defs: str, brand: Brand) -> str:
+    """Give the dark background a touch of the repo's colours; the kit default stays as it is."""
+    if brand.source == "default":
+        return defs
+    return defs.replace("#060b18", tint("#060b18", brand.start, 0.08)).replace("#0d1b36", tint("#0d1b36", brand.end, 0.12))

@@ -169,3 +169,14 @@ def test_onboard_bad_hex_stops(tmp_path: Path) -> None:
     """A colour that is not hex stops with a message."""
     with pytest.raises(SystemExit):
         onboard.setup_brand(["--brand-from", "red"], root=repo(tmp_path, "SDD_OWNER=me\n"), interactive=False)
+
+
+def test_banner_shows_own_logo_and_tinted_background(tmp_path: Path, monkeypatch) -> None:
+    """With an icon set, a banner draws the logo in its own colours and tints the dark background."""
+    import make_banners
+
+    root_dir = repo(tmp_path, "SDD_BRAND_ICON=logo.svg\n")
+    (root_dir / "logo.svg").write_text(SVG)
+    monkeypatch.setattr(make_banners, "ROOT", root_dir)
+    out = make_banners.banner_svg({"id": "a", "icon": "check", "title": "A", "subtitle": "b"}, "1.0.0")
+    assert "#39f2e0" in out and "#0d1b36" not in out and "M128 24l86 50" not in out

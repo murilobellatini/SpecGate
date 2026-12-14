@@ -9,7 +9,7 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 
 ## Steps
 0. **Backlog first.** The request must be a GitHub issue on the board in Specification (gate 0: the owner said yes in chat). If there is none, use skill `issue` and ask.
-1. **Check what exists.** Search the repo and the market first. Say what you will reuse.
+1. **Check what exists.** Search the repo and the market first. Say what you will reuse, naming the component for any screen: extend it, never add a second interface.
 2. **PRD (half a page).** Who benefits, the problem, the goal as a number, non-goals. Save as `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md`.
 3. **Mock before code.** Use the `mock` skill: sample output or report for a CLI/agent change, screenshots or one clickable HTML file for a complex flow. Put it in the SPEC, section Mock. Look at it yourself before sending (no overlap, no cut-off). Hard choices go through the `decide` skill.
 3b. **Draw the flow.** Add a Mermaid `sequenceDiagram` to the SPEC (section Flow) in the standard colours: green new, yellow changed, grey unchanged, red removed. `scripts/checks/check_sequence.py` fails a push that changes `src/` logic with no diagram.

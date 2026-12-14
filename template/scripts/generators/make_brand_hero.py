@@ -9,13 +9,12 @@ Nothing set (no app name and no icon): nothing is written. --check fails when th
 
 from __future__ import annotations
 
-import base64
 import re
 import sys
 from html import escape
 from pathlib import Path
 
-from brand import Brand, config_values, resolve
+from brand import Brand, background, config_values, icon_markup, resolve
 from make_banners import CYAN, DEFS, VIOLET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,20 +49,6 @@ def chips_row(labels: list[str], colour: str) -> str:
     return out
 
 
-def icon_markup(path: Path) -> str:
-    """Return the icon drawn in a ICON_BOX square at (86, 76): an SVG nested as is, a PNG embedded as a data URI."""
-    if path.suffix.lower() == ".png":
-        data = base64.b64encode(path.read_bytes()).decode()
-        return f'<image x="86" y="76" width="{ICON_BOX}" height="{ICON_BOX}" href="data:image/png;base64,{data}"/>'
-    text = path.read_text()
-    root = re.search(r"<svg\b[^>]*>", text)
-    head = root.group(0) if root else ""
-    inner = re.sub(r"^.*?<svg\b[^>]*>|</svg>\s*$", "", text.strip(), flags=re.S)
-    box = re.search(r'viewBox="([^"]+)"', head)
-    view = box.group(1) if box else "0 0 64 64"
-    return f'<svg x="86" y="76" width="{ICON_BOX}" height="{ICON_BOX}" viewBox="{view}">{inner}</svg>'
-
-
 def name_size(name: str) -> int:
     """Return a font size that keeps the name left of the banner edge."""
     return max(40, min(78, int(78 * 9 / max(len(name), 9))))
@@ -86,7 +71,7 @@ def compose(app: dict[str, str], icon: str, brand: Brand, version: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(name)}" '
         "font-family=\"'Segoe UI',Helvetica,Arial,sans-serif\">"
-        + DEFS.replace(CYAN, start).replace(VIOLET, end)
+        + background(DEFS, brand).replace(CYAN, start).replace(VIOLET, end)
         + f'<rect width="{w}" height="{h}" rx="22" fill="url(#bg)"/><rect width="{w}" height="{h}" rx="22" fill="url(#bgA)"/>'
         f'<rect width="{w}" height="{h}" rx="22" fill="url(#bgB)"/><g stroke="#ffffff" stroke-opacity=".04">{grid}</g>'
         + glow
@@ -108,7 +93,7 @@ def build(root: Path) -> tuple[str, Brand] | None:
         return None
     version = (root / "VERSION").read_text().strip() if (root / "VERSION").exists() else "0.0.0"
     app = {"name": name or cfg.get("SDD_REPO", "App"), "tagline": cfg.get("SDD_TAGLINE", ""), "chips": cfg.get("SDD_BRAND_CHIPS", "")}
-    icon = icon_markup(root / icon_path) if icon_path and (root / icon_path).is_file() else ""
+    icon = icon_markup(root / icon_path, 86, 76, ICON_BOX) if icon_path and (root / icon_path).is_file() else ""
     brand = resolve(root)
     return compose(app, icon, brand, version), brand
 

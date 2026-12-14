@@ -37,7 +37,9 @@ ok "types (mypy)"
 if [ "$docs" = 1 ] && [ "$refs" -gt 0 ]; then
   ok "docs only: tests skipped, CI runs them"
 else
-  scripts/dev.sh test || stop "tests failed, push blocked"
+  # the hook's git variables point at the real repo: tests must not inherit them
+  # shellcheck disable=SC2046
+  (unset $(git rev-parse --local-env-vars); scripts/dev.sh test) || stop "tests failed, push blocked"
   ok "tests"
 fi
 if git grep -nq -e "^<<<<<<< " -- . ":!*.md.jinja" 2>/dev/null || [ -n "$(git ls-files "*.rej")" ]; then stop "a conflict marker or .rej file is left (kit update?), resolve it, push blocked"; fi
