@@ -5,7 +5,7 @@ description: How users report problems, and how the owner sets up the web form.
 ---
 # User reports
 
-Problems and ideas are public issues labelled `user-report`. Ask your AI tool to "report this to SpecGate": you see the text first.
+Problems and ideas are public issues labelled `user-report`, shown on the [public board](https://github.com/users/murilobellatini/projects/9) ↗. Ask your AI tool to "report this to SpecGate": you see the text first.
 
 ## Web form (owner, once)
 

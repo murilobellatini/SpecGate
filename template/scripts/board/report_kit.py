@@ -126,7 +126,7 @@ def main(argv: list[str]) -> int:
     if gone := list(dict.fromkeys(gone_title + gone_body)):
         print(f"Removed: {', '.join(gone)}")
     if DATA_MODE != "open":
-        print("Not sent. Ask your owner before sharing this.")
+        print("Not sent: nothing goes to the public SpecGate repo. Ask your owner before sharing this.")
         return 1
     if not signed_in():
         print(f"Not sent: no GitHub sign-in. Send it with the web form: {FORM_URL}" if FORM_URL else "Not sent: no GitHub sign-in.")
