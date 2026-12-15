@@ -5,6 +5,14 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.39.0
+
+Every clickable mock now opens with one picture of the idea.
+
+- First screen: consumer, new thing, result, with a green and grey legend.
+- The old intro folds under "Details".
+- `scripts/dev.sh check` fails a mock with no overview, over 90 words or no legend. Older mocks fail until you regenerate them from the template.
+
 ## 0.38.0
 
 People with no GitHub account can now send a report with one yes.
