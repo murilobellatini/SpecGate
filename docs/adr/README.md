@@ -40,3 +40,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0030 | [The board is built, never copied](0030-board-is-built-never-copied.md) | Accepted |
 | 0031 | [Design rules and mock review](0031-design-rules-and-mock-review.md) | Accepted |
 | 0032 | [User reports need a yes](0032-user-reports-need-a-yes.md) | Accepted |
+| 0033 | [Mock overview first](0033-mock-overview-first.md) | Accepted |
