@@ -3,12 +3,14 @@
 
 Usage: python scripts/checks/check_mock.py [file.html ...]     default: every .html under docs/mocks
 The template is `.claude/skills/mock/template.html`. A mock passes when (1) everything outside its `j-data` block and its <title> equals the
-template, (2) the data block is JSON with title, brand, heading, why, journeys and steps, (3) every step has journey, label, tip and
-new, and one tap target (`data-tap`) in `new`. Open `<mock>.html#test` in a browser to walk it; the title then says TEST OK or TEST FAIL.
+template, (2) the data block is JSON with title, brand, why, journeys, steps and `overview`, (3) the overview is one picture:
+at most 90 visible words and a `legend` (green new, grey already exists), (4) every step has journey, label, tip and new, and one tap
+target (`data-tap`) in `new`. Open `<mock>.html#test` in a browser to walk it; the title then says TEST OK or TEST FAIL.
 """
 
 from __future__ import annotations
 
+import html as htmllib
 import json
 import re
 import sys
@@ -18,13 +20,29 @@ ROOT = Path.cwd() if (Path.cwd() / ".sdd" / "config.env").exists() else Path(__f
 TEMPLATE = ROOT / ".claude" / "skills" / "mock" / "template.html"
 DATA = re.compile(r'(<script type="application/json" id="j-data">)(.*?)(</script>)', re.S)
 TITLE = re.compile(r"<title>.*?</title>", re.S)
-KEYS = ("title", "brand", "heading", "why", "journeys", "steps")
+KEYS = ("title", "brand", "why", "journeys", "steps", "overview")
+MAX_WORDS = 90
 STEP_KEYS = ("journey", "label", "tip", "new")
 
 
 def engine(html: str) -> str:
     """Return the page without its data block and title: what must equal the template."""
     return TITLE.sub("<title></title>", DATA.sub(r"\1\3", html, count=1), count=1)
+
+
+def overview_problems(overview: object) -> list[str]:
+    """Return what is wrong with the overview: not text, too many words, or no real legend.
+
+    Words are counted in the visible text only (tags, style and script are ignored, entities decoded); attributes are not counted.
+    """
+    if not isinstance(overview, str):
+        return ["the overview must be an HTML string"]
+    body = re.sub(r"(?s)<(style|script)\b.*?</\1>", " ", overview)
+    words = len(htmllib.unescape(re.sub(r"<[^>]*>", " ", body)).split())
+    out = [f"the overview has {words} words, at most {MAX_WORDS}: a picture, not text"] if words > MAX_WORDS else []
+    legend = re.search(r"""class=["'][^"']*\blegend\b[^"']*["'][^>]*>(.*?)</div>""", overview, re.S)
+    text = re.sub(r"<[^>]*>", " ", legend.group(1)).lower() if legend else ""
+    return out + ([] if "new" in text and "exist" in text else ["the overview needs a legend: green new, grey already exists"])
 
 
 def problems(html: str, template: str) -> list[str]:
@@ -39,6 +57,7 @@ def problems(html: str, template: str) -> list[str]:
     except json.JSONDecodeError as err:
         return [f"the data block is not JSON: {err}"]
     out = [f"data has no '{k}'" for k in KEYS if not spec.get(k)]
+    out += overview_problems(spec["overview"]) if spec.get("overview") else []
     for i, step in enumerate(spec.get("steps") or [], 1):
         out += [f"step {i} has no '{k}'" for k in STEP_KEYS if not step.get(k)]
         taps = str(step.get("new", "")).count("data-tap")

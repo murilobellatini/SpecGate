@@ -56,3 +56,16 @@ def test_steps_need_fields_and_one_tap() -> None:
     found = cm.problems(with_data(data), TEMPLATE)
     assert "step 1 has no 'tip'" in found
     assert any("step 2" in p and "found 0" in p for p in found)
+
+
+def test_overview_is_required_short_and_has_a_legend() -> None:
+    """The first screen is one picture: present, under 90 words, with a legend."""
+    data = spec()
+    data["overview"] = "<p>" + "word " * 100 + '</p><div class="legend">new exists</div>'
+    assert any("words" in p for p in cm.problems(with_data(data), TEMPLATE))
+    data["overview"] = '<p>short</p><div class="legend"></div>'
+    assert any("legend" in p for p in cm.problems(with_data(data), TEMPLATE))
+    data["overview"] = '<p>short</p><div class="legend">new, already exists</div>'
+    assert cm.problems(with_data(data), TEMPLATE) == []
+    del data["overview"]
+    assert "data has no 'overview'" in cm.problems(with_data(data), TEMPLATE)

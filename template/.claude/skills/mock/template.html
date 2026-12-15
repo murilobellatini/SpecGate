@@ -53,6 +53,13 @@ button:focus-visible,[data-tap]:focus-visible,textarea:focus-visible{outline:3px
 .j-slide textarea{margin-top:12px;min-height:96px;border-radius:13px;border:1px solid #2a3354;background:var(--j-panel);color:var(--j-ink);padding:12px;font:inherit;font-size:16px}
 .j-link{min-height:44px;text-decoration:underline;color:var(--j-dim);margin-top:6px;flex:0 0 auto}
 .j-said{text-align:center;min-height:20px;font-size:13px!important;margin-top:6px}
+.j-ov{flex:0 0 auto;background:#f6f7f9;color:#1f2933;border-radius:18px;margin:14px 0 6px;padding:14px 12px;max-width:393px;width:100%;align-self:center;-webkit-user-select:text;user-select:text}
+.j-ov .loop{display:flex;gap:24px;align-items:stretch;margin:4px 0}.j-ov .loop b{flex:1;display:grid;place-items:center;padding:16px 6px;border:2px solid #1f2933;border-radius:14px;background:#eceff3;text-align:center;font-size:14px;position:relative}.j-ov .loop b.new{border:4px solid #1a9e5c;background:#e6f6ee}.j-ov .loop b+b::before{content:"\2192";position:absolute;left:-22px;top:50%;transform:translateY(-50%);font-size:20px}.j-ov p{color:inherit}.j-ov h1{font-size:28px;line-height:1.1;margin:0}.j-ov .lead{font-size:16px;line-height:1.35;margin:6px 0 12px}
+.j-ov h2{font-size:12px;letter-spacing:.12em;color:#52606d;margin:14px 0 6px}
+.j-ov .band{background:#fff;border:2px solid #1f2933;border-radius:14px;padding:9px 12px;margin-top:8px;font-size:15px}.j-ov .band b{font-size:14px}
+.j-ov .band.new{border-left:10px solid #1a9e5c}.j-ov .band.old{border-left:10px solid #9aa5b1}
+.j-ov .legend{display:flex;gap:16px;justify-content:center;font-size:14px;margin-top:12px}.j-ov .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.j-det{margin-top:10px}.j-det>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:400;color:var(--j-dim);list-style-position:inside}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* screen styles of this spec */
 :root{--screen-bg:#0a0e1a;}
@@ -62,11 +69,14 @@ button:focus-visible,[data-tap]:focus-visible,textarea:focus-visible{outline:3px
 <body>
 <section class="j-slide" id="j-intro">
   <div class="j-brand" id="j-brand"></div><h1 id="j-heading"></h1>
+  <div class="j-ov" id="j-ov" hidden></div>
+  <details class="j-det" id="j-det"><summary id="j-det-sum">Details +</summary>
   <h2>Why</h2><p id="j-why"></p>
   <div id="j-approach-box"><h2>Approach</h2><ul id="j-approach"></ul></div>
   <h2>Journeys (tap to jump)</h2><div class="j-journeys" id="j-journeys"></div>
-  <p id="j-note" style="margin-top:12px"></p><div class="j-gap"></div>
-  <button class="j-go" id="j-begin">Start the walkthrough</button>
+  <p id="j-note" style="margin-top:12px"></p>
+  </details>
+  <button class="j-go" id="j-begin" style="margin-top:14px">Start the walkthrough</button>
 </section>
 <main class="j-main" id="j-main" hidden>
   <div class="j-top"><button id="j-back" aria-label="Back one step">&#8249;</button><nav class="j-map" id="j-map" aria-label="Steps"></nav><button id="j-next">Next &#9654;</button></div>
@@ -81,7 +91,7 @@ button:focus-visible,[data-tap]:focus-visible,textarea:focus-visible{outline:3px
   <button class="j-link" id="j-replay">Watch again</button><div class="j-gap"></div>
   <button class="j-go" id="j-send">Send my view</button><p class="j-said" id="j-said" role="status">Opens your share menu. Nothing is stored here.</p>
 </section>
-<script type="application/json" id="j-data">{"title": "Example mock", "brand": "Your app", "heading": "What this mock shows", "why": "One or two sentences: the problem today and the idea. Say what moves and what stays.", "approach": ["First idea, in a few words", "Second idea", "Third idea"], "journeys": [["Main journey", "today against new, 3 steps"]], "note": "Real screenshots of the current app, edited lightly. Spec only, nothing is built yet.", "steps": [{"journey": "Main journey", "label": "Home", "tip": "One line on what is new here. Tap the yellow button.", "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Today's plan<\/div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Start<\/span><\/div>", "today": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Plan<\/div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Stats<\/div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Links<\/div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">More<\/div><\/div>", "todayTip": "Today: too much on one screen."}, {"journey": "Main journey", "label": "Detail", "tip": "What the person sees next. Tap to go on.", "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Details, only what matters<\/div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Next<\/span><\/div>", "today": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Details and every option<\/div><\/div>", "todayTip": "Today: every option shows at once."}, {"journey": "Main journey", "label": "Done", "tip": "A step that is new has no Today view.", "added": true, "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">All done<\/div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Finish<\/span><\/div>"}]}</script>
+<script type="application/json" id="j-data">{"overview": "<h1>Idea in 3 words</h1><p class=\"lead\">What it does, one plain line.</p><div class=\"loop\"><b>Consumer</b><b class=\"new\">New thing</b><b>Result</b></div><h2>WHEN IT HELPS</h2><div class=\"band new\"><b>WHEN I NEED IT</b><p>\u201cI say or do this\u201d</p><p>\u2192 I get this</p></div><div class=\"band old\"><b>WHEN IT WORKS TODAY</b><p>\u201cI already do this\u201d</p><p>\u2192 unchanged</p></div><div class=\"legend\"><span><i style=\"background:#1a9e5c\"></i>new</span><span><i style=\"background:#9aa5b1\"></i>already exists</span></div>", "title": "Example mock", "brand": "Your app", "heading": "What this mock shows", "why": "One or two sentences: the problem today and the idea. Say what moves and what stays.", "approach": ["First idea, in a few words", "Second idea", "Third idea"], "journeys": [["Main journey", "today against new, 3 steps"]], "note": "Real screenshots of the current app, edited lightly. Spec only, nothing is built yet.", "steps": [{"journey": "Main journey", "label": "Home", "tip": "One line on what is new here. Tap the yellow button.", "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Today's plan</div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Start</span></div>", "today": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Plan</div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Stats</div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Links</div><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">More</div></div>", "todayTip": "Today: too much on one screen."}, {"journey": "Main journey", "label": "Detail", "tip": "What the person sees next. Tap to go on.", "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Details, only what matters</div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Next</span></div>", "today": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">Details and every option</div></div>", "todayTip": "Today: every option shows at once."}, {"journey": "Main journey", "label": "Done", "tip": "A step that is new has no Today view.", "added": true, "new": "<div style=\"display:flex;flex-direction:column;gap:12px;padding:22px 18px;height:100%;color:#eef2fb\"><div style=\"background:#1b2340;border-radius:16px;padding:14px;font-size:15px\">All done</div><span data-tap role=\"button\" tabindex=\"0\" style=\"display:block;text-align:center;background:#ffd166;color:#1a1300;font-weight:800;border-radius:14px;padding:14px\">Finish</span></div>"}]}</script>
 <script>
 (() => {
   const spec = JSON.parse(document.getElementById('j-data').textContent);
@@ -91,6 +101,7 @@ button:focus-visible,[data-tap]:focus-visible,textarea:focus-visible{outline:3px
   const put = (id, text) => { $(id).textContent = text || ''; };
   put('j-brand', spec.brand); put('j-brand2', spec.brand); put('j-heading', spec.heading); put('j-why', spec.why);
   put('j-note', spec.note); put('j-question', spec.question || 'Does this work for you?');
+  if (spec.overview) { $('j-ov').innerHTML = spec.overview; $('j-ov').hidden = false; $('j-heading').hidden = true; } else { $('j-det').open = true; $('j-det-sum').hidden = true; }
   $('j-approach-box').hidden = !(spec.approach || []).length;
   for (const line of spec.approach || []) $('j-approach').appendChild(document.createElement('li')).textContent = line;
   spec.journeys.forEach(([name, text]) => {
@@ -181,6 +192,7 @@ button:focus-visible,[data-tap]:focus-visible,textarea:focus-visible{outline:3px
   function selfTest() {
     const bad = [];
     const name = (el) => el.tagName.toLowerCase() + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).split(' ')[0] : '');
+    const ov = $('j-ov'); if (!ov.hidden && ov.scrollWidth > ov.clientWidth + 2) bad.push('overview:overflow');
     go(0);
     for (let i = 0; i < steps.length; i++) {
       for (const today of steps[i].today ? [true, false] : [false]) {
