@@ -11,6 +11,15 @@ git -C "$src" config user.name t
 git --git-dir="$src/.git" --work-tree="$here" add -A
 git -C "$src" commit -qm "test: working tree" --allow-empty
 git -C "$src" reset -q --hard
+# the plugin lists exactly five skills, all present
+python3 - "$here" <<'PY'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+[plugin] = json.loads((root / ".claude-plugin/marketplace.json").read_text())["plugins"]
+assert sorted(plugin["skills"]) == ["./ai-manifest", "./bold-review", "./decide", "./mock", "./spec"], plugin["skills"]
+assert all((root / plugin["source"] / s / "SKILL.md").is_file() for s in plugin["skills"])
+print("ok: plugin")
+PY
 for lang in python typescript other; do
   mode=chat; [ "$lang" = typescript ] && mode=manual; [ "$lang" = other ] && mode=off
   dst="$work/$lang"; mkdir -p "$dst"; cd "$dst"

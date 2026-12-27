@@ -42,3 +42,4 @@ SpecGate's own decisions. They stay here and are not shipped to repos that use t
 | 0032 | [User reports need a yes](0032-user-reports-need-a-yes.md) | Accepted |
 | 0033 | [Mock overview first](0033-mock-overview-first.md) | Accepted |
 | 0034 | [Mode names and autopilot](0034-mode-names-and-autopilot.md) | Accepted |
+| 0035 | [Skills also ship as a plugin](0035-skills-also-ship-as-a-plugin.md) | Accepted |
