@@ -55,4 +55,6 @@ Both can mean the same thing: gh words a limit as "unknown owner type" at times.
 
 </details>
 
+Words used here: [glossary](glossary.md).
+
 [Back to the README](../README.md)

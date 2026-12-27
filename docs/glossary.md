@@ -5,6 +5,8 @@ description: The words SpecGate uses.
 ---
 # Glossary
 
+The few words SpecGate uses with one fixed meaning.
+
 | Word | Means |
 |---|---|
 | kit | What SpecGate ships: rules, skills, scripts and hooks |

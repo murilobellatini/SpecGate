@@ -12,7 +12,7 @@
 A project board, agent rules, gates and releases, installed in one command.
 The agent does the work. You say yes.
 
-[Install](#install) · [How it works](docs/how-it-works.md) · [Gate modes](docs/gate-modes.md) · [FAQ](docs/faq.md) · [Glossary](docs/glossary.md)
+[Install](#install) · [How it works](docs/how-it-works.md) · [Gate modes](docs/gate-modes.md) · [FAQ](docs/faq.md)
 
 </div>
 

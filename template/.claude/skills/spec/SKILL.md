@@ -24,4 +24,4 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 - an updated `docs/reference/scope-check.md` when a source document exists
 
 ## See also
-One job per skill: `mock` (show it first), `decide` (a choice), `deliver` (after the go).
+One job per skill: `mock` (show it first), `decide` (a choice), `build-spec` (after the go).
