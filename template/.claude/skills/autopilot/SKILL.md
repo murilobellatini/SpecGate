@@ -36,5 +36,7 @@ You hold the goal, the plan and the decisions. Agents do all the work. All modes
 ## Report
 At most 10 lines: the test link, what got better, what you decided, what is not done, one question.
 
+Below them add the output of `scripts/dev.sh board effort report`. It counts tokens, not money, and no cap is enforced.
+
 ## See also
 One job per skill: `batch-build` (the owner approves the specs), `ship-small` (release steps), `close` (land a PR).

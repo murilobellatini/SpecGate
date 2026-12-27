@@ -21,6 +21,7 @@
 .claude/skills/ship-small/SKILL.md
 .claude/skills/spec/SKILL.md
 .claude/skills/tidy-up/SKILL.md
+.claude/skills/verify/SKILL.md
 .claude/skills/visual-docs/SKILL.md
 .claude/skills/worktree/SKILL.md
 .claude/skills/write-short/SKILL.md
