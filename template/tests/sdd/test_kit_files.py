@@ -68,3 +68,30 @@ def test_no_manifest_is_skipped(repo: Path, capsys: pytest.CaptureFixture[str]) 
     (repo / ".sdd" / "kit-files.txt").unlink()
     assert run() == 0
     assert "no manifest, skipped" in capsys.readouterr().out
+
+
+def test_kit_update_commit_may_delete_move_and_document(repo: Path) -> None:
+    """v0.41.1: an update removes old manifest paths, changes the manifest, baselines and the kit's docs."""
+    (repo / "scripts" / "kit.sh").unlink()
+    commit(
+        repo,
+        "chore(kit): update SpecGate to 1.0",
+        **{".sdd__kit-files.txt": "scripts/new.sh\n", "scripts__new.sh": "1\n", ".sdd__kit-extras.txt": "docs/modes.md\n",
+           "docs__modes.md": "m\n", ".sdd__shapes.baseline": "b\n"},
+    )
+    assert run() == 0
+
+
+def test_kit_update_commit_may_not_touch_the_repo_own_docs(repo: Path) -> None:
+    """v0.41.1: a doc the kit does not own is still another file."""
+    commit(repo, "chore(kit): update SpecGate to 1.0", **{".sdd__kit-extras.txt": "docs/modes.md\n", "docs__mine.md": "m\n"})
+    assert run() == 1
+
+
+def test_kit_update_commit_may_write_extras_and_create_seeds(repo: Path) -> None:
+    """v0.41.1: workflows are rewritten by an update; a `+` file is the repo's own and may only be created."""
+    listing = ".github/workflows/ci.yml\n+SECURITY.md\n"
+    commit(repo, "chore(kit): update SpecGate to 1.0", **{".sdd__kit-extras.txt": listing, ".github__workflows__ci.yml": "1\n", "SECURITY.md": "1\n"})
+    assert run() == 0
+    commit(repo, "chore(kit): update SpecGate to 1.1", **{"SECURITY.md": "2\n"})
+    assert run() == 1

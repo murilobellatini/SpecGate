@@ -5,7 +5,7 @@ description: The flow from ask to done, with a sequence diagram.
 ---
 ![how](assets/banners/how.svg)
 
-Every ask becomes a card that moves through six columns. You say yes at three gates, and code checks each one.
+Every ask becomes a card that moves through six columns. You say yes at three gates, and every yes is recorded. It is [not a lock](gate-modes.md).
 
 The loop shows who acts at each step, you or the AI, and where the three gates sit.
 

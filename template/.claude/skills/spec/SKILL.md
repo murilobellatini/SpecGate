@@ -7,7 +7,7 @@ description: "Turn an idea into a validated spec in one go: PRD, mock for the ow
 
 The owner decides, the AI drafts. Nothing is built until the owner approves the mock and the acceptance criteria. Keep every artifact sparse: one leading paragraph, bullets only when needed.
 
-**Without the kit:** skip the board, templates and checks. Write PRD, mock and criteria in one file or the chat, then wait for the owner's go.
+**Without the kit:** skip the board, templates and checks. Write PRD, mock and criteria in one file or the chat, wait for the owner's go, then build directly after the go (there is no `build-spec` skill).
 
 ## Steps
 0. **Backlog first.** The request must be a GitHub issue on the board in Specification (gate 0: the owner said yes in chat). If there is none, use skill `issue` and ask.

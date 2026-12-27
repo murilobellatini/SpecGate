@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.41.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.41.1)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -29,7 +29,7 @@ Others help write the spec. SpecGate keeps the agent inside it. [The details](do
 Without a process, AI agents build the wrong thing and close their own tickets.
 
 - **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed before any build.
-- **Three gates, decided by you.** Idea, spec, done. A build without your recorded yes fails in the git hook and in CI.
+- **Three gates, decided by you.** Idea, spec, done. By default your agent asks before it builds or ships, and every yes is recorded.
 - **Nothing hidden.** Work starts only on a card in In Development. A skipped step is flagged, so you can step in.
 - **Every rule has a check.** The constitution lists the check next to each rule.
 - **Works with your tool.** One `AGENTS.md` for Claude Code, Copilot, Cursor, Codex and Gemini.

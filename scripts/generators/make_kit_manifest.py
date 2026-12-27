@@ -5,7 +5,9 @@ Usage: python scripts/generators/make_kit_manifest.py [--check]
 Kit files are everything under template/ (rendered names: a `.jinja` suffix is dropped) except the files a project owns:
 the `_skip_if_exists` entries of copier.yml, files left out for other languages, docs/, specs/, README.md, CHANGELOG.md,
 VERSION, .sdd/config.env, the manifest itself, .copier-answers.yml and any *.baseline file.
-`--check` lists nothing and returns 1 when the manifest is stale.
+It also writes template/.sdd/kit-extras.txt: every other template file, which an update may write (check_kit_files.py),
+with `+` before a `_skip_if_exists` file, which an update only creates.
+`--check` lists nothing and returns 1 when a list is stale.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / "template"
 MANIFEST = TEMPLATE / ".sdd" / "kit-files.txt"
+EXTRAS = TEMPLATE / ".sdd" / "kit-extras.txt"
 OWNED = {"README.md", "CHANGELOG.md", "VERSION", ".sdd/config.env", ".sdd/kit-files.txt", ".copier-answers.yml"}
 OWNED_DIRS = ("docs/", "specs/")
 CACHES = {"__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"}  # tool leftovers, never kit files
@@ -54,23 +57,26 @@ def is_kit_file(rel: str, skipped: set[str], conditional: set[str]) -> bool:
     return not rel.startswith(OWNED_DIRS)
 
 
-def build() -> str:
-    """Return the manifest text for the current template."""
+def build() -> dict[Path, str]:
+    """Return the text of both lists for the current template."""
     skipped, conditional = set(copier_list("_skip_if_exists")), conditional_names()
-    files = (rendered(p) for p in TEMPLATE.rglob("*") if p.is_file() and not CACHES.intersection(p.parts))
-    kept = sorted(f for f in files if is_kit_file(f, skipped, conditional))
-    return "\n".join(kept) + "\n"
+    files = {rendered(p) for p in TEMPLATE.rglob("*") if p.is_file() and not CACHES.intersection(p.parts)}
+    files |= {MANIFEST.relative_to(TEMPLATE).as_posix(), EXTRAS.relative_to(TEMPLATE).as_posix()}
+    kept = {f for f in files if is_kit_file(f, skipped, conditional)}
+    extras = {f"+{f}" if f in skipped else f for f in files - kept - OWNED}
+    return {path: "\n".join(sorted(names)) + "\n" for path, names in ((MANIFEST, kept), (EXTRAS, extras))}
 
 
 def main(argv: list[str]) -> int:
-    """Write the manifest, or with --check say whether it is current and return 1 when stale."""
-    text = build()
+    """Write the lists, or with --check say whether they are current and return 1 when stale."""
+    lists = build()
     if "--check" in argv:
-        current = MANIFEST.exists() and MANIFEST.read_text() == text
+        current = all(path.exists() and path.read_text() == text for path, text in lists.items())
         print("kit manifest: current" if current else "stale kit manifest (run scripts/generators/make_kit_manifest.py)")
         return 0 if current else 1
-    MANIFEST.write_text(text)
-    print("wrote", MANIFEST.relative_to(ROOT), f"({text.count(chr(10))} files)")
+    for path, text in lists.items():
+        path.write_text(text)
+        print("wrote", path.relative_to(ROOT), f"({text.count(chr(10))} files)")
     return 0
 
 

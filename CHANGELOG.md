@@ -5,6 +5,19 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.41.1
+
+Fixes for the kit update, the hooks and the skills. The README now says what the gates really do. On 0.41.0 or older, set `_src_path` to the GitHub URL and commit before updating.
+
+- A kit update across the skill renames now passes the kit files check.
+- `scripts/dev.sh update` no longer stops on a dirty tree for `gh:` or local sources.
+- Gates: your agent asks first and every yes is recorded. A [hard lock](docs/gate-modes.md) is optional.
+- Pushing only tags skips the branch checks.
+- A draft PR takes its title from `feat`, then `fix`, then other commits.
+- `board` and `build-spec` name current skills and branches, and drop a network claim.
+- Plugin `spec` and `mock` say to build directly after your go.
+- Your own skill named `deliver` no longer fails the kit tests.
+
 ## 0.41.0
 
 Try five SpecGate skills in Claude Code before adding the gates. A new skill checks whether the code does what the spec says.

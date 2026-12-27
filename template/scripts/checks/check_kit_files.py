@@ -3,19 +3,26 @@
 
 Usage: python scripts/checks/check_kit_files.py [--base origin/main]
 Reads `.sdd/kit-files.txt` (no file: skipped). For each non-merge commit from --base to HEAD:
-  - a `chore(kit)` commit may touch only manifest files and the update's settings (.copier-answers.yml, .sdd/config.env);
+  - a `chore(kit)` commit may touch only what an update writes: the files of the manifest before or after it, the manifest, the
+    update's settings (.copier-answers.yml, .sdd/config.env), baselines, banners and the other template files of
+    `.sdd/kit-extras.txt` (docs, specs, workflows; a `+` entry is the repo's own and may only be created);
   - any other commit that touches a manifest file needs a trailer line `Kit-edit: <reason>`.
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 MANIFEST = Path(".sdd") / "kit-files.txt"
+# Template files the kit does not own, which an update may still write.
+EXTRAS = Path(".sdd") / "kit-extras.txt"
 # A kit update also rewrites the repo's own settings; those files travel in the same commit.
 UPDATE_FILES = {".copier-answers.yml", ".sdd/config.env"}
+# Written by the update itself: adopted old findings and the banners.
+GENERATED = re.compile(r"^\.sdd/[\w.-]*baseline[\w.]*$|^docs/assets/banners/")
 HINT = (
     "put the change in a `chore(kit)` update, or add `Kit-edit: <why>` and report it to SpecGate "
     "with `scripts/dev.sh board report`"
@@ -37,6 +44,25 @@ def touched(sha: str) -> list[str]:
     return git("diff-tree", "--no-commit-id", "--name-only", "-r", "--root", sha).split("\n")[:-1]
 
 
+def listed(rev: str, path: Path) -> set[str]:
+    """Return the lines of a list file as it was at a commit, or nothing when it was not there."""
+    try:
+        return set(git("show", f"{rev}:{path.as_posix()}").split())
+    except subprocess.CalledProcessError:
+        return set()
+
+
+def not_from_update(sha: str, files: list[str], kit: set[str]) -> list[str]:
+    """Return the files of a `chore(kit)` commit that a kit update does not write."""
+    allowed = kit | listed(f"{sha}^", MANIFEST) | listed(sha, MANIFEST) | UPDATE_FILES | {MANIFEST.as_posix(), EXTRAS.as_posix()}
+    extras = listed(f"{sha}^", EXTRAS) | listed(sha, EXTRAS)
+    others = [f for f in files if f not in allowed | extras and not GENERATED.search(f)]
+    if others:  # a root file such as SECURITY.md is the repo's own, unless the update creates it
+        added = git("diff-tree", "--no-commit-id", "--name-only", "--diff-filter=A", "-r", "--root", sha).split("\n")
+        others = [f for f in others if f"+{f}" not in extras or f not in added]
+    return others
+
+
 def has_reason(message: str) -> bool:
     """True when a line of the message is a `Kit-edit:` trailer with a reason."""
     return any(line.startswith("Kit-edit:") and line[9:].strip() for line in message.splitlines())
@@ -47,7 +73,7 @@ def commit_problem(sha: str, kit: set[str]) -> str:
     message = git("log", "-1", "--format=%B", sha)
     files = touched(sha)
     if message.startswith("chore(kit)"):
-        others = [f for f in files if f not in kit and f not in UPDATE_FILES]
+        others = not_from_update(sha, files, kit)
         return f"{sha[:8]}: a kit update commit holds other files: {', '.join(others)}" if others else ""
     hits = [f for f in files if f in kit]
     if hits and not has_reason(message):

@@ -28,6 +28,12 @@ def issue_of(subjects: str) -> str:
     return found.group(0) if found else ""
 
 
+def pr_title(subjects: list[str]) -> str:
+    """Return the newest subject of the highest ranking commit type: feat, fix, then the others."""
+    rank = {"feat": 0, "fix": 1}
+    return min(subjects, key=lambda s: rank.get(re.split(r"[(!:]", s)[0], 2))
+
+
 def main() -> int:
     """Open the draft PR when the branch has none."""
     branch = run("git", "rev-parse", "--abbrev-ref", "HEAD")
@@ -37,7 +43,7 @@ def main() -> int:
         return 0
     text = run("git", "log", "origin/main..HEAD", "--format=%s%n%b")
     issue = issue_of(text)
-    title = run("git", "log", "-1", "--format=%s")
+    title = pr_title(run("git", "log", "origin/main..HEAD", "--format=%s").split("\n"))
     body = (f"Closes {issue}\n\n" if issue else "") + "Opened by SpecGate. Mark it ready when the work is done; CI runs on ready PRs."
     print(run("gh", "pr", "create", "--draft", "--base", "main", "--head", branch, "--title", title, "--body", body))
     return 0

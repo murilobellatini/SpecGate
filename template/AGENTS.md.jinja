@@ -29,7 +29,7 @@ The owner does not drag cards. At each gate you ask the owner one plain question
 
 - **Gate 1, build** (spec approved): ask "Approve spec #n (vX.Y.Z) to build?". On yes: `python scripts/checks/approvals.py approve <n> --gate 1 --quote "<their words>"`. It posts the approval and moves the card to In Development. A spec edited later needs a new yes.
 - **Gate 2, done** (accepted): show the proof, ask "Accept #n as done?". On yes: `approvals.py approve <n> --gate 2 --quote "<their words>"`.
-- The quote is the owner's own words from this chat. Never write it yourself, never approve for them, never move a card into In Development or Done by any other way. Checks fail a build without a matching approval.
+- The quote is the owner's own words from this chat. Never write it yourself, never approve for them, never move a card into In Development or Done by any other way. Never build without the yes: the checks are a guard, not a lock.
 - You move the other columns yourself (Specification, Spec Review, Acceptance). Never close or merge an issue outright: it goes to Acceptance first.
 [% elif gate_mode == 'manual' %]
 ## Gates: only the owner moves the cards
@@ -37,7 +37,7 @@ The owner does not drag cards. At each gate you ask the owner one plain question
 The owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). You never move a card into those columns, and `approvals.py approve` refuses to run. When a gate is due, tell the owner which card to move and why, then wait.
 
 - You move the other columns yourself (Spec Review, Acceptance). Never close or merge an issue outright: it goes to Acceptance first.
-- Checks fail a build whose card is not in In Development[% if agent_logins %], or whose last move was made by one of: [[ agent_logins ]][% endif %].
+- The hook and CI look for a card in In Development[% if agent_logins %] that was not last moved by one of: [[ agent_logins ]][% endif %]. They are a guard, not a lock.
 [% else %]
 ## Gates: not enforced
 

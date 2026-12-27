@@ -1,5 +1,7 @@
 """Tests of the no-Actions mode: the queue and the release work without workflow runs, offline."""
 
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -88,3 +90,17 @@ def test_one_failed_tag_does_not_stop_the_next(monkeypatch: pytest.MonkeyPatch, 
     monkeypatch.setattr(releases, "apply", apply)
     assert releases.tag_main(["--apply"]) == 1
     assert done == ["v0.3.0"]
+
+
+@pytest.mark.parametrize(("ref", "code"), [("refs/tags/v1.0.0", 0), ("refs/heads/feat/x", 1)])
+def test_pre_push_checks_branches_not_tags(tmp_path: Path, ref: str, code: int) -> None:
+    """v0.41.1: a tag-only push runs no branch check (every check here fails)."""
+    for rel in ("scripts/hooks/pre-push", "scripts/lib/ui.sh"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root.parent / rel, tmp_path / rel)
+    (tmp_path / "scripts" / "dev.sh").write_text("#!/bin/sh\nexit 1\n")
+    (tmp_path / "scripts" / "dev.sh").chmod(0o755)
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    line = f"{ref} {'1' * 40} {ref} {'0' * 40}\n"
+    done = subprocess.run(["bash", "scripts/hooks/pre-push"], cwd=tmp_path, input=line, text=True, capture_output=True)
+    assert done.returncode == code, done.stdout + done.stderr

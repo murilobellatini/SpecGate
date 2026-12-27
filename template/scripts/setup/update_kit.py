@@ -72,14 +72,15 @@ def kit_version() -> str:
 
 
 def use_github_source() -> None:
-    """Point `_src_path` at the GitHub URL when it is a local path, so any machine can update."""
+    """Point `_src_path` at the GitHub URL when it is a local path, so any machine can update; commit it, copier needs a clean tree."""
     answers = ROOT / ".copier-answers.yml"
     if not answers.exists():
         return
     text = answers.read_text()
-    fixed = re.sub(r"(?m)^_src_path:\s*(?!https?://|git@)\S+", f"_src_path: {KIT_URL}", text)
+    fixed = re.sub(r"(?m)^_src_path:\s*(?!https?://|git@|gh:|gl:)\S+", f"_src_path: {KIT_URL}", text)
     if fixed != text:
         answers.write_text(fixed)
+        run("git", "commit", "-qm", "chore(kit): point updates at GitHub", "--no-verify", "--", answers.name)
 
 
 def main(argv: list[str]) -> int:

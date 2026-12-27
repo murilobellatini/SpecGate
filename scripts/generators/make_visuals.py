@@ -153,7 +153,7 @@ def lifecycle() -> str:
     legend_y = 292
     for lx, color, label in ((40, BLUE, "you decide"), (200, ORANGE, "agent works"), (360, GREEN, "you say yes")):
         body += f'<circle cx="{lx + 6}" cy="{legend_y - 5}" r="6" fill="{color}"/>' + text(lx + 20, legend_y, label, 14, "m", 400, "start")
-    body += text(1240, legend_y, "Checks fail a build without the yes", 14, "m", 400, "end")
+    body += text(1240, legend_y, "Every yes is recorded", 14, "m", 400, "end")
     return svg(320, body, "Lifecycle: six columns and three gates where the owner says yes")
 
 

@@ -16,7 +16,7 @@ Yes. Answer no to `github_actions` when you copy the kit, or set `SDD_GITHUB_ACT
 <details>
 <summary><b>Can the agent fake my approval?</b></summary>
 
-In `chat` mode the approval is a recorded quote, not a lock. GitHub cannot prove who typed it. The comment is visible, tied to the spec hash, and refused if the quote is empty or one word. For a hard lock use `manual` mode with a separate agent login, or require a review on `main`.
+In `chat` mode the approval is a recorded quote, not a lock. GitHub cannot prove who typed it. The comment is visible, tied to the spec hash, and refused if the quote is empty or one word. For a hard lock give the agent its own account: [how to](gate-modes.md#hard-lock-optional).
 
 </details>
 

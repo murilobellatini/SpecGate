@@ -5,6 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / ".claude" / "skills"
+OLD_NAMES = {"deliver", "agile-delivery", "bundle-release"}
+PLUGIN = ("spec", "mock", "decide", "bold-review", "ai-manifest")
+# What only a full kit has: its scripts, board and the skills outside the plugin.
+KIT_ONLY = r"scripts/|check_\w+\.py|TEMPLATE|\bboard\b|`(issue|build-spec|write-short|cli-design|worktree)`"
 
 
 def kit_skills() -> dict[str, str]:
@@ -24,13 +28,14 @@ def test_new_and_renamed_skills_ship() -> None:
     skills = {p.name for p in (ROOT / ".claude" / "skills").iterdir() if p.is_dir()}
     new = {"autopilot", "bold-review", "release-overview", "ai-manifest"}
     assert new | {"build-spec", "ship-small", "batch-build"} <= skills
-    assert not {"deliver", "agile-delivery", "bundle-release"} & skills
+    assert not OLD_NAMES & set(kit_skills())  # a project's own skill may use an old name
 
 
 def test_modes_page_names_every_mode() -> None:
     """AC2: the modes page lists the five modes."""
     page = (ROOT / "docs" / "modes.md").read_text()
-    assert all(mode in page for mode in ("copilot", "build-spec", "ship-small", "batch-build", "autopilot"))
+    rows = set(re.findall(r"^\| \[?([a-z-]+)", page, re.MULTILINE))
+    assert {"copilot", "build-spec", "ship-small", "batch-build", "autopilot"} <= rows
 
 
 def test_skill_front_matter_names_the_folder() -> None:
@@ -74,5 +79,29 @@ def test_autopilot_reports_effort() -> None:
 
 
 def test_five_skills_work_without_the_kit() -> None:
-    """v0.41.0: decide, mock and spec say what to do without board, templates or checks."""
-    assert all("**Without the kit:**" in kit_skills()[name] for name in ("decide", "mock", "spec"))
+    """v0.41.1: a plugin skill that names kit-only things says what to do without them."""
+    for name in PLUGIN:
+        text = kit_skills()[name]
+        if re.search(KIT_ONLY, text):
+            assert "**Without the kit:**" in text, f"{name}: kit-only references and no fallback"
+
+
+def test_handover_to_build_spec_has_a_fallback() -> None:
+    """v0.41.1: the plugin has no build-spec, so spec and mock say to build directly."""
+    for name in ("spec", "mock"):
+        line = re.search(r"^\*\*Without the kit:\*\*.*$", kit_skills()[name], re.MULTILINE)
+        assert line and "build directly after the go" in line[0], name
+
+
+def test_no_skill_names_an_old_skill() -> None:
+    """v0.41.1: no kit skill sends the reader to a renamed skill."""
+    for name, text in kit_skills().items():
+        found = re.findall(r"`(?:deliver|agile-delivery|bundle-release)`|skills? deliver\b|\b(?:agile-delivery|bundle-release)\b", text)
+        assert not found, f"{name}: {found}"
+
+
+def test_build_spec_matches_the_hooks() -> None:
+    """v0.41.1: its branch passes pre-push, and it claims no network block the kit does not ship."""
+    text = kit_skills()["build-spec"]
+    assert "-b feat/<topic>" in text and "release/" not in text
+    assert "cannot reach the network" not in text
