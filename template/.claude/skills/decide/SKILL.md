@@ -7,6 +7,8 @@ description: "Write a short decision note before the owner chooses (build or not
 
 The owner decides, the AI prepares. Keep it to one page, high level, one idea per section. Check facts against the repo first and mark estimates as estimates.
 
+**Without the kit:** no board or templates needed. Write the note in the chat or any file and record the decision where the repo keeps them.
+
 ## Steps
 1. **Key facts.** 3 or 4 facts that frame the choice, each verified.
 2. **Open questions.** 1 to 3 quick questions about the owner's limits (time, budget, risk). Ask them once.
