@@ -39,6 +39,7 @@ for lang in python typescript other; do
   bash scripts/dev.sh help | grep -q "^Gates" || grep -q Gates <(bash scripts/dev.sh help)
   grep -q "^SDD_HOOKS=pre-commit,commit-msg,pre-push,post-merge" .sdd/config.env
   grep -q "^SDD_TRACEABILITY=true" .sdd/config.env
+  grep -q "^## How it works today" specs/SPEC.md
   echo "ok: $lang"
 done
 # Actions off: no workflow files, the setting is written, and the kit still checks itself
