@@ -32,4 +32,4 @@ Goal: a professional first impression. Someone opens the repo and understands it
 Run it every few releases, or when the docs and code baselines keep growing.
 
 ## See also
-One job per skill: `visual-docs` (docs size and look), `cli-design` (command lines), `deliver` (a refactor PR).
+One job per skill: `visual-docs` (docs size and look), `cli-design` (command lines), `build-spec` (a refactor PR).

@@ -5,6 +5,18 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.40.0
+
+Hand over more work, get a second opinion, and see your release at a glance.
+
+- New skill `autopilot`: give a goal and leave, it stops at your test environment.
+- One page shows all [delivery modes](template/docs/modes.md).
+- Renamed: `deliver` is now `build-spec`, `agile-delivery` is `ship-small`, `bundle-release` is `batch-build`.
+- New skill `release-overview`: one table of the coming release.
+- New skill `bold-review`: a bold-founder review of a plan before you spend.
+- New skill `ai-manifest`: an app's AI rules in plain words.
+- Docs now say consumer and consumer repo, with a short glossary.
+
 ## 0.39.0
 
 Every clickable mock now opens with one picture of the idea.
@@ -87,7 +99,7 @@ Fewer failed pushes for small releases. Every gate stays on; the work around the
 
 ## 0.31.2
 
-The kit's self-tests pass in an adopted repo.
+The kit's self-tests pass in a consumer repo.
 
 - The two tests that read the kit's own `AGENTS.md` and `CONSTITUTION.md` wording run in the kit source only.
 
@@ -258,7 +270,7 @@ Every branch gets a pull request: a workflow opens a draft at the first push. Re
 
 ## 0.15.1
 
-Baselines for old code are written at onboarding, so a fresh repo's CI passes and an adopting repo keeps its old findings on a list that only shrinks.
+Baselines for old code are written at onboarding, so a fresh repo's CI passes and a consumer repo keeps its old findings on a list that only shrinks.
 
 ## 0.15.0
 

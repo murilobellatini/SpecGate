@@ -1,12 +1,14 @@
 .claude/commands/spec.md
 .claude/settings.json
-.claude/skills/agile-delivery/SKILL.md
+.claude/skills/ai-manifest/SKILL.md
+.claude/skills/autopilot/SKILL.md
+.claude/skills/batch-build/SKILL.md
 .claude/skills/board/SKILL.md
-.claude/skills/bundle-release/SKILL.md
+.claude/skills/bold-review/SKILL.md
+.claude/skills/build-spec/SKILL.md
 .claude/skills/cli-design/SKILL.md
 .claude/skills/close/SKILL.md
 .claude/skills/decide/SKILL.md
-.claude/skills/deliver/SKILL.md
 .claude/skills/hooks/SKILL.md
 .claude/skills/issue-update/SKILL.md
 .claude/skills/issue/SKILL.md
@@ -14,7 +16,9 @@
 .claude/skills/mock/SKILL.md
 .claude/skills/mock/template.html
 .claude/skills/pick-model/SKILL.md
+.claude/skills/release-overview/SKILL.md
 .claude/skills/reverse-engineer/SKILL.md
+.claude/skills/ship-small/SKILL.md
 .claude/skills/spec/SKILL.md
 .claude/skills/tidy-up/SKILL.md
 .claude/skills/visual-docs/SKILL.md
@@ -115,4 +119,5 @@ tests/sdd/test_no_app_change.py
 tests/sdd/test_onboard.py
 tests/sdd/test_report_kit.py
 tests/sdd/test_semver.py
+tests/sdd/test_skill_names.py
 tests/sdd/test_writing_and_dedupe.py

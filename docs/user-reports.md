@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: User reports
-description: How users report problems, and how the owner sets up the web form.
+description: How consumers report problems, and how the owner sets up the web form.
 ---
 # User reports
 

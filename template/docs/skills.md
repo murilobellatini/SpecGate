@@ -8,7 +8,7 @@ title: Skills
 
 # Skills
 
-Plain-markdown work-process skills any AI coding tool can follow. Each is one folder with a `SKILL.md`, sparse and under 60 lines. The usual flow is spec, mock, decide, deliver, with hooks as the gate and visual-docs for diagrams.
+Plain-markdown work-process skills any AI coding tool can follow. Each is one folder with a `SKILL.md`, sparse and under 60 lines. The usual flow is spec, mock, decide, build-spec, with hooks as the gate and visual-docs for diagrams.
 
 One job per skill. Each ends with a **See also** line that names its neighbours, so nothing is said twice.
 
@@ -29,14 +29,18 @@ One job per skill. Each ends with a **See also** line that names its neighbours,
 | spec | Before building: PRD, mock, acceptance criteria, test strategy | [.claude/skills/spec](../.claude/skills/spec/SKILL.md) |
 | mock | Show the result (output, screenshots, clickable HTML) before any code | [.claude/skills/mock](../.claude/skills/mock/SKILL.md) |
 | decide | The owner faces a choice: options, recommendation, trade-offs; then an ADR in `docs/adr/` | [.claude/skills/decide](../.claude/skills/decide/SKILL.md) |
+| bold-review | Before spending money: a bold-founder review of a plan, pitch or money case | [.claude/skills/bold-review](../.claude/skills/bold-review/SKILL.md) |
+| ai-manifest | An app uses AI: write its guardrails, policy and tools, and show them in plain words | [.claude/skills/ai-manifest](../.claude/skills/ai-manifest/SKILL.md) |
 
 **Build and ship** (Make it and land it)
 
 | Skill | When to use it | Folder |
 |---|---|---|
-| deliver | After approval: small releases, tests, tags, status updates | [.claude/skills/deliver](../.claude/skills/deliver/SKILL.md) |
-| agile-delivery | The owner says "agile delivery": small releases, each tested and sent on to production without asking again | [.claude/skills/agile-delivery](../.claude/skills/agile-delivery/SKILL.md) |
-| bundle-release | Many cards at once: one compatible release, strict merge order, night retries | [.claude/skills/bundle-release](../.claude/skills/bundle-release/SKILL.md) |
+| build-spec | After approval: small releases, tests, tags, status updates | [.claude/skills/build-spec](../.claude/skills/build-spec/SKILL.md) |
+| ship-small | The owner says "ship-small": small releases, each tested and sent on to production without asking again | [.claude/skills/ship-small](../.claude/skills/ship-small/SKILL.md) |
+| batch-build | Many cards at once: one compatible release, strict merge order, night retries | [.claude/skills/batch-build](../.claude/skills/batch-build/SKILL.md) |
+| autopilot | The owner gives a goal and leaves: agents build and test, stops at the test environment. All [modes](modes.md) | [.claude/skills/autopilot](../.claude/skills/autopilot/SKILL.md) |
+| release-overview | "release overview": one short table of the coming release | [.claude/skills/release-overview](../.claude/skills/release-overview/SKILL.md) |
 | hooks | Install or debug the pre-push test gate | [.claude/skills/hooks](../.claude/skills/hooks/SKILL.md) |
 | worktree | One folder per card for parallel agents; the merge queue lands the PRs | [.claude/skills/worktree](../.claude/skills/worktree/SKILL.md) |
 | board | Run the work board: build what the owner approved into In Development, open PRs, merge green ones, keep cards current | [.claude/skills/board](../.claude/skills/board/SKILL.md) |

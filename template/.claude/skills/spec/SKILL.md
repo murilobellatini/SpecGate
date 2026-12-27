@@ -16,7 +16,7 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 4. **Acceptance criteria.** Given/When/Then, each naming the test that proves it. Write one `specs/releases/SPEC-vX.Y.Z.md` (template `TEMPLATE-SPEC.md`) with the same issue and version as the PRD, and list the tasks in both. Add a `Files:` line to the SPEC with the files and folders the work touches; it fills the card's `Files` field, so overlapping work is seen before agents start (skill `worktree`). Keep the pair in a draft PR; the check `scripts/checks/check_spec_pair.py` must pass.
 5. **Test strategy.** Per story: unit, end to end with fakes, or a manual check. Never spend money in tests. Name edge cases and failure paths.
 6. **Self-check.** Does every source requirement map to a story? Does any story break the `CONSTITUTION.md`? Is anything out of scope hiding in a story?
-7. **Ask once.** Send the mock plus the AC list and ask "go, change, or drop?". Each reply is one new round (`mock2`, `mock3`) with three bullets on what changed; keep what the owner liked. Plan small releases, each testable on its own. On "go", hand over to the `deliver` skill. Never write code before the go.
+7. **Ask once.** Send the mock plus the AC list and ask "go, change, or drop?". Each reply is one new round (`mock2`, `mock3`) with three bullets on what changed; keep what the owner liked. Plan small releases, each testable on its own. On "go", hand over to the `build-spec` skill. Never write code before the go.
 
 ## Output
 - `specs/releases/PRD-vX.Y.Z.md` (PRD and tasks)
@@ -24,4 +24,4 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 - an updated `docs/reference/scope-check.md` when a source document exists
 
 ## See also
-One job per skill: `mock` (show it first), `decide` (a choice), `deliver` (after the go).
+One job per skill: `mock` (show it first), `decide` (a choice), `build-spec` (after the go).
