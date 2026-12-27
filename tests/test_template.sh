@@ -113,5 +113,7 @@ for from in v0.39.0 "$tag"; do
   python3 -m pytest -q tests/sdd/test_skill_names.py
   echo "ok: update from $from"
 done
+# the two-minute demo: blocked without a recorded yes, then passed
+bash "$here/tests/test_demo.sh"
 # install.sh on a company server: stops before the yes, then talks to that host only
 bash "$here/tests/test_install.sh"

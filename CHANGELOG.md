@@ -5,6 +5,12 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.42.0
+
+See the gate work in under two minutes: `bash scripts/demo/run.sh`, offline, with no GitHub account.
+
+- The demo shows the build check blocking work with no recorded yes, then passing. All data is made up.
+
 ## 0.41.1
 
 Fixes for the kit update, the hooks and the skills. The README now says what the gates really do. On 0.41.0 or older, set `_src_path` to the GitHub URL and commit before updating.

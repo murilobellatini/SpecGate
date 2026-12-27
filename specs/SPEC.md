@@ -15,6 +15,7 @@ SpecGate copies a template into a repo: a GitHub board, agent rules, skills, git
 
 | Release | PRD | SPEC |
 |---|---|---|
+| v0.42.0 | [PRD](releases/PRD-v0.42.0.md) | [SPEC](releases/SPEC-v0.42.0.md) |
 | v0.41.1 | [PRD](releases/PRD-v0.41.1.md) | [SPEC](releases/SPEC-v0.41.1.md) |
 | v0.41.0 | [PRD](releases/PRD-v0.41.0.md) | [SPEC](releases/SPEC-v0.41.0.md) |
 | v0.40.0 | [PRD](releases/PRD-v0.40.0.md) | [SPEC](releases/SPEC-v0.40.0.md) |

@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.41.1)
+![SpecGate](docs/assets/banners/hero.svg?v=0.42.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -65,6 +65,8 @@ Every change takes six steps. You decide at three gates; the AI does the rest. T
 ![Delivery loop](docs/assets/diagrams/delivery-loop.svg)
 
 ## Try the skills
+
+First see it work, offline: [the two-minute demo](docs/demo/README.md).
 
 In Claude Code, five skills as a plugin: `spec`, `mock`, `decide`, `bold-review`, `ai-manifest`. No board and no gates.
 
