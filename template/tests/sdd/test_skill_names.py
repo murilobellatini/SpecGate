@@ -17,7 +17,8 @@ def kit_skills() -> dict[str, str]:
 def test_new_and_renamed_skills_ship() -> None:
     """AC1: new and renamed skills exist, the old names are gone."""
     skills = {p.name for p in (ROOT / ".claude" / "skills").iterdir() if p.is_dir()}
-    assert {"autopilot", "bold-review", "release-overview", "ai-manifest", "build-spec", "ship-small", "batch-build"} <= skills
+    new = {"autopilot", "bold-review", "release-overview", "ai-manifest"}
+    assert new | {"build-spec", "ship-small", "batch-build"} <= skills
     assert not {"deliver", "agile-delivery", "bundle-release"} & skills
 
 
