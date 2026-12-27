@@ -1,5 +1,5 @@
 {
-  "name": "specgate",
+  "name": "specgate-kit",
   "description": "SpecGate skills as a Claude Code plugin: try them without the kit.",
   "owner": { "name": "Murilo Bellatini", "url": "https://github.com/murilobellatini" },
   "plugins": [

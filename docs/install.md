@@ -11,7 +11,7 @@ Five skills, no board or gates:
 
 ```text
 /plugin marketplace add murilobellatini/SpecGate
-/plugin install specgate-skills@specgate
+/plugin install specgate-skills@specgate-kit
 ```
 
 ## Add the gates
