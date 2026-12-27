@@ -7,6 +7,12 @@ description: One SPEC per release, listed here.
 
 SpecGate's own specs. They stay here and are not shipped. New work gets a PRD and a SPEC under `specs/releases/` before it is built, in a draft PR.
 
+## How it works today
+
+SpecGate copies a template into a repo: a GitHub board, agent rules, skills, git hooks and CI checks. The owner approves at three gates, a build needs a PRD and SPEC pair, and `copier update` brings new versions. Skill `close` updates this with each release.
+
+## Releases
+
 | Release | PRD | SPEC |
 |---|---|---|
 | v0.40.0 | [PRD](releases/PRD-v0.40.0.md) | [SPEC](releases/SPEC-v0.40.0.md) |
