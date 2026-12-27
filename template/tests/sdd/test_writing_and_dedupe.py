@@ -323,9 +323,9 @@ def test_sequence_check_follows_the_logic_folders(tmp_path: Path) -> None:
     assert cs.problem([folder + "engine.py", "specs/a.md"], tmp_path) == ""
 
 
-# Tests of the kit's own wording run in the kit source only; an adopted repo edits AGENTS.md and CONSTITUTION.md.
+# Tests of the kit's own wording run in the kit source only; a consumer repo edits AGENTS.md and CONSTITUTION.md.
 KIT_SOURCE = (Path(__file__).resolve().parents[3] / "copier.yml").exists()
-kit_only = pytest.mark.skipif(not KIT_SOURCE, reason="reads the kit's own wording, which an adopted repo edits")
+kit_only = pytest.mark.skipif(not KIT_SOURCE, reason="reads the kit's own wording, which a consumer repo edits")
 
 
 @kit_only
@@ -375,7 +375,7 @@ def test_board_read_is_cached_and_the_limit_is_recognised(monkeypatch: object) -
 
 
 def test_existing_repo_fixes(tmp_path: Path) -> None:
-    """Adopting repos: a No PRD line skips the pair, docs findings can be baselined, the banner text matches."""
+    """Consumer repos: a No PRD line skips the pair, docs findings can be baselined, the banner text matches."""
     import check_docs as cd  # noqa: PLC0415
     import check_spec_pair as sp  # noqa: PLC0415
 

@@ -32,4 +32,4 @@ Working alone on one card: stay in the main folder, no worktree.
 - Never leave a worktree behind: `git worktree prune` lists stale ones.
 
 ## See also
-One job per skill: `board` (which card next), `close` (landing), `bundle-release` (many cards at once), `pick-model` (the model per sub-agent).
+One job per skill: `board` (which card next), `close` (landing), `batch-build` (many cards at once), `pick-model` (the model per sub-agent).

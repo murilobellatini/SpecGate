@@ -18,4 +18,4 @@ Hooks live in the repo (`scripts/hooks/`), so every clone and every AI tool gets
 7. **Secrets:** never commit `.env` or keys; tests must not reach the network or a real key.
 
 ## See also
-One job per skill: `deliver` (when to test and push), `close` (landing).
+One job per skill: `build-spec` (when to test and push), `close` (landing).

@@ -1,9 +1,9 @@
 ---
-name: bundle-release
+name: batch-build
 type: Skill
-description: Ship several cards as one compatible release, with a strict merge order, few parallel agents and night retries. Use when the owner approves many cards at once or wants a deadline release.
+description: Ship several cards as one compatible release, with a strict merge order, few parallel agents and night retries. Use when the owner approves many cards at once or wants a deadline release, or says "batch-build".
 ---
-# bundle-release: many cards, one release, retried until done
+# batch-build: many cards, one release, retried until done
 
 Each card is its own PR; together they make one release that works. The owner approves the cards in chat, you plan and run.
 
@@ -29,4 +29,4 @@ Each card is its own PR; together they make one release that works. The owner ap
 Tell the owner in one message: what merged with versions, what is left, what needs their eyes. Publishing stays the owner's step.
 
 ## See also
-One job per skill: `deliver` (one card), `close` (landing), `board` (columns and order), `worktree` (one folder per card).
+One job per skill: `build-spec` (one card), `close` (landing), `board` (columns and order), `worktree` (one folder per card).

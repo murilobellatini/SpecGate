@@ -4,7 +4,7 @@
 Usage: python scripts/check_brand.py [--fix]
 Scans tracked *.md, *.md.jinja, *.json and *.svg. Skipped: fenced code, inline code, link targets, URLs, `gh:` references and
 path-like tokens (`specgate/`, `.specgate`). Exit 1 with file:line for each lowercase use; --fix rewrites them. specgate's own check
-(not shipped to repos that use the kit).
+(not shipped to consumer repos).
 """
 
 from __future__ import annotations

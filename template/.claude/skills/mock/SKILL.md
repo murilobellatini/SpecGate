@@ -15,7 +15,7 @@ Challenge the idea with a mock. It is cheap to change and fast to decide. Nothin
 4. **Check it yourself.** Open `<mock>.html#test` in a browser: the title says `TEST OK` or lists what overflows. Then look at a rendered image of each step: fix overlap, cut-off and wrapped text before sending. `scripts/dev.sh check` fails a mock whose engine is not the template's (`check_mock.py`).
 4b. **Design review, before the owner.** Gate first: the mock looks like the real app, and each existing user journey is marked covered, changed, untouched or conflict. Then a strong model reviews it in the style of Steve Jobs (fewest words, one obvious action; a style reference, not an endorsement) and checks the design rules below. Up to 3 rounds, the owner may set the number. Its advice is never approval.
 5. **Iterate.** Each reply is one new round in a new file (`mock2`, `mock3`). Say in three bullets what changed. Keep what the owner liked.
-6. **Decide.** On "go" or "you decide", pick one and hand over to the `deliver` skill, with the approved mock path in the brief.
+6. **Decide.** On "go" or "you decide", pick one and hand over to the `build-spec` skill, with the approved mock path in the brief.
 
 ## Design rules
 - Readable at a glance: no button label on two lines.

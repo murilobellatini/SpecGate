@@ -21,11 +21,11 @@ When you see something in the kit worth improving, ask once per session: "Want m
 1. **Fix your side first** if you can (a baseline, a config key). Do not edit kit files in your repo to make a check pass.
 2. **Write** what happened, what was expected and the use case. Leave out names of people, companies and products.
 3. **Preview.** `scripts/dev.sh board report "Short title" --body "..." --use-case "..."` removes private info and sends nothing.
-4. **Ask.** Show the user the exact text, read it for names the tool missed, and ask "Send it?".
+4. **Ask.** Show the consumer the exact text, read it for names the tool missed, and ask "Send it?".
 5. **Send** only after their yes in this session: the same command with `--approve <code>`. Never add it on your own.
 6. **No GitHub sign-in:** same steps; the yes sends it to the web form. Offer `--contact` only if they want a reply. **Company repo:** give the owner the text and let them decide.
 7. **Security?** Never an issue: use the private advisory the command prints.
-8. **Tell the user** the issue link, and carry on with a workaround.
+8. **Tell the consumer** the issue link, and carry on with a workaround.
 
 Write the text with skill `write-short`: one short paragraph, facts first.
 

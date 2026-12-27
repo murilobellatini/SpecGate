@@ -1,11 +1,11 @@
 ---
-name: agile-delivery
+name: ship-small
 type: Skill
-description: Ship small releases so finished work is never stranded by a usage or token limit, each one on to production once tests pass. Use when the owner asks for "agile delivery".
+description: Ship small releases so finished work is never stranded by a usage or token limit, each one on to production once tests pass. Use when the owner says "ship-small" or "agile delivery".
 ---
-# agile-delivery: every testable slice lands
+# ship-small: every testable slice lands
 
-Every time a slice is testable, it lands on the test environment as a minor or patch release with a short "what to test" list. Then it goes on to production without asking again. Use it only when the owner says "agile delivery". The default goes all the way to production; "INT only" stops at the test environment.
+Every time a slice is testable, it lands on the test environment as a minor or patch release with a short "what to test" list. Then it goes on to production without asking again. Use it only when the owner says "ship-small" or "agile delivery". The default goes all the way to production; "INT only" stops at the test environment.
 
 ## Steps
 1. **Spec first** for anything big (skill `spec`); merge the specs to `main` at once.
@@ -29,4 +29,4 @@ The repo names its own environments and deploy command in its docs; use those wo
 Ask again before production, except when the owner said "INT only". Call a release live on trust.
 
 ## See also
-One job per skill: `deliver` (the build steps), `close` (merge and release), `bundle-release` (many cards at once), `worktree` (one folder per card).
+One job per skill: `build-spec` (the build steps), `close` (merge and release), `batch-build` (many cards at once), `worktree` (one folder per card).

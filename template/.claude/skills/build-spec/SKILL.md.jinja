@@ -1,9 +1,9 @@
 ---
-name: deliver
+name: build-spec
 type: Skill
-description: Deliver an approved spec in small releases, keeping the owner up to date, in isolation, with production only when approved. Use after the spec skill got a "go".
+description: Deliver an approved spec in small releases, keeping the owner up to date, in isolation, with production only when approved. Use after the spec skill got a "go", or when the owner says "build-spec" or "deliver".
 ---
-# deliver: small releases, always visible
+# build-spec: small releases, always visible
 
 Ship thin slices of an approved spec, one release at a time. The owner sees progress after every slice and can stop at any point.
 
@@ -34,4 +34,4 @@ Work on `feat/<topic>` or `fix/<topic>` from `main`. Commit subjects follow `typ
 Spec and PRD tasks ticked, every AC names a passing test, release notes in `CHANGELOG.md`.
 
 ## See also
-One job per skill: `spec` (before), `close` (landing), `bundle-release` (many cards at once).
+One job per skill: `spec` (before), `close` (landing), `batch-build` (many cards at once).

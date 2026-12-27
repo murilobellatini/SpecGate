@@ -2,7 +2,7 @@
 """Tell SpecGate about a kit problem or an idea, as an issue on the SpecGate repo (public).
 
 Usage: python scripts/board/report_kit.py "Short title" --body "What happened" [--use-case "What you were doing"] [--contact "name or email"] [--approve CODE] [--new]
-Without --approve it only shows the text: private info removed, nothing sent or searched. Never add --approve without the user's yes
+Without --approve it only shows the text: private info removed, nothing sent or searched. Never add --approve without the consumer's yes
 to that exact text in this session. Adds the kit version and language. Refuses security problems (report those privately).
 Sends nothing unless SDD_DATA_MODE=open in .sdd/config.env: a company repo (or one not asked yet) keeps its text in-house.
 With no GitHub sign-in the yes sends it to the web form; the owner reads it before it goes public. --contact goes to the form only.
@@ -157,7 +157,7 @@ def main(argv: list[str]) -> int:
             if contact:
                 print(f"Contact, private to SpecGate's owner: {contact}")
             print("Goes to SpecGate's owner, who reads it before it is public. Send it?")
-        print(f"(agent: only after the user's yes, add --approve {code})")
+        print(f"(agent: only after the consumer's yes, add --approve {code})")
         return 0
     if not github:
         return send_form(f"{title}\n\n{report}", use_case, contact)

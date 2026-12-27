@@ -134,7 +134,7 @@ def apply(step: Step) -> None:
 
 
 def release_title(tag: str) -> str:
-    """Return the PRD title at the tag; the tag name when the tag has no PRD (a repo that adopted the kit later)."""
+    """Return the PRD title at the tag; the tag name when the tag has no PRD (a consumer repo that took the kit later)."""
     try:
         text = sh("git", "show", f"{tag}:specs/releases/PRD-{tag}.md")
     except RuntimeError:

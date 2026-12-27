@@ -1,5 +1,5 @@
 name: User report
-# Reports from kit users get a label and a card on the public board.
+# Reports from consumers get a label and a card on the public board.
 on:
   issues:
     types: [opened]
