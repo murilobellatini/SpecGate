@@ -81,6 +81,9 @@ after="$(grep '^_commit:' .copier-answers.yml)"
 rejects="$(find . -name '*.rej' -not -path './.git/*')"
 [ -z "$rejects" ] || { echo "update from $tag left rejects: $rejects"; exit 1; }
 if grep -rInE '^(<<<<<<<|>>>>>>>) ' . --exclude-dir=.git; then echo "update from $tag left conflict markers"; exit 1; fi
+python3 scripts/checks/check_consistency.py
+python3 scripts/ci/releases.py check
+python3 -m pytest -q tests/sdd
 echo "ok: update from $tag"
 # install.sh on a company server: stops before the yes, then talks to that host only
 bash "$here/tests/test_install.sh"

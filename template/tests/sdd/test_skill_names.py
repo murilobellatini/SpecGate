@@ -11,7 +11,12 @@ def kit_skills() -> dict[str, str]:
     """Return the text of every skill the kit owns (a project's own skills are not judged)."""
     owned = (ROOT / ".sdd" / "kit-files.txt").read_text()
     names = re.findall(r"^\.claude/skills/([^/]+)/SKILL\.md$", owned, re.MULTILINE)
-    return {name: next((SKILLS / name).glob("SKILL.md*")).read_text() for name in names}
+    texts = {}
+    for name in names:
+        found = sorted((SKILLS / name).glob("SKILL.md*"))
+        assert found, f"kit skill {name} is missing"
+        texts[name] = found[0].read_text()
+    return texts
 
 
 def test_new_and_renamed_skills_ship() -> None:
@@ -47,7 +52,7 @@ def test_see_also_names_existing_skills() -> None:
 def test_verify_skill_is_read_only_and_has_three_verdicts() -> None:
     """v0.41.0: verify ships, gives one of three verdicts and never edits."""
     text = kit_skills()["verify"]
-    assert all(verdict in text for verdict in ("met", "not met", "cannot tell"))
+    assert all(verdict in text for verdict in ("**met:**", "**not met:**", "**cannot tell:**"))
     assert "Edit code, tests or the spec" in text.partition("## Never")[2]
 
 
