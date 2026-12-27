@@ -5,15 +5,25 @@ description: Install, onboarding choices and updates.
 ---
 ![install](assets/banners/install.svg)
 
+## Try the skills
+
+Five skills, no board or gates:
+
+```text
+/plugin marketplace add murilobellatini/SpecGate
+/plugin install specgate-skills@specgate-kit
+```
+
+## Add the gates
+
 One command copies the template, creates the board and installs the hooks. It checks your tools first and installs what is missing.
 
 ![install](assets/diagrams/install.svg)
-
 ```bash
 curl -fsSL https://raw.githubusercontent.com/murilobellatini/SpecGate/main/install.sh | bash
 ```
 
-The installer needs `git`, `python3` and `gh`. It signs you in with the project scope, installs Copier (pipx, uv or pip), copies the template and sets up your packages. It never uses `sudo`. Add `--dry-run` to see every step, or read [install.sh ↗](https://github.com/murilobellatini/SpecGate/blob/main/install.sh) first.
+It needs `git`, `python3` and `gh`, and never uses `sudo`. Add `--dry-run` to see every step, or read [install.sh ↗](https://github.com/murilobellatini/SpecGate/blob/main/install.sh) first.
 
 Then add the repo secret `BOARD_TOKEN` (repo and project scopes) so CI can read and move the board.
 
@@ -55,7 +65,7 @@ Onboarding builds the board on your git host, never copies one: the same fields,
 Views are built by API on github.com, Enterprise Cloud and Server 3.20+ (there, delete `View 1` by hand); before 3.20 four steps are printed. Tested live on github.com only; Enterprise Cloud and Server only with a fake `gh`.
 
 <details>
-<summary><b>Install by hand</b></summary>
+<summary><b>Install by hand, with or without prompts</b></summary>
 
 ```bash
 gh auth refresh -s project
@@ -65,10 +75,7 @@ copier copy --trust gh:murilobellatini/SpecGate .
 python3 scripts/setup/onboard.py
 ```
 
-</details>
-
-<details>
-<summary><b>Answer the questions without a prompt</b></summary>
+Answer the questions without a prompt:
 
 ```bash
 copier copy --trust gh:murilobellatini/SpecGate . \
@@ -76,8 +83,6 @@ copier copy --trust gh:murilobellatini/SpecGate . \
   -d language=typescript -d test_cmd="npm test" -d gate_mode=chat \
   -d traceability=true -d hooks=pre-push -d hooks=commit-msg
 ```
-
-`language` only picks default lint, type and test commands. Change them in `.sdd/config.env`.
 
 </details>
 

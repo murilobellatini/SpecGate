@@ -5,6 +5,18 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.41.0
+
+Try five SpecGate skills in Claude Code before adding the gates. A new skill checks whether the code does what the spec says.
+
+- Plugin: `spec`, `mock`, `decide`, `bold-review` and `ai-manifest`, with no board or hooks.
+- New skill `verify`: met, not met or cannot tell, per acceptance criterion. Advice only.
+- `spec` asks at most 3 questions, only when the answer changes a criterion.
+- `specs/SPEC.md` says how the product works today, and `close` keeps it current.
+- `autopilot` reports tokens spent against estimate. It sets no cap.
+- A test now checks every kit skill's name, description and "See also".
+- Fixed: a broken update path now fails our template test.
+
 ## 0.40.0
 
 Hand over more work, get a second opinion, and see your release at a glance.

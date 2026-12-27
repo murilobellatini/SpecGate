@@ -1,0 +1,14 @@
+{
+  "name": "specgate-kit",
+  "description": "SpecGate skills as a Claude Code plugin: try them without the kit.",
+  "owner": { "name": "Murilo Bellatini", "url": "https://github.com/murilobellatini" },
+  "plugins": [
+    {
+      "name": "specgate-skills",
+      "description": "Five SpecGate skills: spec, mock, decide, bold-review and ai-manifest. No board, hooks or gates.",
+      "source": "./template/.claude/skills",
+      "strict": false,
+      "skills": ["./bold-review", "./ai-manifest", "./decide", "./mock", "./spec"]
+    }
+  ]
+}

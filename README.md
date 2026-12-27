@@ -1,6 +1,6 @@
 <div align="center">
 
-![SpecGate](docs/assets/banners/hero.svg?v=0.40.0)
+![SpecGate](docs/assets/banners/hero.svg?v=0.41.0)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/murilobellatini/SpecGate/test.yml?label=CI&logo=githubactions&logoColor=white)](https://github.com/murilobellatini/SpecGate/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/murilobellatini/SpecGate?sort=semver&logo=github&cacheSeconds=300)](https://github.com/murilobellatini/SpecGate/releases)
@@ -12,7 +12,7 @@
 A project board, agent rules, gates and releases, installed in one command.
 The agent does the work. You say yes.
 
-[Install](#install) · [How it works](docs/how-it-works.md) · [Gate modes](docs/gate-modes.md) · [FAQ](docs/faq.md)
+[Try the skills](#try-the-skills) · [Add the gates](#add-the-gates) · [How it works](docs/how-it-works.md) · [Gate modes](docs/gate-modes.md) · [FAQ](docs/faq.md)
 
 </div>
 
@@ -22,11 +22,11 @@ The agent does the work. You say yes.
 
 ![What each tool covers: SpecGate covers spec writing, board, gates, approval, releases and updates](docs/assets/diagrams/compare.svg)
 
-Other tools help you write the spec. SpecGate keeps the agent inside it, and proves it with code. [The details](docs/compare.md)
+Others help write the spec. SpecGate keeps the agent inside it. [The details](docs/compare.md)
 
 ## Why SpecGate
 
-AI agents are fast and sure of themselves. Without a process they build the wrong thing and close their own tickets. SpecGate checks a small, strict process with code.
+Without a process, AI agents build the wrong thing and close their own tickets.
 
 - **No spec, no code.** Every ask becomes an issue and a PRD plus SPEC pair, reviewed before any build.
 - **Three gates, decided by you.** Idea, spec, done. A build without your recorded yes fails in the git hook and in CI.
@@ -36,8 +36,6 @@ AI agents are fast and sure of themselves. Without a process they build the wron
 - **Updatable.** `copier update` brings new versions and keeps your edits. A clash opens a Critical issue.
 
 ## Built on GitHub
-
-SpecGate wires together what GitHub already has.
 
 <details>
 <summary><b>What it uses on GitHub</b></summary>
@@ -58,7 +56,7 @@ SpecGate wires together what GitHub already has.
 
 ## How it works
 
-SpecGate sits between your AI tools and your repo. It gives them the rules and checks their work with code.
+It gives your AI tools the rules and checks their work.
 
 ![Architecture](docs/assets/diagrams/architecture.svg)
 
@@ -66,7 +64,15 @@ Every change takes six steps. You decide at three gates; the AI does the rest. T
 
 ![Delivery loop](docs/assets/diagrams/delivery-loop.svg)
 
-## Install
+## Try the skills
+
+In Claude Code, five skills as a plugin: `spec`, `mock`, `decide`, `bold-review`, `ai-manifest`. No board and no gates.
+
+```text
+/plugin install specgate-skills --marketplace murilobellatini/SpecGate
+```
+
+## Add the gates
 
 Copy this into your AI coding tool, inside the repo:
 
@@ -80,7 +86,7 @@ To update later, copy this:
 Update SpecGate here: run `scripts/dev.sh update`, fix any conflicts it lists, and tell me what is new.
 ```
 
-No AI? Run the `curl` command yourself, no flags. It asks if the repo is a company one ([what leaves](docs/install.md#what-leaves-your-machine)), then copies the template, creates the board and installs the hooks, without `sudo`.
+No AI? Run the `curl` command without flags; it asks first ([what leaves](docs/install.md#what-leaves-your-machine)). No `sudo`.
 
 ## Read more
 
