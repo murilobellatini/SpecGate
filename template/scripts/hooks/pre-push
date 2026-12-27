@@ -15,6 +15,13 @@ docs_only() {
   files="$(git diff --name-only "$base" "$1" 2>/dev/null)" || return 1
   [ -n "$files" ] && ! grep -qvE '\.md$|^specs/|^docs/' <<<"$files"
 }
+# A tag points at commits a branch push already checked: nothing to judge on a tag-only push.
+if [ -n "$REFS" ] && ! awk '{print $3}' <<<"$REFS" | grep -qv '^refs/tags/'; then
+  ok "only tags pushed: branch checks skipped"
+  printf '%s\n' "$REFS" | legacy_chain pre-push "$@" || stop "the repo's earlier pre-push hook failed, push blocked"
+  summary
+  exit
+fi
 docs=1; refs=0
 while read -r _ local_sha remote_ref remote_sha; do
   refs=$((refs + 1)); docs_only "$local_sha" "$remote_sha" || docs=0

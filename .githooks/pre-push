@@ -2,9 +2,14 @@
 # specgate's own pre-push: the same no-hidden-work, docs and release-notes checks the template ships.
 set -e
 # Every release needs a PR: no direct push of a branch to main (tags are fine).
+refs=0; other=0
 while read -r _ _ remote_ref _; do
+  refs=$((refs + 1))
+  case "$remote_ref" in refs/tags/*) ;; *) other=1 ;; esac
   [ "$remote_ref" = "refs/heads/main" ] && [ "${ALLOW_MAIN_PUSH:-0}" != "1" ] && { echo "pre-push: do not push to main. Use a branch and a pull request."; exit 1; }
 done
+# A tag-only push (a release tag, maybe from an older branch) needs no branch checks.
+[ "$refs" -gt 0 ] && [ "$other" = 0 ] && exit 0
 python3 scripts/check_brand.py
 python3 template/scripts/checks/check_versions.py
 python3 template/scripts/checks/check_okf.py

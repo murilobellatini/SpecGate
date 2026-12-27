@@ -11,6 +11,7 @@ for sub in ("board", "checks", "lib"):
 import check_code  # noqa: E402
 import check_kit_files as kf  # noqa: E402
 import check_semver as cs  # noqa: E402
+import open_pr  # noqa: E402
 import start_card  # noqa: E402
 
 
@@ -65,3 +66,30 @@ def test_start_stops_at_the_first_failure(monkeypatch: pytest.MonkeyPatch) -> No
 def test_start_needs_its_arguments() -> None:
     """Without an estimate or the spec paths, it prints the usage and does nothing."""
     assert start_card.main(["T", "--body", "B"]) == 2
+
+
+@pytest.mark.parametrize(
+    ("subjects", "title"),
+    [
+        (["chore: bump", "fix: a", "feat: b"], "feat: b"),
+        (["docs: c", "fix(x): a"], "fix(x): a"),
+        (["test: newest", "docs: older"], "test: newest"),
+    ],
+)
+def test_pr_title_takes_the_highest_ranking_commit(monkeypatch: pytest.MonkeyPatch, subjects: list[str], title: str) -> None:
+    """v0.41.1: feat outranks fix, fix outranks the rest, whatever came last."""
+    made: list[str] = []
+
+    def fake(*args: str) -> str:
+        if args[:2] == ("git", "rev-parse"):
+            return "feat/x"
+        if args[:3] == ("gh", "pr", "list"):
+            return "0"
+        if args[:2] == ("git", "log"):
+            return "\n".join(subjects[:1] if "-1" in args else subjects)
+        made.append(args[args.index("--title") + 1])
+        return ""
+
+    monkeypatch.setattr(open_pr, "run", fake)
+    assert open_pr.main() == 0
+    assert made == [title]

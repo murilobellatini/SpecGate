@@ -36,6 +36,7 @@
 .github/main-ruleset.json
 .github/prompts/spec.prompt.md
 .github/pull_request_template.md
+.sdd/kit-extras.txt
 AGENTS.md
 CONSTITUTION.md
 scripts/README.md
@@ -121,4 +122,5 @@ tests/sdd/test_onboard.py
 tests/sdd/test_report_kit.py
 tests/sdd/test_semver.py
 tests/sdd/test_skill_names.py
+tests/sdd/test_update_kit.py
 tests/sdd/test_writing_and_dedupe.py

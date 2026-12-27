@@ -2,7 +2,7 @@
   {"id": "how", "icon": "loop", "title": "How it works", "subtitle": "Six columns, three gates, one yes at a time"},
   {"id": "install", "icon": "check", "title": "Install in 5 minutes", "subtitle": "One command to copy, one to onboard"},
   {"id": "modes", "icon": "shield", "title": "Who moves the cards", "subtitle": "chat, manual or off"},
-  {"id": "enforced", "icon": "alert", "title": "Enforced by code", "subtitle": "Every rule has a check that fails the build"},
+  {"id": "enforced", "icon": "alert", "title": "Enforced by code", "subtitle": "Every rule and the check behind it"},
   {"id": "traceability", "icon": "search", "title": "Traceability", "subtitle": "Every criterion, its test and its release"},
   {"id": "cli", "icon": "wrench", "title": "One command", "subtitle": "scripts/dev.sh, grouped and readable"},
   {"id": "split", "icon": "layers", "title": "Kit and your repo", "subtitle": "What SpecGate ships, what you own, what stays here"},

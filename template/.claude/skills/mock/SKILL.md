@@ -7,7 +7,7 @@ description: "Show the result before any code: sample output, screenshots or a c
 
 Challenge the idea with a mock. It is cheap to change and fast to decide. Nothing is built before the owner says go.
 
-**Without the kit:** use the `template.html` next to this file, open it with `#test` yourself, show the mock in chat and skip the checks and SPEC.
+**Without the kit:** use the `template.html` next to this file, open it with `#test` yourself, show the mock in chat and skip the checks and SPEC. There is no `build-spec` skill: build directly after the go.
 
 ## Steps
 0. **Overview first.** The first screen of a clickable mock is one picture of the idea, not the app: title, one line, three boxes consumer → new thing → result, 2 or 3 moments of use, a legend (green new, grey exists). At most 90 words. Copy the `overview` example in the template and change only its words. `check_mock.py` enforces it.
