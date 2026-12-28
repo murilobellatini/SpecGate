@@ -29,7 +29,7 @@ A rule nothing enforces is a wish. Each rule has a check. Your yes is [not a loc
 | Onboard and update check post-merge; a failure opens an issue | `check_post_merge.py` | `dev.sh postmerge` |
 | Cards list files; agents planned by them | `require_worktree.py` | Claude Code hook |
 | Python: data classes, no `dict[str, Any]`, tuple constants | `check_shapes.py` and its baseline | pre-push, CI |
-| No copies, no dead code, no huge files (any language) | `check_dry.py` and its baselines | pre-push, CI |
+| No copies, dead code or huge files | `check_dry.py` | pre-push, CI |
 | Logic changes ship a sequence diagram | `check_sequence.py` | pre-push, CI |
 | An Estimate before building, an Actual before Acceptance, a ratio per card | `effort.py`, `board move` | every move |
 | Help, paths, skill counts and checks agree with the code | `check_consistency.py` | pre-push, CI |
