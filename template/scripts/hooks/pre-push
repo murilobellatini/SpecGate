@@ -5,6 +5,8 @@ case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 hook_enabled pre-push || exit 0
 cd "$(git rev-parse --show-toplevel)" || exit 1
+# Git hands hooks GIT_DIR and friends: left set, a test that makes its own repo would write into this one.
+unset $(git rev-parse --local-env-vars)
 stop() { fail "$1"; summary; exit 1; }
 step pre-push
 REFS="$(cat)"  # the refs git sends on standard input, kept for the earlier hook too

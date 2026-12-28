@@ -11,6 +11,7 @@ Copied and unused code can no longer grow, in any language.
 
 - New `check_dry.py`: copied blocks, unused files and names, long files.
 - Old findings sit on a baseline that only shrinks.
+- Tests run from a pre-push hook can no longer write into your repo.
 
 ## 0.41.1
 
