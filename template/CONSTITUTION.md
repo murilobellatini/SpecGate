@@ -14,6 +14,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Estimate and actual:** a card has an `Estimate:` line before In Development and an `Actual:` line before Acceptance, so estimates improve (`scripts/dev.sh board effort`).
 - **Flow drawn:** every change to `src/` logic ships with an updated Mermaid sequence diagram in its SPEC, in one colour code: green new, yellow changed, grey unchanged, red removed. Doc-only changes need none (`check_sequence.py`).
 - **Typed data, not loose shapes:** data classes instead of `dict[str, Any]` and tuple returns, `Literal` types or enums for fixed words (status, severity, action), and `tuple` or `frozenset` for constants that never change. The code reads like its domain. Python: enforced by `check_shapes.py`, old uses on a baseline that only shrinks. Other languages: onboarding opens an issue to add the same check.
+- **No copies, no dead code:** shared code lives in one place, unused code is deleted, a file stays under 300 lines. Any language; old findings sit on a baseline that only shrinks.
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never a paid API.
 - **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risk.
@@ -82,6 +83,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Estimate before building, actual before Acceptance | `effort.py`, `transition.py` |
 | The kit agrees with itself: help, paths, skill counts, checks named | `check_consistency.py` |
 | Typed data: no `dict[str, Any]`, no tuple returns, constants as tuples (Python) | `check_shapes.py` and `.sdd/shapes-baseline.txt` |
+| No copied code, no dead code or files, no huge files (any language) | `check_dry.py` and its baselines |
 | Decisions as ADRs, numbered, with a status and in the index | `check_adr.py`, skill `decide` |
 | New issues cite related ADRs, PRDs and SPECs | `new_issue.py` with `context.py` |
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |

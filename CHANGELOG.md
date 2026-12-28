@@ -5,6 +5,13 @@ description: One entry per release; the newest entry is the release notes.
 ---
 # Changelog
 
+## 0.43.0
+
+Copied and unused code can no longer grow, in any language.
+
+- New `check_dry.py`: copied blocks, unused files and names, long files.
+- Old findings sit on a baseline that only shrinks.
+
 ## 0.41.1
 
 Fixes for the kit update, the hooks and the skills. The README now says what the gates really do. On 0.41.0 or older, set `_src_path` to the GitHub URL and commit before updating.

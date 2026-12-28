@@ -62,6 +62,7 @@ scripts/checks/check_code.py
 scripts/checks/check_commit_msg.py
 scripts/checks/check_consistency.py
 scripts/checks/check_docs.py
+scripts/checks/check_dry.py
 scripts/checks/check_external.py
 scripts/checks/check_kit_files.py
 scripts/checks/check_links.py
@@ -111,6 +112,7 @@ tests/sdd/test_board_views.py
 tests/sdd/test_brand.py
 tests/sdd/test_clean_branches.py
 tests/sdd/test_data_check.py
+tests/sdd/test_dry.py
 tests/sdd/test_git_env.py
 tests/sdd/test_green_cache.py
 tests/sdd/test_kit_files.py

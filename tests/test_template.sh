@@ -41,6 +41,7 @@ for lang in python typescript other; do
   python3 scripts/checks/check_consistency.py
   # the first local run writes the baselines (CI refuses to, so unset it here)
   env -u CI python3 scripts/checks/check_shapes.py
+  env -u CI python3 scripts/checks/check_dry.py
   env -u CI python3 scripts/checks/check_code.py docstrings
   env -u CI python3 scripts/checks/check_code.py nesting
   python3 scripts/checks/check_external.py
