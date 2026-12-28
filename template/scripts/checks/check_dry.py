@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """No copied code, no dead code, no huge files: any language, old findings on a baseline that only shrinks.
 
-Usage: python scripts/checks/check_dry.py [copies|orphans|dead|length] [--shrink]   no name: all four
+Usage: python scripts/checks/check_dry.py [copies|helpers|orphans|dead|length] [--shrink]   no name: all of them
   copies   the same SDD_DRY_WINDOW code lines (default 8) appear twice
+  helpers  the same one-line function body in two files (a second copy of a small helper)
   orphans  a code file whose name no other file mentions
   dead     a defined name that appears nowhere else
   length   a file longer than SDD_MAX_LINES lines (default 300); an old long file may not grow by another 100
@@ -35,6 +36,8 @@ DEFINITION = re.compile(
     r"(?:function|class|def|fn|func|fun|const)\s+([A-Za-z_]\w{2,})",
     re.M,
 )
+# A one-line arrow function; another language is one more pattern here.
+ONE_LINER = re.compile(r"^[ \t]*(?:export )?const \w+ = (?:\([^\n]*?\)|\w+) => ([^\n{][^\n]{20,});$", re.M)
 NOISE = re.compile(r"^\s*(?:$|//|#|/\*|\*|import\b|from\b|[\]\)\}>;,]+\s*$)")
 
 
@@ -81,6 +84,18 @@ def copies(code: dict[str, str], _all: dict[str, str]) -> list[str]:
     return found
 
 
+def helpers(code: dict[str, str], _all: dict[str, str]) -> list[str]:
+    """Return 'first = second' for each one-line function body written again in another file."""
+    first: dict[str, str] = {}
+    found = []
+    for name, text in sorted(code.items()):
+        for body in ONE_LINER.findall(text):
+            owner = first.setdefault(re.sub(r"/\*.*?\*/ *", "", body), name)
+            if owner != name:
+                found.append(f"{owner} = {name}")
+    return found
+
+
 def orphans(code: dict[str, str], every: dict[str, str]) -> list[str]:
     """Return the code files that no other file mentions by name or module name."""
     found = []
@@ -113,6 +128,7 @@ def length(code: dict[str, str], _all: dict[str, str]) -> list[str]:
 
 RULES = {
     "copies": (copies, "move the shared part to one place"),
+    "helpers": (helpers, "import the shared helper instead"),
     "orphans": (orphans, "delete the file or use it"),
     "dead": (dead, "delete it or use it"),
     "length": (length, f"split it, limit {MAX_LINES} lines"),

@@ -9,7 +9,7 @@ description: One entry per release; the newest entry is the release notes.
 
 Copied and unused code can no longer grow, in any language.
 
-- New `check_dry.py`: copied blocks, unused files and names, long files.
+- New `check_dry.py`: copied blocks, rewritten helpers, unused files and names, long files.
 - Old findings sit on a baseline that only shrinks.
 - Tests run from a pre-push hook can no longer write into your repo.
 

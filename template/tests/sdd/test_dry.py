@@ -15,6 +15,13 @@ def test_copies_in_one_and_two_files() -> None:
     assert dry.copies({"a.js": BLOCK, "b.js": BLOCK}, {}) == ["a.js = b.js"]
 
 
+def test_small_helper_written_twice() -> None:
+    """The same one-line function in two files is reported; in one file it is not."""
+    one = "const num = (n) => Math.round(n).toLocaleString('en');\n"
+    assert dry.helpers({"a.js": one}, {}) == []
+    assert dry.helpers({"a.js": one, "b.js": one.replace("num", "fmt")}, {}) == ["a.js = b.js"]
+
+
 def test_orphan_file_and_dead_name() -> None:
     """A file and a name nobody mentions are reported; used ones are not."""
     text = {
