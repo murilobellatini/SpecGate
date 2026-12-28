@@ -5,7 +5,7 @@ description: Every rule and the check behind it.
 ---
 ![enforced](assets/banners/enforced.svg)
 
-Each rule has a check. Your yes is [not a lock](gate-modes.md).
+Rules have checks. Your yes is [not a lock](gate-modes.md).
 
 | Rule | Check | Where it runs |
 |---|---|---|
