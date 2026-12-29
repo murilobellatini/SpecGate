@@ -5,7 +5,7 @@ description: Every rule and the check behind it.
 ---
 ![enforced](assets/banners/enforced.svg)
 
-A rule nothing enforces is a wish. Each rule has a check. Your yes is [not a lock](gate-modes.md).
+Rules have checks. Your yes is [not a lock](gate-modes.md).
 
 | Rule | Check | Where it runs |
 |---|---|---|
@@ -16,10 +16,10 @@ A rule nothing enforces is a wish. Each rule has a check. Your yes is [not a loc
 | PRD, SPEC and `feat` ADR exist, even if approval is skipped | `check_spec_pair.py`, `releases.py` | pre-push, CI |
 | Green code skips tests; kit edits need a reason | `green_cache.py`, `check_kit_files.py` | pre-push, CI |
 | Finished and obsolete branches go | `board clean` | pre-push, CI |
-| Every release has a PR, merged after your yes | pre-push, CI, ruleset, `merge_queue.py` | pre-push, CI, GitHub |
+| Every release has a PR, merged after your yes | ruleset, `merge_queue.py` | pre-push, CI, GitHub |
 | No direct push to `main`, squash only, `ci` must pass | pre-push hook, branch ruleset | local, GitHub |
 | Version, changelog and tag agree | `releases.py` | pre-push, CI |
-| Every criterion names a test | `trace_report.py` | pre-push, CI |
+| Criteria name tests | `trace_report.py` | pre-push, CI |
 | No secrets committed | gitleaks | pre-commit, CI |
 | Your writing style: lead, short, no sub-bullets | `check_writing.py` | PR text, release notes, issues, comments |
 | Every commit names an issue whose card is In Development | `gates.py track` | pre-push |
@@ -29,6 +29,7 @@ A rule nothing enforces is a wish. Each rule has a check. Your yes is [not a loc
 | Onboard and update check post-merge; a failure opens an issue | `check_post_merge.py` | `dev.sh postmerge` |
 | Cards list files; agents planned by them | `require_worktree.py` | Claude Code hook |
 | Python: data classes, no `dict[str, Any]`, tuple constants | `check_shapes.py` and its baseline | pre-push, CI |
+| No copies, dead code or huge files | `check_dry.py` | pre-push, CI |
 | Logic changes ship a sequence diagram | `check_sequence.py` | pre-push, CI |
 | An Estimate before building, an Actual before Acceptance, a ratio per card | `effort.py`, `board move` | every move |
 | Help, paths, skill counts and checks agree with the code | `check_consistency.py` | pre-push, CI |

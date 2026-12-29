@@ -94,6 +94,7 @@ check() {
       sr nesting "$PY" scripts/checks/check_code.py nesting
       sr shapes "$PY" scripts/checks/check_shapes.py
     fi
+    sr "no copies, no dead code" "$PY" scripts/checks/check_dry.py
     sr "legacy names" "$PY" scripts/checks/check_code.py legacy
     sr banners "$PY" scripts/generators/make_banners.py --check
     sr "brand hero" "$PY" scripts/generators/make_brand_hero.py --check
